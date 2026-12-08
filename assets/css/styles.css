@@ -516,3 +516,61 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   .review-form{padding:18px}
   .review-form__row{grid-template-columns:1fr}
 }
+
+/* ---------- سوشيال في كارت الهيرو ---------- */
+.hero__card-badges a{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.74rem;font-weight:700;color:#D8D8DE;text-decoration:none;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);
+  padding:5px 11px;border-radius:999px;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.hero__card-badges a svg{width:13px;height:13px;fill:currentColor;flex-shrink:0;opacity:.85}
+.hero__card-badges a:hover{background:rgba(255,214,10,.1);border-color:rgba(255,214,10,.45);color:#fff;transform:translateY(-1px)}
+.fab--yt{background:#FF0033;color:#fff}
+.fab--tt{background:#111114;color:#fff;border:1px solid rgba(255,255,255,.22)}
+
+/* ---------- لمسات احترافية ---------- */
+[hidden]{display:none!important}
+::selection{background:rgba(255,214,10,.28);color:#fff}
+:focus-visible{outline:2px solid rgba(255,214,10,.75);outline-offset:3px;border-radius:8px}
+
+/* هيدر بلمعة زجاج أوضح */
+.site-header{backdrop-filter:saturate(140%) blur(14px)}
+
+/* عناوين الأقسام بخط سفلي قصير */
+.section-head h2{position:relative;padding-bottom:12px}
+.section-head h2::after{
+  content:"";position:absolute;inset-inline-start:0;bottom:0;
+  width:46px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--yellow),rgba(255,214,10,0));
+}
+
+/* كروت الباقات */
+.pack{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.pack:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:0 20px 44px rgba(0,0,0,.42)}
+.pack--hot:hover{border-color:rgba(255,214,10,.7);box-shadow:0 22px 50px rgba(255,214,10,.14)}
+.pack .price{letter-spacing:-.01em}
+
+/* خطوات الشراء */
+.step{transition:border-color .22s ease,transform .22s ease}
+.step:hover{border-color:var(--line-2);transform:translateY(-2px)}
+
+/* التقييمات */
+.review{transition:border-color .22s ease,transform .22s ease}
+.review:hover{border-color:var(--line-2);transform:translateY(-2px)}
+
+/* بانر التواصل */
+.contact-band{position:relative;overflow:hidden}
+.contact-band::after{
+  content:"";position:absolute;inset-block-start:-60px;inset-inline-start:-40px;
+  width:220px;height:220px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,214,10,.16),transparent 70%);
+}
+
+/* لينكات الفوتر */
+.site-footer a{transition:color .16s ease}
+.site-footer a:hover{color:var(--yellow)}
+
+/* أزرار: حالة الضغط */
+.btn{transition:transform .16s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+.btn:active{transform:translateY(1px)}
