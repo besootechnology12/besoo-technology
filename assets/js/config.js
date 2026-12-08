@@ -30,7 +30,7 @@ window.BESOO = {
     youtube:         'https://youtube.com/@besootechnology12',
     /* تيك توك: حط الهاندل هنا بالشكل https://www.tiktok.com/@handle
        لو سبتها فاضية، الزرار مش هيظهر على الموقع */
-    tiktok:          '',
+    tiktok:          'https://www.tiktok.com/@besoo_technology',
     whatsapp:        'https://wa.me/201212117683?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A3%D8%B4%D8%AD%D9%86+%D8%B4%D8%AF%D8%A7%D8%AA+%D8%A8%D8%A8%D8%AC%D9%8A+%D9%85%D9%88%D8%A8%D8%A7%D9%8A%D9%84',
     whatsappByUc: {
       60:   'https://wa.me/201212117683?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A3%D8%B4%D8%AD%D9%86+%D8%A8%D8%A7%D9%82%D8%A9+60+UC',
