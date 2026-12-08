@@ -57,7 +57,7 @@
       else if (key === 'whatsapp-order') {
         url = (L.whatsappByUc && L.whatsappByUc[uc]) || L.whatsapp;
       }
-      if (url) el.setAttribute('href', url);
+      if (url) { el.setAttribute('href', url); el.hidden = false; }
       /* لينكات السوشيال اللي لسه من غير عنوان (زي تيك توك) بتتشال من الصفحة */
       else if (key === 'tiktok' || key === 'youtube' || key === 'channel') el.hidden = true;
     });
