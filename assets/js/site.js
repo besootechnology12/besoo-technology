@@ -90,6 +90,9 @@
         '</article>';
     });
     grid.innerHTML = html;
+    /* لو التقييمات قليلة، الظبط الشبكة عشان القسم ميبقاش فاضي حواليه */
+    grid.classList.toggle('reviews--single', list.length === 1);
+    grid.classList.toggle('reviews--few', list.length === 2);
   }
 
   function paintReviews() {

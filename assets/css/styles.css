@@ -574,3 +574,11 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 /* أزرار: حالة الضغط */
 .btn{transition:transform .16s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
 .btn:active{transform:translateY(1px)}
+
+/* ---------- توازن شبكة التقييمات لما تكون قليلة ---------- */
+.reviews--single{grid-template-columns:minmax(0,460px);justify-content:center}
+.reviews--single .review{padding:26px}
+.reviews--few{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;margin-inline:auto}
+@media(max-width:640px){
+  .reviews--single,.reviews--few{grid-template-columns:1fr;max-width:100%}
+}
