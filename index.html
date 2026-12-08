@@ -12,13 +12,14 @@
 <meta property="og:title" content="بيسو تكنولوجي | شحن شدات ببجي موبايل UC">
 <meta property="og:description" content="اختار الباقة، ابعت الـ Player ID، وتابع طلبك مباشرة على واتساب أو تليجرام.">
 <meta property="og:url" content="https://besootechnology12.github.io/besoo-technology/">
-<meta property="og:image" content="https://besootechnology12.github.io/besoo-technology/assets/img/og.png">
+<meta property="og:image" content="https://besootechnology12.github.io/besoo-technology/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/img/logo-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/img/logo-192.png" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -43,7 +44,7 @@
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html" aria-label="بيسو تكنولوجي — الصفحة الرئيسية">
-      <img class="brand__mark" src="assets/img/logo-192.png" alt="لوجو بيسو تكنولوجي" width="42" height="42">
+      <img class="brand__mark" src="assets/img/logo-192.png" alt="لوجو بيسو تكنولوجي" width="42" height="42" decoding="async">
       <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
@@ -82,7 +83,7 @@
         </ul>
       </div>
       <div class="hero__card">
-        <div class="hero__logo"><img src="assets/img/logo-512.png" alt="لوجو بيسو تكنولوجي" width="512" height="512"></div>
+        <div class="hero__logo"><img src="assets/img/logo-320.png" alt="لوجو بيسو تكنولوجي" width="320" height="320" fetchpriority="high" decoding="async"></div>
         <p class="hero__card-title">بيسو تكنولوجي</p>
         <p class="hero__card-sub">شحن شدات ببجي موبايل</p>
         <div class="hero__card-badges">
@@ -215,19 +216,47 @@
       <div class="section-head reveal">
         <span class="eyebrow">التقييمات</span>
         <h2>كلام العملاء</h2>
-        <p>بننشر تقييمات حقيقية بس. القسم ده بيتفتح لما يوصلك أول تقييم من عميل استلم شداته.</p>
+        <p>بننشر تقييمات حقيقية بس، مفيش أي تقييم مكتوب من عندنا. تقدر تكتب رأيك دلوقتي وهو هيوصلنا على واتساب.</p>
       </div>
       <div class="reviews" id="reviews-grid">
-        <div class="reviews-empty reveal">
+        <div class="reviews-empty reveal" id="reviews-empty">
           <div class="reviews-empty__icon"><svg aria-hidden="true"><use href="#i-star"/></svg></div>
           <h3>لسه مفيش تقييمات منشورة</h3>
-          <p>مفيش أي تقييمات مكتوبة من عندنا. أول ما يوصلك تقييم حقيقي من عميل، بيتنشر هنا بنصه.</p>
-          <a class="btn btn--ghost btn--sm" href="https://wa.me/201212117683" data-link="whatsapp">
-            <svg class="btn__ic" aria-hidden="true"><use href="#i-wa"/></svg>
-            ابعتلنا رأيك
+          <p>مفيش أي تقييمات مكتوبة من عندنا. أول ما يوصل تقييم حقيقي من عميل استلم شداته، بيتنشر هنا بنصه.</p>
+          <a class="btn btn--ghost btn--sm" href="#review-form">
+            <svg class="btn__ic" aria-hidden="true"><use href="#i-star"/></svg>
+            اكتب تقييمك
           </a>
         </div>
       </div>
+
+      <form class="review-form reveal" id="review-form" novalidate>
+        <div class="review-form__head">
+          <h3>قيّم تجربتك مع بيسو</h3>
+          <p>لو استلمت شداتك، اكتب رأيك هنا. التقييم بيوصلنا على واتساب وبيتنشر هنا بعد ما نتأكد إن الطلب حقيقي.</p>
+        </div>
+        <div class="review-form__stars" role="radiogroup" aria-label="تقييمك من خمس نجوم">
+          <button type="button" class="star-btn" data-star="1" role="radio" aria-checked="false" aria-label="نجمة واحدة"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+          <button type="button" class="star-btn" data-star="2" role="radio" aria-checked="false" aria-label="نجمتين"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+          <button type="button" class="star-btn" data-star="3" role="radio" aria-checked="false" aria-label="تلات نجوم"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+          <button type="button" class="star-btn" data-star="4" role="radio" aria-checked="false" aria-label="أربع نجوم"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+          <button type="button" class="star-btn" data-star="5" role="radio" aria-checked="false" aria-label="خمس نجوم"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+        </div>
+        <div class="review-form__row">
+          <input class="field" id="rf-name" name="name" type="text" placeholder="اسمك (زي ما تحب يظهر)" maxlength="40" autocomplete="name">
+          <select class="field" id="rf-pack" name="pack">
+            <option value="">الباقة اللي طلبتها (اختياري)</option>
+          </select>
+        </div>
+        <textarea class="field" id="rf-text" name="text" rows="3" placeholder="اكتب رأيك في السرعة والخدمة" maxlength="400" required></textarea>
+        <div class="review-form__foot">
+          <button class="btn btn--primary" type="submit">
+            <svg class="btn__ic" aria-hidden="true"><use href="#i-wa"/></svg>
+            ابعت التقييم على واتساب
+          </button>
+          <span class="review-form__hint" id="rf-hint" role="status" aria-live="polite"></span>
+        </div>
+      </form>
     </div>
   </section>
 
@@ -298,7 +327,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="index.html">
-          <img class="brand__mark" src="assets/img/logo-192.png" alt="لوجو بيسو تكنولوجي" width="42" height="42">
+          <img class="brand__mark" src="assets/img/logo-192.png" alt="لوجو بيسو تكنولوجي" width="42" height="42" decoding="async">
           <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
         </a>
         <p>شحن شدات ببجي موبايل (UC) مباشرة مع فريق بيسو تكنولوجي على واتساب وتليجرام.</p>
@@ -357,7 +386,7 @@
 }
 </script>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/site.js"></script>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/site.js" defer></script>
 </body>
 </html>

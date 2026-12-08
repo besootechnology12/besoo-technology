@@ -65,14 +65,15 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>';
   }
 
-  function paintReviews() {
-    var grid = document.getElementById('reviews-grid');
-    if (!grid) return;
-    var list = (C.reviews || []).filter(function (r) {
+  function cleanReviews(list) {
+    return (list || []).filter(function (r) {
       return r && typeof r.text === 'string' && r.text.trim() !== '';
     });
-    if (!list.length) return; /* القسم بيفضل بالشكل الفاضي الأمين */
+  }
 
+  function renderReviews(list) {
+    var grid = document.getElementById('reviews-grid');
+    if (!grid || !list.length) return;
     var html = '';
     list.forEach(function (r) {
       var stars = Math.max(0, Math.min(5, parseInt(r.stars, 10) || 5));
@@ -86,6 +87,73 @@
         '</article>';
     });
     grid.innerHTML = html;
+  }
+
+  function paintReviews() {
+    var list = cleanReviews(C.reviews);
+    if (!list.length) return; /* القسم بيفضل بالشكل الفاضي الأمين */
+    renderReviews(list);
+  }
+
+  /* تقييمات جاهزة من مصدر خارجي (Google Sheet منشور CSV أو JSON) — اختياري */
+  function parseFeedRows(txt) {
+    var t = String(txt || '').trim();
+    if (!t) return [];
+    if (t.charAt(0) === '[' || t.charAt(0) === '{') {
+      try {
+        var j = JSON.parse(t);
+        if (Array.isArray(j)) return j;
+        if (j && Array.isArray(j.reviews)) return j.reviews;
+        if (j && Array.isArray(j.rows)) return j.rows;
+      } catch (e) { return []; }
+      return [];
+    }
+    var rows = [], row = [], cell = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      if (q) {
+        if (ch === '"') { if (t.charAt(i + 1) === '"') { cell += '"'; i++; } else { q = false; } }
+        else cell += ch;
+      } else if (ch === '"') { q = true; }
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else if (ch !== '\r') cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    if (rows.length < 2) return [];
+    var head = rows.shift().map(function (h) { return String(h).trim().toLowerCase(); });
+    function pick(obj, keys) {
+      for (var k = 0; k < keys.length; k++) {
+        var idx = head.indexOf(keys[k]);
+        if (idx >= 0) return String(obj[idx] || '').trim();
+      }
+      return '';
+    }
+    return rows.map(function (r) {
+      return {
+        name: pick(r, ['الاسم', 'name']),
+        stars: pick(r, ['النجوم', 'stars', 'rating']),
+        text: pick(r, ['التقييم', 'النص', 'review', 'text']),
+        pack: pick(r, ['الباقة', 'pack']),
+        approved: pick(r, ['منشور', 'approved', 'publish'])
+      };
+    }).filter(function (r) {
+      if (!r.text) return false;
+      if (!r.approved) return true;
+      return /^(true|yes|1|نعم|✓|✔)$/i.test(r.approved);
+    });
+  }
+
+  function loadReviewsFeed(url) {
+    if (!url || !window.fetch) return;
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('feed')); })
+      .then(function (txt) {
+        var rows = cleanReviews(parseFeedRows(txt));
+        if (!rows.length) return;
+        renderReviews(cleanReviews(C.reviews).concat(rows));
+      })
+      .catch(function () { /* المصدر مش متاح؟ القسم بيفضل زي ما هو */ });
   }
 
   function escapeHtml(s) {
@@ -118,11 +186,64 @@
     Array.prototype.forEach.call(els, function (el) { io.observe(el); });
   }
 
+  function initReviewForm() {
+    var form = document.getElementById('review-form');
+    if (!form) return;
+    var stars = 0;
+    var starBtns = form.querySelectorAll('.star-btn');
+    var hint = document.getElementById('rf-hint');
+    var packSel = document.getElementById('rf-pack');
+
+    if (packSel && C.packs) {
+      C.packs.forEach(function (p) {
+        var o = document.createElement('option');
+        o.value = p.uc + ' UC';
+        o.textContent = p.uc + ' UC';
+        packSel.appendChild(o);
+      });
+    }
+
+    Array.prototype.forEach.call(starBtns, function (b) {
+      b.addEventListener('click', function () {
+        stars = parseInt(b.getAttribute('data-star'), 10) || 0;
+        Array.prototype.forEach.call(starBtns, function (x) {
+          var on = (parseInt(x.getAttribute('data-star'), 10) || 0) <= stars;
+          x.classList.toggle('is-on', on);
+          x.setAttribute('aria-checked', String((parseInt(x.getAttribute('data-star'), 10) || 0) === stars));
+        });
+      });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nameEl = document.getElementById('rf-name');
+      var textEl = document.getElementById('rf-text');
+      var name = nameEl ? nameEl.value.trim() : '';
+      var text = textEl ? textEl.value.trim() : '';
+      var pack = packSel ? packSel.value : '';
+      if (!stars) { if (hint) hint.textContent = 'اختار عدد النجوم الأول.'; return; }
+      if (text.length < 10) { if (hint) hint.textContent = 'اكتب رأيك في سطرين على الأقل.'; return; }
+
+      var lines = ['تقييم من ' + (name || 'عميل'), 'النجوم: ' + stars + '/5'];
+      if (pack) lines.push('الباقة: ' + pack);
+      lines.push('', text);
+      var base = (C.links && C.links.whatsapp ? C.links.whatsapp : 'https://wa.me/201212117683').split('?')[0];
+      var url = base + '?text=' + encodeURIComponent(lines.join('\n'));
+      window.open(url, '_blank', 'noopener');
+      if (hint) hint.textContent = 'تمام، كمّل الإرسال في واتساب وهننشر تقييمك بعد التأكد من الطلب.';
+      form.reset();
+      stars = 0;
+      Array.prototype.forEach.call(starBtns, function (x) { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); });
+    });
+  }
+
   function init() {
     paintPrices();
     hidePendingNote();
     paintLinks();
     paintReviews();
+    loadReviewsFeed(C.reviewsFeed);
+    initReviewForm();
     paintYear();
     revealOnScroll();
     document.documentElement.classList.add('js-ready');

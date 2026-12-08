@@ -488,3 +488,31 @@ section[id]{scroll-margin-top:86px}
 /* أيقونات الأزرار داخل SVG sprite */
 .btn__ic,.fab__ic{width:18px;height:18px;fill:currentColor;flex-shrink:0}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- نموذج التقييم ---------- */
+.review-form{
+  margin-top:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+}
+.review-form__head h3{font-size:1.12rem;margin:0 0 .35em}
+.review-form__head p{margin:0 0 16px;color:var(--muted);font-size:.9rem;max-width:54em;line-height:1.7}
+.review-form__stars{display:flex;gap:6px;margin:0 0 14px;padding:0;border:0}
+.star-btn{background:none;border:0;padding:2px;cursor:pointer;line-height:0;border-radius:8px}
+.star-btn svg{width:27px;height:27px;fill:#3A3A42;transition:fill .18s ease,transform .18s ease}
+.star-btn:hover svg,.star-btn:focus-visible svg{transform:translateY(-1px)}
+.star-btn.is-on svg{fill:var(--yellow)}
+.review-form__row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field{
+  width:100%;background:#0E0E12;border:1px solid var(--line);border-radius:12px;color:var(--text);
+  padding:12px 14px;font-family:inherit;font-size:.92rem;transition:border-color .18s ease,box-shadow .18s ease;
+}
+.field::placeholder{color:#6E6E7A}
+.field:focus{outline:none;border-color:rgba(255,214,10,.55);box-shadow:0 0 0 3px rgba(255,214,10,.12)}
+textarea.field{resize:vertical;min-height:88px;line-height:1.7}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8A8A96 50%),linear-gradient(135deg,#8A8A96 50%,transparent 50%);background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.review-form__foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.review-form__hint{font-size:.84rem;color:var(--muted);line-height:1.6}
+@media(max-width:640px){
+  .review-form{padding:18px}
+  .review-form__row{grid-template-columns:1fr}
+}
