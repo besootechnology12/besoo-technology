@@ -25,7 +25,7 @@ window.BESOO = {
      2) لينكات التواصل
      --------------------------------------------------------------- */
   links: {
-    telegram:        'https://t.me/Besoo199',
+    telegram:        'https://t.me/BesooSocial',
     telegramChannel: 'https://t.me/besootechnology12',
     support:         'https://t.me/BesooSocial',
     youtube:         'https://youtube.com/@besootechnology12',

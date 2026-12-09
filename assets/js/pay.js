@@ -18,10 +18,9 @@
 
   /* ---------- لينكات احتياطية ---------- */
   function setHref(id, url) { var el = $(id); if (el && url) el.href = url; }
-  setHref('offline-wa', L.whatsapp);
   setHref('offline-tg', L.telegram);
-  setHref('panel-wa', L.whatsapp);
-  setHref('track-wa', L.whatsapp);
+  setHref('panel-tg', L.telegram);
+  setHref('track-tg', L.telegram);
   var y = $('year'); if (y) y.textContent = new Date().getFullYear();
 
   function show(el) { if (el) el.hidden = false; }

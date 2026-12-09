@@ -120,7 +120,7 @@
         '<div class="pack__uc"><span class="pack__num">' + p.uc + '</span><span class="pack__unit">' + (g.unit || 'UC') + '</span></div>' +
         '<p class="pack__name">' + (p.name || '') + '</p>' +
         '<div class="pack__price">' + price + '</div>' +
-        '<a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="' + p.uc + '">اطلب الباقة</a>' +
+        '<a class="btn btn--primary btn--block" href="https://t.me/BesooSocial" data-link="pay-order" data-uc="' + p.uc + '">اطلب الباقة</a>' +
         '</article>';
     }).join('');
     paintLinks();
