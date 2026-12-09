@@ -506,6 +506,17 @@
     hide($('pay-offline'));
     show($('track-card'));
 
+    /* رقم المحفظة اللي يحوّل عليه، بيظهر طول ما الطلب لسه مستني أو في المراجعة */
+    var wrap = $('track-payto-wrap');
+    var payTo = state.payTo;
+    if (wrap && payTo && (order.status === 'pending' || order.status === 'review')) {
+      var slot = $('track-payto');
+      if (slot) slot.textContent = payTo;
+      show(wrap);
+    } else if (wrap) {
+      hide(wrap);
+    }
+
     var rows = $('track-rows');
     rows.innerHTML =
       '<div class="pay-row"><span>الباقة</span><span>' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') + '</span></div>' +
@@ -518,13 +529,33 @@
 
   function loadTrack(id) {
     if (!API) { showOffline('متابعة الطلبات تحتاج الاتصال بالسيرفر.'); return; }
-    fetch(API + '/api/order/' + encodeURIComponent(id))
+    /* بنجيب رقم المحفظة كمان عشان يبان في تفاصيل الطلب */
+    var packsReq = fetch(API + '/api/packs')
       .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || !d.ok || !d.order) { showOffline('لا يوجد طلب بهذا الكود.'); return; }
+      .then(function (d) { if (d && d.ok && d.payTo) state.payTo = d.payTo; })
+      .catch(function () {});
+    Promise.all([packsReq, fetch(API + '/api/order/' + encodeURIComponent(id)).then(function (r) { return r.json(); })])
+      .then(function (res) {
+        var d = res[1];
+        if (!d || !d.ok || !d.order) { showTrackMissing(id); return; }
         showTrack(d.order);
       })
       .catch(function () { showOffline('لا يمكن الوصول إلى السيرفر الآن.'); });
+  }
+
+  /* كود مش موجود: رسالة واضحة بدل بانر «الدفع غير مفعّل» */
+  function showTrackMissing(id) {
+    hide($('pay-form-card'));
+    hide($('pay-panel'));
+    hide($('pay-offline'));
+    hide($('track-payto-wrap'));
+    show($('track-card'));
+    var rows = $('track-rows');
+    if (rows) rows.innerHTML = '<div class="pay-row"><span>كود الطلب</span><span class="ltr">' + esc(id) + '</span></div>';
+    var box = $('track-status');
+    if (box) box.className = 'pay-status pay-status--bad';
+    var txt = $('track-status-text');
+    if (txt) txt.textContent = 'لا يوجد طلب بهذا الكود. تأكد من الرابط، أو ابدأ طلبًا جديدًا من صفحة الباقات.';
   }
 
   /* ---------- نسخ رقم المحفظة ---------- */
@@ -537,6 +568,29 @@
         copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> اتنسخ';
         setTimeout(function () {
           copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم';
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
+  /* ---------- نسخ رقم المحفظة من كارت المتابعة ---------- */
+  var copyTrack = $('copy-track-payto');
+  if (copyTrack) {
+    copyTrack.addEventListener('click', function () {
+      var txt = (($('track-payto') || {}).textContent || '').trim();
+      if (!txt || txt === '—') return;
+      var done = function () {
+        copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> اتنسخ';
+        setTimeout(function () {
+          copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم';
         }, 1800);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
