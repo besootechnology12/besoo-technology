@@ -115,10 +115,12 @@
       label.innerHTML =
         '<input type="radio" name="pack" value="' + p.uc + '"' + (hasPrice ? '' : ' disabled') + '>' +
         '<div class="pay-pack__uc">' + p.uc + ' <small>UC</small></div>' +
-        '<div class="pay-pack__price">' + (hasPrice ? fmtMoney(p.price) + ' ' + CURRENCY : 'قريبًا') + '</div>' +
-        '<div class="pay-pack__name">' + (p.name || '') + '</div>';
-      label.addEventListener('click', function () {
+        '<div class="pay-pack__price">' + (hasPrice ? fmtMoney(p.price) + ' ' + CURRENCY : 'غير متاحة الآن') + '</div>' +
+        '<div class="pay-pack__name">' + (p.name || '') + '</div>' +
+        (hasPrice ? '' : '<a class="pay-pack__soon" href="' + esc(L.telegram || 'https://t.me/BesooSocial') + '" target="_blank" rel="noopener">أبلغني عند التوفر</a>');
+      label.addEventListener('click', function (e) {
         if (!hasPrice) return;
+        if (e.target && e.target.closest && e.target.closest('.pay-pack__soon')) return;
         selectPack(p.uc);
       });
       wrap.appendChild(label);
@@ -164,6 +166,27 @@
     if (!silent) showError('');
     hideConfirm();
     refreshForm();
+    paintBuyBar();
+  }
+
+  /* ---------- شريط الشراء الثابت في الموبايل ---------- */
+  function paintBuyBar() {
+    var bar = $('buybar');
+    if (!bar) return;
+    var pack = null;
+    state.packs.forEach(function (p) {
+      if (String(p.uc) === String(state.selected) && p.price > 0) pack = p;
+    });
+    var card = $('pay-form-card');
+    var cf = $('pay-confirm');
+    var visible = !!pack && card && !card.hidden && !(cf && !cf.hidden);
+    bar.hidden = !visible;
+    document.body.classList.toggle('has-buybar', visible);
+    if (!visible) return;
+    var nameEl = $('buybar-pack');
+    var totalEl = $('buybar-total');
+    if (nameEl) nameEl.textContent = pack.uc + ' UC' + (pack.name ? ' — ' + pack.name : '');
+    if (totalEl) totalEl.textContent = fmtMoney(pack.price) + ' ' + CURRENCY;
   }
 
   /* ---------- التحقق من البيانات ---------- */
@@ -356,11 +379,12 @@
     show($('pay-confirm'));
     hide($('submit-btn'));
     showError('');
+    paintBuyBar();
   }
 
   function hideConfirm() {
     var box = $('pay-confirm');
-    if (box && !box.hidden) { hide(box); show($('submit-btn')); refreshForm(); }
+    if (box && !box.hidden) { hide(box); show($('submit-btn')); refreshForm(); paintBuyBar(); }
   }
 
   /* ---------- إنشاء الطلب ---------- */
@@ -619,6 +643,19 @@
   if (form) form.addEventListener('submit', createOrder);
   bindField('playerId');
   bindField('customerPhone');
+  var buyGo = $('buybar-go');
+  if (buyGo) buyGo.addEventListener('click', function () {
+    var f = refreshForm();
+    if (!f.pidOk || !f.phoneOk) {
+      var target = !f.pidOk ? $('playerId') : $('customerPhone');
+      if (target) {
+        target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        setTimeout(function () { try { target.focus({ preventScroll: true }); } catch (e) {} }, 320);
+      }
+      return;
+    }
+    showConfirm(f);
+  });
   var cfBack = $('cf-back');
   if (cfBack) cfBack.addEventListener('click', function () { hideConfirm(); refreshForm(); });
   var cfGo = $('cf-go');
@@ -654,6 +691,7 @@
       show($('pay-form-card'));
       paintPacks();
       applyChosenPack();
+      paintBuyBar();
       paintOrders();
       refreshStoredOrders();
 

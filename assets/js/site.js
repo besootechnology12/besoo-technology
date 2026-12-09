@@ -98,6 +98,110 @@
   }
 
 
+  /* ---------- البحث الفوري ---------- */
+  function norm(v) {
+    return String(v == null ? '' : v).toLowerCase()
+      .replace(/[\u064B-\u0652\u0670]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0640/g, '');
+  }
+
+  function searchIndex() {
+    var out = [];
+    svcList().forEach(function (g) {
+      out.push({
+        title: g.name,
+        sub: g.tagline || '',
+        href: 'game.html?game=' + g.id,
+        keys: norm(g.name + ' ' + (g.tagline || ''))
+      });
+      (g.packs || []).forEach(function (p) {
+        var priced = typeof p.price === 'number' && isFinite(p.price);
+        out.push({
+          title: p.uc + ' ' + (g.unit || 'UC') + (p.name ? ' — ' + p.name : ''),
+          sub: g.name + (priced ? ' · ' + p.price + ' ' + currency : ''),
+          href: priced ? 'order.html?uc=' + p.uc : 'game.html?game=' + g.id,
+          keys: norm(p.name + ' ' + p.uc + ' ' + g.name + ' ' + (g.unit || ''))
+        });
+      });
+    });
+    return out;
+  }
+
+  function searchQuery(q) {
+    var s = norm(q).trim();
+    if (!s) return [];
+    var parts = s.split(/\s+/);
+    return searchIndex().filter(function (it) {
+      return parts.every(function (p) { return it.keys.indexOf(p) !== -1; });
+    });
+  }
+
+  window.BESOO_SEARCH = { all: searchIndex, query: searchQuery };
+
+  function esc2(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function paintSearch() {
+    var wrap = document.getElementById('hsearch');
+    if (!wrap) return;
+    var btn = document.getElementById('hsearch-toggle');
+    var panel = document.getElementById('hsearch-panel');
+    var input = document.getElementById('hsearch-input');
+    var res = document.getElementById('hsearch-results');
+
+    function open() {
+      panel.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      setTimeout(function () { input.focus(); }, 30);
+    }
+    function close() {
+      panel.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (panel.hidden) open(); else close();
+    });
+
+    input.addEventListener('input', function () {
+      var q = input.value;
+      if (!q.trim()) { res.hidden = true; res.innerHTML = ''; return; }
+      var hits = searchQuery(q);
+      var rows = hits.slice(0, 6).map(function (it) {
+        return '<a class="hsearch__row" href="' + it.href + '">' +
+          '<b>' + esc2(it.title) + '</b>' +
+          (it.sub ? '<span>' + esc2(it.sub) + '</span>' : '') +
+        '</a>';
+      }).join('');
+      if (!hits.length) {
+        rows = '<p class="hsearch__empty">لا توجد نتيجة مطابقة. جرّب كلمة أخرى أو راسلنا على تليجرام.</p>';
+      } else {
+        rows += '<a class="hsearch__all" href="search.html?q=' + encodeURIComponent(q.trim()) + '">عرض كل النتائج</a>';
+      }
+      res.innerHTML = rows;
+      res.hidden = false;
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (input.value.trim()) location.href = 'search.html?q=' + encodeURIComponent(input.value.trim());
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) close();
+    });
+  }
+
   /* ---------- 6) الخدمات ---------- */
   function svcList() { return C.services || C.games || []; }
 
@@ -144,14 +248,17 @@
     host.innerHTML = g.packs.map(function (p) {
       var ok = typeof p.price === 'number' && isFinite(p.price);
       var price = ok ? '<b>' + fmt(p.price) + '</b><small>' + currency + '</small>'
-                     : '<span class="price-pending">السعر يتحدد قريبًا</span>';
+                     : '<span class="price-pending">غير متاحة الآن</span>';
+      var cta = ok
+        ? '<a class="btn btn--primary btn--block" href="https://t.me/BesooSocial" data-link="pay-order" data-uc="' + p.uc + '">اطلب الباقة</a>'
+        : '<a class="btn btn--ghost btn--block" href="https://t.me/BesooSocial" data-link="support" data-notify-uc="' + p.uc + '">أبلغني عند التوفر</a>';
       return '<article class="pack' + (p.hot ? ' pack--hot' : '') + '">' +
         (p.hot ? '<span class="pack__badge">الأفضل مبيعًا</span>' : '') +
         '<div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 120"><use href="#i-uc-bars"/></svg></div>' +
         '<div class="pack__uc"><span class="pack__num">' + p.uc + '</span><span class="pack__unit">' + (g.unit || 'UC') + '</span></div>' +
         '<p class="pack__name">' + (p.name || '') + '</p>' +
         '<div class="pack__price">' + price + '</div>' +
-        '<a class="btn btn--primary btn--block" href="https://t.me/BesooSocial" data-link="pay-order" data-uc="' + p.uc + '">اطلب الباقة</a>' +
+        cta +
         '</article>';
     }).join('');
     paintLinks();
@@ -204,6 +311,7 @@
 
   function init() {
     renderGames();
+    paintSearch();
     renderGamePacks();
     paintPrices();
     hidePendingNote();

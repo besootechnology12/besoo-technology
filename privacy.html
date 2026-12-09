@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سياسة الخصوصية | بيسو تكنولوجي</title>
-<meta name="description" content="سياسة الخصوصية في موقع بيسو تكنولوجي لشحن شدات ببجي موبايل.">
+<meta name="description" content="كيف يتعامل متجر بيسو تكنولوجي مع بيانات الطلبات.">
 <meta name="theme-color" content="#08080A">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/img/logo-192.webp" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261209zl">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209zm">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -35,6 +35,15 @@
       <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
     </a>
     <a class="btn btn--ghost btn--sm header-cta" href="index.html" style="margin-inline-start:auto">رجوع للمتجر</a>
+    <div class="hsearch" id="hsearch">
+      <button class="hsearch__btn" type="button" id="hsearch-toggle" aria-label="بحث في المتجر" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+      </button>
+      <div class="hsearch__panel" id="hsearch-panel" hidden>
+        <input class="hsearch__input" id="hsearch-input" type="search" placeholder="ابحث عن لعبة أو باقة" autocomplete="off" aria-label="ابحث في المتجر">
+        <div class="hsearch__results" id="hsearch-results" hidden></div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -43,40 +52,35 @@
     <section class="page-hero">
       <a class="back-link" href="index.html">→ العودة إلى المتجر</a>
       <h1>سياسة الخصوصية</h1>
-      <p>ما البيانات التي تصل إلينا، وكيف نستخدمها.</p>
+      <p>ما نجمعه من بيانات ولماذا وكيف يُحفظ.</p>
     </section>
     <article class="prose">
-      <h2>١. الخلاصة</h2>
-      <p>لا يوجد تسجيل ولا دفع على الموقع. البيانات التي ترسلها في المحادثة تُستخدم فقط لتنفيذ طلبك ومتابعته.</p>
 
-      <h2>٢. بيانات تصل إلينا</h2>
+      <h2>١. البيانات التي نجمعها</h2>
       <ul>
-        <li>اسمك على تليجرام ورقم التواصل.</li>
-        <li>الـ Player ID وتفاصيل الطلب (الباقة، الوقت).</li>
-        <li>إثبات الدفع إذا احتجناه لتأكيد الطلب.</li>
+        <li>آيدي اللاعب الذي تكتبه في الطلب.</li>
+        <li>رقم فودافون كاش الذي تكتبه للتحويل والتواصل.</li>
+        <li>الباقة والمبلغ ووقت إنشاء الطلب وكوده وحالته.</li>
       </ul>
 
-      <h2>٣. بيانات تُجمع على الموقع</h2>
-      <p>الموقع نفسه لا يطلب منك أي بيانات، ولا يستخدم ملفات تعريف الارتباط أو أكواد تتبع أو إعلانات. وتستخدم الصفحات خطًا من خدمة Google Fonts، وهذا يعني أن متصفحك يتواصل مع خوادم جوجل لتحميل الخط.</p>
+      <h2>٢. لماذا نجمعها</h2>
+      <p>هذه البيانات لازمة لتنفيذ الطلب: مطابقة التحويل مع الطلب، والشحن على الآيدي الصحيح، ومتابعة حالة الطلب معك.</p>
 
-      <h2>٤. كيف نستخدم البيانات</h2>
+      <h2>٣. أين تُحفظ</h2>
+      <p>بيانات الطلب تُحفظ على سيرفر الطلبات الخاص بالمتجر حتى نتمكن من متابعة الطلب ومراجعته. لا تُعرض بيانات أي طلب لأي شخص آخر: صفحة الطلب لا تُفتح إلا بكود الطلب نفسه.</p>
+
+      <h2>٤. ما يُحفظ على جهازك</h2>
+      <p>قائمة «طلباتي» تُحفظ داخل متصفحك على جهازك فقط، حتى تجد طلباتك بسهولة عند العودة. يمكنك حذفها بمسح بيانات الموقع من المتصفح، ولن يؤثر ذلك على الطلب نفسه.</p>
+
+      <h2>٥. ما لا نفعله</h2>
       <ul>
-        <li>تنفيذ الطلب والتواصل معك بشأنه.</li>
-        <li>الدعم والمتابعة بعد الطلب.</li>
-        <li>الاحتفاظ بسجل الطلبات.</li>
+        <li>لا نبيع بياناتك ولا نشاركها مع جهات أخرى لأغراض تسويقية.</li>
+        <li>لا نطلب كلمة مرور حسابك أو أي بيانات دخول في أي وقت.</li>
+        <li>الموقع نفسه لا يستخدم أدوات تتبّع إعلانية.</li>
       </ul>
 
-      <h2>٥. مشاركة البيانات</h2>
-      <p>لا نبيع أو نؤجر أي بيانات. ونشاركها فقط مع منصة التواصل التي تراسلنا عبرها ووسيلة الدفع، في الحد الكافي لتنفيذ الطلب، أو إذا طلب القانون ذلك.</p>
-
-      <h2>٦. مدة الاحتفاظ</h2>
-      <p>نحتفظ بسجل الطلب للمتابعة والدعم. وإذا أردت حذف بياناتك، تواصل معنا وسنحذف ما لا يلزمنا القانون بالاحتفاظ به.</p>
-
-      <h2>٧. حقوقك</h2>
-      <p>يمكنك السؤال عن البيانات التي لدينا عنك، أو طلب تصحيحها، أو طلب حذفها في أي وقت.</p>
-
-      <h2>٨. تواصل</h2>
-      <p>لأي سؤال عن الخصوصية، تواصل معنا على <a href="https://t.me/BesooSocial" data-link="telegram">تليجرام</a>.</p>
+      <h2>٦. التواصل</h2>
+      <p>لأي سؤال عن بياناتك أو لطلب حذفها، تواصل معنا على <a href="https://t.me/BesooSocial" data-link="telegram">تليجرام</a>.</p>
 
       <p class="updated">آخر تحديث: ديسمبر 2026</p>
     </article>
@@ -99,6 +103,7 @@
         <ul>
           <li><a href="index.html#packs">الباقات</a></li>
           <li><a href="index.html#how">كيف تطلب</a></li>
+          <li><a href="track.html">تتبع طلبك</a></li>
           <li><a href="index.html#faq">الأسئلة الشائعة</a></li>
         </ul>
       </div>
@@ -106,8 +111,11 @@
         <h4>السياسات</h4>
         <ul>
           <li><a href="terms.html">الشروط والأحكام</a></li>
-          <li><a href="privacy.html">الخصوصية</a></li>
+          <li><a href="delivery.html">سياسة التسليم</a></li>
           <li><a href="refund.html">الاسترجاع</a></li>
+          <li><a href="privacy.html">الخصوصية</a></li>
+          <li><a href="about.html">من نحن</a></li>
+          <li><a href="faq.html">الأسئلة الشائعة</a></li>
         </ul>
         <h4 style="margin-top:18px">تابعنا</h4>
         <ul>
@@ -130,7 +138,7 @@
   </a>
 </div>
 
-<script src="assets/js/config.js?v=20261209zl"></script>
-<script src="assets/js/site.js?v=20261209zl"></script>
+<script src="assets/js/config.js?v=20261209zm"></script>
+<script src="assets/js/site.js?v=20261209zm"></script>
 </body>
 </html>
