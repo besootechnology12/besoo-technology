@@ -778,3 +778,7 @@ html.intro-on .hero__copy>*{animation-play-state:paused}
   .game-card__logo{width:72px;height:72px;border-radius:16px}
   .game-head img{width:56px;height:56px;border-radius:14px}
 }
+
+/* ================= زر التواصل المباشر (دعم، مش طلب) ================= */
+.btn--support{background:transparent;color:var(--text);border:1px solid var(--line-2);font-weight:800}
+.btn--support:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px)}

@@ -51,6 +51,7 @@
       var url = null;
       if (key === 'telegram' || key === 'telegram-order') url = L.telegram;
       else if (key === 'channel') url = L.telegramChannel;
+      else if (key === 'support') url = L.support;
       else if (key === 'youtube') url = L.youtube;
       else if (key === 'tiktok') url = L.tiktok;
       else if (key === 'pay-order') {

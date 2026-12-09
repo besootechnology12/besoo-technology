@@ -27,6 +27,7 @@ window.BESOO = {
   links: {
     telegram:        'https://t.me/Besoo199',
     telegramChannel: 'https://t.me/besootechnology12',
+    support:         'https://t.me/BesooSocial',
     youtube:         'https://youtube.com/@besootechnology12',
     /* تيك توك: حط الهاندل هنا بالشكل https://www.tiktok.com/@handle
        لو سبتها فاضية، الزرار مش هيظهر على الموقع */
