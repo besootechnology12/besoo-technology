@@ -259,7 +259,10 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (!d || !d.ok || !d.order) return;
-          applyStatus(d.order, false);
+          /* نحدّث الحالة الظاهرة على الشاشة: كارت المتابعة أو لوحة الدفع */
+          applyStatus(d.order, !$('track-card').hidden);
+          /* الطلب اللي في المراجعة اليدوية بنفضل نتابعه بدل ما نوقف */
+          if (d.order.status === 'review') ticks = 0;
         })
         .catch(function () {});
     }, 12000);
@@ -285,7 +288,7 @@
       statusText.textContent = 'تم إلغاء الطلب. تواصل معنا على تليجرام إذا كنت تحتاج توضيحًا.';
     } else if (order.status === 'review') {
       statusBox.className = 'pay-status pay-status--wait';
-      statusText.textContent = 'وصل التحويل لكنه يحتاج مراجعة يدوية. تواصل معنا على تليجرام إذا كان الأمر عاجلًا.';
+      statusText.textContent = 'وصل التحويل ويحتاج مراجعة يدوية. الصفحة تتابع الحالة تلقائيًا وستتحدث هنا فور تأكيد الطلب. تواصل معنا على تليجرام إذا كان الأمر عاجلًا.';
     } else {
       statusBox.className = 'pay-status pay-status--wait';
       statusText.textContent = 'مستني التحويل… الحالة بتتحدث لوحدها كل شوية.';
@@ -306,7 +309,7 @@
       '<div class="pay-row"><span>كود الطلب</span><span>' + order.id + '</span></div>';
 
     applyStatus(order, true);
-    if (order.status === 'pending') startPolling(order.id);
+    if (order.status === 'pending' || order.status === 'review') startPolling(order.id);
   }
 
   function loadTrack(id) {
