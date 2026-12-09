@@ -359,7 +359,12 @@
       fetch(API + '/api/order/' + encodeURIComponent(o.id))
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (!d || !d.ok || !d.order) return;
+          if (!d || !d.ok || !d.order) {
+            /* الطلب مش موجود على السيرفر (اتحذف أو انتهى) — منسيبوش معلّق على الجهاز */
+            setStoredStatus(o.id, 'expired');
+            paintOrders();
+            return;
+          }
           setStoredStatus(d.order.id, d.order.status);
           paintOrders();
         })
