@@ -137,6 +137,7 @@ section[id]{scroll-margin-top:86px}
   font-weight:900;margin-bottom:.4em;letter-spacing:-.8px;
 }
 .hero h1 em{font-style:normal;color:var(--yellow)}
+.hero h1 .hero__h1l{display:block}
 .hero__lead{font-size:clamp(1rem,1.6vw,1.12rem);color:#CFCFD6;max-width:36em;margin-bottom:26px}
 .hero__chips{display:flex;flex-wrap:wrap;gap:9px;padding:0;margin:0;list-style:none}
 .hero__chips li{
