@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=20261209k">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209m">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -48,37 +48,36 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.8.9-5 4.7 1.3 6.7L12 17.4 6 20.5l1.3-6.7-5-4.7 6.8-.9L12 2z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.6l4 2.4-.8 1.4-5.2-3V7h2z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
-<symbol id="i-uc-bars" viewBox="0 0 220 150">
+<symbol id="i-uc-bars" viewBox="0 0 220 120">
   <defs>
-    <linearGradient id="ucb-f" x1="0" y1="0" x2=".2" y2="1">
-      <stop offset="0" stop-color="#FFE9A8"/><stop offset=".35" stop-color="#FFC929"/><stop offset="1" stop-color="#C07C08"/>
+    <linearGradient id="ucg-rim" x1="0" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="#F8ECC8"/><stop offset=".4" stop-color="#D9B979"/><stop offset=".72" stop-color="#A47B36"/><stop offset="1" stop-color="#7A5A21"/>
     </linearGradient>
-    <linearGradient id="ucb-t" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFBE6"/><stop offset=".5" stop-color="#FFE07A"/><stop offset="1" stop-color="#F5B923"/>
+    <linearGradient id="ucg-face" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#61624F"/><stop offset=".5" stop-color="#43443A"/><stop offset="1" stop-color="#2A2B24"/>
     </linearGradient>
-    <linearGradient id="ucb-s" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#B7770A"/><stop offset="1" stop-color="#7A4E03"/>
+    <linearGradient id="ucg-letter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBE9"/><stop offset=".5" stop-color="#F0E3BC"/><stop offset="1" stop-color="#C9B487"/>
     </linearGradient>
   </defs>
-  <ellipse cx="110" cy="132" rx="76" ry="8" fill="#000" opacity=".38"/>
-  <g transform="translate(4,66) rotate(-8 44 13)">
-    <polygon points="0,0 14,-13 102,-13 88,0" fill="url(#ucb-t)"/>
-    <polygon points="88,0 102,-13 102,13 88,26" fill="url(#ucb-s)"/>
-    <rect x="0" y="0" width="88" height="26" rx="4" fill="url(#ucb-f)"/>
+  <ellipse cx="108" cy="112" rx="88" ry="7" fill="#000" opacity=".4"/>
+  <g transform="translate(90,34) rotate(-7) scale(1,.56)">
+    <polygon points="-57,-30 57,-30 68,-18 68,18 57,30 -57,30 -68,18 -68,-18" fill="url(#ucg-rim)"/>
+    <polygon points="-48,-23 48,-23 59,-12 59,12 48,23 -48,23 -59,12 -59,-12" fill="url(#ucg-face)"/>
+    <text x="0" y="12" text-anchor="middle" font-family="Cairo, system-ui, sans-serif" font-size="36" font-weight="900" fill="url(#ucg-letter)" stroke="#1E1F19" stroke-width="2" paint-order="stroke">UC</text>
   </g>
-  <g transform="translate(114,62) rotate(7 44 13)">
-    <polygon points="0,0 14,-13 102,-13 88,0" fill="url(#ucb-t)"/>
-    <polygon points="88,0 102,-13 102,13 88,26" fill="url(#ucb-s)"/>
-    <rect x="0" y="0" width="88" height="26" rx="4" fill="url(#ucb-f)"/>
+  <g transform="translate(170,60) rotate(-60) scale(.8)">
+    <polygon points="-57,-30 57,-30 68,-18 68,18 57,30 -57,30 -68,18 -68,-18" fill="url(#ucg-rim)"/>
+    <polygon points="-48,-23 48,-23 59,-12 59,12 48,23 -48,23 -59,12 -59,-12" fill="url(#ucg-face)"/>
+    <text x="0" y="12" text-anchor="middle" font-family="Cairo, system-ui, sans-serif" font-size="36" font-weight="900" fill="url(#ucg-letter)" stroke="#1E1F19" stroke-width="2" paint-order="stroke">UC</text>
   </g>
-  <g transform="translate(58,90)">
-    <polygon points="0,0 14,-13 102,-13 88,0" fill="url(#ucb-t)"/>
-    <polygon points="88,0 102,-13 102,13 88,26" fill="url(#ucb-s)"/>
-    <rect x="0" y="0" width="88" height="26" rx="4" fill="url(#ucb-f)"/>
-    <rect x="1" y="1" width="86" height="24" rx="3.5" fill="none" stroke="#FFEFC2" stroke-width="1" opacity=".35"/>
-    <text x="44" y="19" text-anchor="middle" font-family="Cairo, system-ui, sans-serif" font-size="16" font-weight="900" fill="#6B4500" letter-spacing="1.5">UC</text>
+  <g transform="translate(92,80) rotate(-6)">
+    <polygon points="-57,-30 57,-30 68,-18 68,18 57,30 -57,30 -68,18 -68,-18" fill="url(#ucg-rim)"/>
+    <polygon points="-48,-23 48,-23 59,-12 59,12 48,23 -48,23 -59,12 -59,-12" fill="url(#ucg-face)"/>
+    <rect x="-70" y="-4" width="5" height="9" rx="2.5" fill="#1E1F19" opacity=".75"/>
+    <rect x="65" y="-4" width="5" height="9" rx="2.5" fill="#1E1F19" opacity=".75"/>
+    <text x="0" y="15" text-anchor="middle" font-family="Cairo, system-ui, sans-serif" font-size="42" font-weight="900" fill="url(#ucg-letter)" stroke="#1E1F19" stroke-width="2.4" paint-order="stroke" letter-spacing="1">UC</text>
   </g>
-  <path d="M196 30c1.6 3.2 2.4 4 5.6 5.6-3.2 1.6-4 2.4-5.6 5.6-1.6-3.2-2.4-4-5.6-5.6 3.2-1.6 4-2.4 5.6-5.6z" fill="#FFF3B0" opacity=".9"/>
 </symbol>
 </svg>
 
@@ -389,7 +388,7 @@
 }
 </script>
 
-<script src="assets/js/config.js?v=20261209k" defer></script>
-<script src="assets/js/site.js?v=20261209k" defer></script>
+<script src="assets/js/config.js?v=20261209m" defer></script>
+<script src="assets/js/site.js?v=20261209m" defer></script>
 </body>
 </html>

@@ -729,10 +729,10 @@ html.intro-on .hero__copy>*{animation-play-state:paused}
 
 /* ================= صورة العملة (UC) على كروت الباقات ================= */
 .pack__art{
-  width:100%;max-width:200px;margin:0 auto 6px;position:relative;
+  width:100%;max-width:218px;margin:0 auto 6px;position:relative;
   filter:drop-shadow(0 14px 20px rgba(255,196,0,.16));
 }
 .pack__art svg{width:100%;height:auto;display:block}
 @media (max-width:560px){
-  .pack__art{max-width:150px;margin-bottom:2px}
+  .pack__art{max-width:168px;margin-bottom:2px}
 }
