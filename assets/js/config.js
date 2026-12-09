@@ -13,12 +13,12 @@ window.BESOO = {
   currency: 'ج.م',
 
   packs: [
-    { uc: 60,   price: null, name: 'باقة البداية',  hot: false },
-    { uc: 325,  price: null, name: 'باقة صغيرة',   hot: false },
-    { uc: 660,  price: null, name: 'باقة شائعة',   hot: true  },
-    { uc: 1800, price: null, name: 'باقة متوسطة',  hot: false },
-    { uc: 3850, price: null, name: 'باقة كبيرة',   hot: false },
-    { uc: 8100, price: null, name: 'أكبر باقة',    hot: false }
+    { uc: 60,   price: 55, name: 'باقة البداية',  hot: false },
+    { uc: 325,  price: 279, name: 'باقة صغيرة',   hot: false },
+    { uc: 660,  price: 549, name: 'باقة شائعة',   hot: true  },
+    { uc: 1800, price: 1399, name: 'باقة متوسطة',  hot: false },
+    { uc: 3850, price: 2750, name: 'باقة كبيرة',   hot: false },
+    { uc: 8100, price: 5499, name: 'أكبر باقة',    hot: false }
   ],
 
   /* ---------------------------------------------------------------
