@@ -90,6 +90,89 @@
       if (input) input.checked = on;
     });
     if (!silent) showError('');
+    hideConfirm();
+    refreshForm();
+  }
+
+  /* ---------- التحقق من البيانات ---------- */
+  /* تحويل الأرقام العربية والفارسية إلى أرقام لاتينية */
+  function toLatin(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+  }
+  function digitsOnly(v) { return toLatin(v).replace(/[^0-9]/g, ''); }
+  function hasOther(v) { return /[^0-9\s\-\u2010-\u2015]/.test(toLatin(v)); }
+
+  var RE_PLAYER = /^[0-9]{6,15}$/;
+  var RE_PHONE = /^01[0125][0-9]{8}$/;
+
+  function readFields() {
+    var rawPid = ($('playerId') && $('playerId').value) || '';
+    var rawPhone = ($('customerPhone') && $('customerPhone').value) || '';
+    var pid = digitsOnly(rawPid);
+    var phone = digitsOnly(rawPhone);
+    return {
+      pid: pid, phone: phone,
+      pidOther: hasOther(rawPid), phoneOther: hasOther(rawPhone),
+      pidOk: !hasOther(rawPid) && RE_PLAYER.test(pid),
+      phoneOk: !hasOther(rawPhone) && RE_PHONE.test(phone)
+    };
+  }
+
+  function setFieldError(id, msg) {
+    var box = $(id + '-err');
+    var input = $(id);
+    if (box) { box.textContent = msg || ''; box.hidden = !msg; }
+    if (input) input.classList.toggle('is-bad', !!msg);
+  }
+
+  function refreshForm() {
+    var f = readFields();
+    var pidMsg = '';
+    if (f.pidOther) pidMsg = 'آيدي اللاعب أرقام فقط، بدون حروف أو رموز.';
+    else if (f.pid && !f.pidOk) pidMsg = 'آيدي اللاعب لازم يكون من 6 إلى 15 رقم.';
+    setFieldError('playerId', pidMsg);
+
+    var phoneMsg = '';
+    if (f.phoneOther) phoneMsg = 'رقم فودافون كاش أرقام فقط، بدون حروف أو رموز.';
+    else if (f.phone && !f.phoneOk) phoneMsg = 'الرقم لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.';
+    setFieldError('customerPhone', phoneMsg);
+
+    var btn = $('submit-btn');
+    if (btn) btn.disabled = !(state.selected && f.pidOk && f.phoneOk);
+    return f;
+  }
+
+  function bindField(id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var latin = toLatin(el.value);
+      if (el.value !== latin) el.value = latin;
+      hideConfirm();
+      refreshForm();
+    });
+    el.addEventListener('blur', function () { refreshForm(); });
+  }
+
+  /* ---------- مراجعة البيانات قبل الإنشاء ---------- */
+  function showConfirm(f) {
+    var pack = null;
+    state.packs.forEach(function (p) { if (String(p.uc) === String(state.selected)) pack = p; });
+    var packText = pack ? (pack.uc + ' UC' + (pack.name ? ' — ' + pack.name : '') + ' — ' + fmtMoney(pack.price) + ' ' + CURRENCY) : (state.selected + ' UC');
+    $('cf-pack').textContent = packText;
+    $('cf-player').textContent = f.pid;
+    $('cf-phone').textContent = f.phone;
+    $('cf-phone-inline').textContent = f.phone;
+    show($('pay-confirm'));
+    hide($('submit-btn'));
+    showError('');
+  }
+
+  function hideConfirm() {
+    var box = $('pay-confirm');
+    if (box && !box.hidden) { hide(box); show($('submit-btn')); refreshForm(); }
   }
 
   /* ---------- إنشاء الطلب ---------- */
@@ -97,16 +180,23 @@
     ev.preventDefault();
     showError('');
 
-    if (!state.selected) return showError('اختار باقة الأول.');
-    var playerId = ($('playerId').value || '').replace(/[^0-9]/g, '');
-    if (!/^[0-9]{8,14}$/.test(playerId)) return showError('اكتب آيدي اللاعب صح — أرقام بس (8 لـ 14 رقم).');
-    var phone = ($('customerPhone').value || '').replace(/[^0-9]/g, '');
-    if (!/^01[0-9]{9}$/.test(phone)) return showError('اكتب رقم فودافون كاش صح — 11 رقم ويبدأ بـ 01.');
+    if (!state.selected) return showError('اختر باقة أولًا.');
+    var f = refreshForm();
+    if (!f.pidOk || !f.phoneOk) return showError('راجع البيانات المكتوبة قبل تأكيد الطلب.');
+    showConfirm(f);
+  }
+
+  function sendOrder() {
+    var f = readFields();
+    if (!f.pidOk || !f.phoneOk) { hideConfirm(); return showError('راجع البيانات المكتوبة قبل تأكيد الطلب.'); }
+    var playerId = f.pid;
+    var phone = f.phone;
 
     var btn = $('submit-btn');
     btn.disabled = true;
-    var oldText = btn.innerHTML;
-    btn.textContent = 'جارٍ تجهيز الطلب…';
+    var go = $('cf-go');
+    var oldGo = go ? go.innerHTML : '';
+    if (go) { go.disabled = true; go.textContent = 'جارٍ تجهيز الطلب…'; }
 
     fetch(API + '/api/order', {
       method: 'POST',
@@ -115,8 +205,8 @@
     })
       .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
       .then(function (res) {
-        btn.disabled = false;
-        btn.innerHTML = oldText;
+        if (go) { go.disabled = false; go.innerHTML = oldGo; }
+        if (btn) btn.disabled = false;
         if (!res.data || !res.data.ok) {
           showError((res.data && res.data.message) || 'حصلت مشكلة، جرّب تاني أو اطلب على تليجرام.');
           return;
@@ -126,8 +216,8 @@
         showPanel(state.order);
       })
       .catch(function () {
-        btn.disabled = false;
-        btn.innerHTML = oldText;
+        if (go) { go.disabled = false; go.innerHTML = oldGo; }
+        if (btn) btn.disabled = false;
         showError('مفيش اتصال بالسيرفر. جرّب تاني أو اطلب على تليجرام.');
       });
   }
@@ -272,6 +362,12 @@
   /* ---------- البداية ---------- */
   var form = $('order-form');
   if (form) form.addEventListener('submit', createOrder);
+  bindField('playerId');
+  bindField('customerPhone');
+  var cfBack = $('cf-back');
+  if (cfBack) cfBack.addEventListener('click', function () { hideConfirm(); refreshForm(); });
+  var cfGo = $('cf-go');
+  if (cfGo) cfGo.addEventListener('click', sendOrder);
 
   if (!API) {
     showOffline('الدفع الأونلاين محتاج تفعيل السيرفر الأول.');

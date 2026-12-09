@@ -11,8 +11,8 @@
 <link rel="icon" href="assets/img/logo-192.webp" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261209z5">
-<link rel="stylesheet" href="assets/css/pay.css?v=20261209z5">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209z6">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261209z6">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -69,7 +69,8 @@
             <label class="pay-label" for="playerId">آيدي حساب ببجي موبايل
               <small>من داخل اللعبة: البروفايل ← تحت الاسم في رقم طويل. اكتب الأرقام بس.</small>
             </label>
-            <input class="field pay-input" id="playerId" name="playerId" type="text" inputmode="numeric" autocomplete="off" placeholder="512345678" maxlength="14">
+            <input class="field pay-input" id="playerId" name="playerId" type="text" inputmode="numeric" autocomplete="off" placeholder="512345678" maxlength="15" aria-describedby="playerId-err">
+            <p class="pay-field-err" id="playerId-err" hidden></p>
           </div>
 
           <div class="pay-step"><span class="pay-step__n">3</span> رقم فودافون كاش الخاص بك</div>
@@ -77,12 +78,28 @@
             <label class="pay-label" for="customerPhone">الرقم الذي ستحوّل منه
               <small>يجب التحويل من الرقم نفسه، ليتطابق التحويل مع طلبك تلقائيًا.</small>
             </label>
-            <input class="field pay-input" id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx" maxlength="15">
+            <input class="field pay-input" id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx" maxlength="16" aria-describedby="phone-err">
+            <p class="pay-field-err" id="phone-err" hidden></p>
           </div>
 
           <p class="pay-error" id="form-error" hidden></p>
 
-          <button class="btn btn--primary btn--block" id="submit-btn" type="submit" style="margin-top:6px">
+          <!-- مراجعة البيانات قبل إنشاء الطلب -->
+          <div class="pay-confirm" id="pay-confirm" hidden>
+            <p class="pay-confirm__title">راجع البيانات قبل تأكيد الطلب</p>
+            <div class="pay-rows">
+              <div class="pay-row"><span>الباقة</span><span class="rtl" id="cf-pack">—</span></div>
+              <div class="pay-row"><span>آيدي اللاعب</span><span class="ltr" id="cf-player">—</span></div>
+              <div class="pay-row"><span>ستحوّل من</span><span class="ltr" id="cf-phone">—</span></div>
+            </div>
+            <p class="pay-confirm__note">هتحوّل من <b id="cf-phone-inline">01xxxxxxxxx</b> — لو الرقم أو الآيدي غير صحيح، ارجع وعدّله قبل التأكيد.</p>
+            <div class="pay-actions">
+              <button class="btn btn--ghost" id="cf-back" type="button">تعديل البيانات</button>
+              <button class="btn btn--primary" id="cf-go" type="button">تأكيد الطلب نهائيًا</button>
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--block" id="submit-btn" type="submit" disabled style="margin-top:6px">
             <svg class="btn__ic" aria-hidden="true"><use href="#i-bolt"/></svg>
             تأكيد الطلب
           </button>
@@ -155,7 +172,7 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261209z5"></script>
+<script src="assets/js/config.js?v=20261209z6"></script>
 <script src="assets/js/pay.js"></script>
 </body>
 </html>

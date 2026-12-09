@@ -61,6 +61,17 @@
 .pay-input{direction:ltr;text-align:left;letter-spacing:.5px;font-weight:700}
 .pay-input[type="tel"]{font-size:1rem}
 
+.pay-field-err{font-size:.8rem;font-weight:700;color:#FF9B9B;margin:7px 0 0;line-height:1.6}
+.pay-input.is-bad{border-color:rgba(255,90,90,.65);box-shadow:0 0 0 3px rgba(255,90,90,.1)}
+.pay-confirm{
+  margin:16px 0 0;padding:16px;
+  background:rgba(255,214,10,.05);border:1px solid rgba(255,214,10,.3);border-radius:16px;
+}
+.pay-confirm__title{font-size:.92rem;font-weight:800;margin:0 0 12px;color:#fff}
+.pay-confirm__note{font-size:.84rem;color:#D6D6DC;margin:14px 0;line-height:1.85}
+.pay-confirm__note b{direction:ltr;display:inline-block;letter-spacing:1px;color:var(--yellow);font-weight:900}
+.pay-confirm .pay-actions{margin-top:4px}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;filter:grayscale(.35)}
 .pay-hint{font-size:.82rem;color:var(--muted);margin:12px 0 0;line-height:1.7}
 .pay-error{
   font-size:.86rem;font-weight:700;color:#FF9B9B;
