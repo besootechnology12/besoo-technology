@@ -221,16 +221,6 @@
 .pay-paid__row b{color:#fff;font-weight:800}
 .pay-paid__note{display:block;margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.6}
 
-/* شريط الشراء الثابت في الموبايل */
-.buybar{position:fixed;inset-inline:0;bottom:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(8,8,10,.97);border-top:1px solid var(--line-2);backdrop-filter:blur(10px)}
-.buybar__info{display:grid;gap:2px;min-width:0}
-.buybar__info b{font-size:.9rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.buybar__info span{font-size:.82rem;color:var(--muted)}
-.buybar__btn{flex:0 0 auto;padding:12px 22px}
-body.has-buybar{padding-bottom:88px}
-body.has-buybar .fab-stack{inset-block-end:104px}
-@media (min-width:701px){.buybar{display:none}body.has-buybar{padding-bottom:0}}
-
 /* باقة غير متاحة: أبلغني عند التوفر */
 .pay-pack__soon{margin-top:8px;display:inline-block;font-size:.72rem;font-weight:800;color:#ffd21e;text-decoration:none;border:1px solid rgba(255,210,30,.45);border-radius:999px;padding:5px 10px}
 .pay-pack__soon:hover{background:rgba(255,210,30,.12)}
