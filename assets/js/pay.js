@@ -122,7 +122,7 @@
         if (!hasPrice) return;
         if (e.target && e.target.closest && e.target.closest('.pay-pack__soon')) return;
         selectPack(p.uc);
-        goToFields();
+        focusPlayer();
       });
       wrap.appendChild(label);
     });
@@ -169,15 +169,45 @@
     show(box);
   }
 
-  /* بعد ما يختار باقة، ننقله على طول على بيانات اللاعب */
-  function goToFields() {
-    var step = $('pack-step');
-    if (!step || step.hidden) return;
+  /* ---------- التوجيه التلقائي لخانة آيدي اللاعب ---------- */
+  /* بيتأكد إن الخانة باينة فعليًا، ولو الصفحة لسه بترسم أو الصور بتتحمل بيعيد التصحيح */
+  function centerOn(el) {
+    if (!el) return;
+    var tries = 0;
+    function inView() {
+      var r = el.getBoundingClientRect();
+      var vh = window.innerHeight || 640;
+      var top = 72;
+      return r.top >= top && r.bottom <= vh - 12;
+    }
+    function place(smooth) {
+      var r = el.getBoundingClientRect();
+      var vh = window.innerHeight || 640;
+      var y = (window.pageYOffset || document.documentElement.scrollTop || 0) + r.top -
+        Math.max(88, (vh - r.height) / 2);
+      if (y < 0) y = 0;
+      try { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' }); }
+      catch (e) { window.scrollTo(0, y); }
+    }
+    if (inView()) return;
+    place(true);
+    var id = setInterval(function () {
+      tries++;
+      if (inView() || tries > 6) { clearInterval(id); return; }
+      place(false);
+    }, 250);
+  }
+
+  function focusPlayer() {
     var t = $('playerId');
     if (!t) return;
     if (String(t.value || '').trim()) return;
-    t.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    setTimeout(function () { try { t.focus({ preventScroll: true }); } catch (e) {} }, 320);
+    /* التركيز جوه نفس اللمسة عشان الكيبورد يفتح على الموبايل */
+    try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} }
+    centerOn(t);
+    /* إطار بسيط يوضّح إن دي الخانة اللي المفروض يكتب فيها */
+    t.classList.add('is-focus');
+    setTimeout(function () { t.classList.remove('is-focus'); }, 1400);
   }
 
   function selectPack(uc, silent) {
@@ -699,6 +729,15 @@
       applyChosenPack();
       paintPicked();
       paintOrders();
+      /* جاي من صفحة ببجي بلينك باقة؟ ننزله على طول على خانة الآيدي بعد ما الصفحة ترسم */
+      if (wantUc && String(state.selected) === String(wantUc)) {
+        var y0 = window.pageYOffset || document.documentElement.scrollTop || 0;
+        if (y0 < 40) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { setTimeout(focusPlayer, 120); });
+          });
+        }
+      }
       refreshStoredOrders();
 
       // لو رجع للصفحة وعنده طلب لسه مستني
