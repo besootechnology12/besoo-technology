@@ -53,10 +53,6 @@
       else if (key === 'channel') url = L.telegramChannel;
       else if (key === 'youtube') url = L.youtube;
       else if (key === 'tiktok') url = L.tiktok;
-      else if (key === 'whatsapp') url = L.whatsapp;
-      else if (key === 'whatsapp-order') {
-        url = (L.whatsappByUc && L.whatsappByUc[uc]) || L.whatsapp;
-      }
       if (url) { el.setAttribute('href', url); el.hidden = false; }
       /* لينكات السوشيال اللي لسه من غير عنوان (زي تيك توك) بتتشال من الصفحة */
       else if (key === 'tiktok' || key === 'youtube' || key === 'channel') el.hidden = true;

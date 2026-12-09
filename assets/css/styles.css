@@ -113,8 +113,6 @@ section[id]{scroll-margin-top:86px}
 .btn--primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(255,214,10,.3)}
 .btn--ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line-2)}
 .btn--ghost:hover{background:rgba(255,255,255,.09)}
-.btn--wa{background:var(--green);color:#04210f}
-.btn--wa:hover{transform:translateY(-2px)}
 .btn--tg{background:var(--blue);color:#04141f}
 .btn--tg:hover{transform:translateY(-2px)}
 .btn--block{width:100%}
@@ -350,7 +348,6 @@ section[id]{scroll-margin-top:86px}
 }
 .fab:hover{transform:translateY(-2px) scale(1.03)}
 .fab svg{width:26px;height:26px;fill:currentColor}
-.fab--wa{background:var(--green);color:#04210f}
 .fab--tg{background:var(--blue);color:#04141f}
 .fab__label{
   position:absolute;inset-inline-start:calc(100% + 10px);
@@ -460,14 +457,6 @@ section[id]{scroll-margin-top:86px}
 }
 @keyframes pulseGlow{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
 
-/* لينك الواتساب البديل تحت زر الباقة */
-.pack__alt{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  margin-top:9px;font-size:.78rem;font-weight:700;color:var(--muted);
-  text-decoration:none;transition:color .15s;
-}
-.pack__alt svg{width:14px;height:14px;fill:currentColor}
-.pack__alt:hover{color:var(--green)}
 
 /* شريط القناة تحت بلوك الثقة */
 .channel-strip{
