@@ -231,6 +231,10 @@
     if (card) show(card);
 
     var open = list.filter(isOpen)[0];
+    if (link) {
+      var first = open || list[0];
+      if (first && first.id) link.setAttribute('href', 'order.html?id=' + encodeURIComponent(first.id));
+    }
     if (open && banner) {
       var txt = $('open-order-text');
       if (txt) txt.textContent = open.uc + ' UC' + (open.name ? ' — ' + open.name : '') + ' — ' + statusLabel(open.status) + '.';
@@ -244,16 +248,17 @@
     var host = $('my-orders-list');
     if (!host) return;
     host.innerHTML = list.map(function (o) {
-      return '<div class="pay-order-item">' +
+      var href = 'order.html?id=' + encodeURIComponent(o.id);
+      return '<a class="pay-order-item" href="' + href + '">' +
         '<div class="pay-order-item__meta">' +
           '<span class="pay-order-item__pack">' + esc(o.uc) + ' UC' + (o.name ? ' — ' + esc(o.name) : '') + '</span>' +
           '<span class="pay-order-item__sub">' + esc(o.id) + ' · ' + esc(shortDate(o.createdAt)) + '</span>' +
         '</div>' +
         '<div class="pay-order-item__side">' +
           '<span class="' + statusClass(o.status) + '">' + esc(statusLabel(o.status)) + '</span>' +
-          '<a class="btn btn--ghost btn--sm" href="order.html?id=' + encodeURIComponent(o.id) + '">التفاصيل</a>' +
+          '<span class="btn btn--ghost btn--sm">التفاصيل</span>' +
         '</div>' +
-      '</div>';
+      '</a>';
     }).join('');
   }
 

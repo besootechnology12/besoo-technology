@@ -64,7 +64,7 @@
 .pay-banner--open{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
 .pay-banner--open p{margin:0;font-size:.88rem;line-height:1.7}
 .pay-orders__title{font-size:1rem;font-weight:800;margin:0 0 6px}
-.pay-order-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line)}
+.pay-order-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .pay-order-item:last-child{border-bottom:0;padding-bottom:0}
 .pay-order-item__meta{display:flex;flex-direction:column;gap:4px;min-width:0}
 .pay-order-item__pack{font-weight:800;font-size:.92rem}

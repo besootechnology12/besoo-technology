@@ -55,12 +55,23 @@
   function paintMyOrders() {
     var nodes = document.querySelectorAll('[data-my-orders]');
     if (!nodes.length) return;
-    var has = false;
+    var list = [];
     try {
-      var list = JSON.parse(localStorage.getItem('besoo_orders_v1') || '[]');
-      has = !!(list && list.length);
-    } catch (e) { has = false; }
-    Array.prototype.forEach.call(nodes, function (el) { el.hidden = !has; });
+      list = JSON.parse(localStorage.getItem('besoo_orders_v1') || '[]') || [];
+    } catch (e) { list = []; }
+    var has = !!(list && list.length);
+    /* اللينك يوديه على طول على تفاصيل أحدث طلب مفتوح، وإلا أحدث طلب */
+    var target = null;
+    for (var i = 0; i < list.length; i++) {
+      var st = list[i] && list[i].status;
+      if (list[i] && list[i].id && (st === 'pending' || st === 'review')) { target = list[i]; break; }
+    }
+    if (!target && has) target = list[0];
+    var href = target && target.id ? 'order.html?id=' + encodeURIComponent(target.id) : 'order.html';
+    Array.prototype.forEach.call(nodes, function (el) {
+      el.hidden = !has;
+      if (has) el.setAttribute('href', href);
+    });
   }
 
   function paintLinks() {
