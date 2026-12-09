@@ -138,7 +138,6 @@ section[id]{scroll-margin-top:86px}
 }
 .hero h1 em{font-style:normal;color:var(--yellow)}
 .hero__lead{font-size:clamp(1rem,1.6vw,1.12rem);color:#CFCFD6;max-width:36em;margin-bottom:26px}
-.hero__actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
 .hero__chips{display:flex;flex-wrap:wrap;gap:9px;padding:0;margin:0;list-style:none}
 .hero__chips li{
   display:flex;align-items:center;gap:7px;
@@ -420,7 +419,6 @@ section[id]{scroll-margin-top:86px}
   .brand__mark{width:38px;height:38px}
   .wrap{padding:0 15px}
   .hero{padding:36px 0 24px}
-  .hero__actions .btn{flex:1}
   .packs{grid-template-columns:repeat(2,1fr);gap:12px}
   .pack{--pack-pad-x:14px;padding:18px var(--pack-pad-x) 15px;border-radius:16px}
   .pack__num{font-size:1.75rem}
