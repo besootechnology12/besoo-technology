@@ -169,31 +169,45 @@
     show(box);
   }
 
-  /* ---------- التوجيه التلقائي لخانة آيدي اللاعب ---------- */
-  /* بيتأكد إن الخانة باينة فعليًا، ولو الصفحة لسه بترسم أو الصور بتتحمل بيعيد التصحيح */
-  function centerOn(el) {
-    if (!el) return;
-    var tries = 0;
-    function inView() {
-      var r = el.getBoundingClientRect();
-      var vh = window.innerHeight || 640;
-      var top = 72;
-      return r.top >= top && r.bottom <= vh - 12;
+  /* ---------- التوجيه التلقائي على جزء الدفع ---------- */
+  /* بنوقف الصفحة بحيث سطر الباقة المختارة يبقى تحت الهيدر الثابت مباشرة،
+     وخانات الآيدي والرقم وزرار التأكيد كلهم باينين تحته */
+  var userMoved = false;
+  function armUserMove() {
+    userMoved = false;
+    ['touchmove', 'wheel', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function () { userMoved = true; }, { once: true, passive: true });
+    });
+  }
+
+  function headerOffset() {
+    var h = document.querySelector('.site-header');
+    var hb = h ? h.getBoundingClientRect().height : 64;
+    return Math.round(hb) + 10;
+  }
+
+  function alignPay() {
+    var anchor = $('pay-picked');
+    if (!anchor || anchor.hidden) anchor = $('playerId');
+    if (!anchor) return;
+    var top = headerOffset();
+    function ok() {
+      var r = anchor.getBoundingClientRect();
+      return r.top >= top - 8 && r.top <= top + 80;
     }
     function place(smooth) {
-      var r = el.getBoundingClientRect();
-      var vh = window.innerHeight || 640;
-      var y = (window.pageYOffset || document.documentElement.scrollTop || 0) + r.top -
-        Math.max(88, (vh - r.height) / 2);
+      var r = anchor.getBoundingClientRect();
+      var y = (window.pageYOffset || document.documentElement.scrollTop || 0) + r.top - top;
       if (y < 0) y = 0;
       try { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' }); }
       catch (e) { window.scrollTo(0, y); }
     }
-    if (inView()) return;
+    if (ok()) return;
     place(true);
+    var tries = 0;
     var id = setInterval(function () {
       tries++;
-      if (inView() || tries > 6) { clearInterval(id); return; }
+      if (ok() || tries > 6) { clearInterval(id); return; }
       place(false);
     }, 250);
   }
@@ -201,13 +215,18 @@
   function focusPlayer() {
     var t = $('playerId');
     if (!t) return;
-    if (String(t.value || '').trim()) return;
-    /* التركيز جوه نفس اللمسة عشان الكيبورد يفتح على الموبايل */
-    try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} }
-    centerOn(t);
-    /* إطار بسيط يوضّح إن دي الخانة اللي المفروض يكتب فيها */
-    t.classList.add('is-focus');
-    setTimeout(function () { t.classList.remove('is-focus'); }, 1400);
+    armUserMove();
+    if (!String(t.value || '').trim()) {
+      /* التركيز جوه نفس اللمسة عشان الكيبورد يفتح على الموبايل */
+      try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} }
+      t.classList.add('is-focus');
+      setTimeout(function () { t.classList.remove('is-focus'); }, 1400);
+    }
+    alignPay();
+    /* الكيبورد لما يفتح بيقصر الشاشة، فبنعيد التثبيت مرتين إلا لو المستخدم لف بنفسه */
+    [420, 950].forEach(function (d) {
+      setTimeout(function () { if (!userMoved) alignPay(); }, d);
+    });
   }
 
   function selectPack(uc, silent) {
