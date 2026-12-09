@@ -70,8 +70,13 @@
     });
 
     var preselect = wantUc || state.selected;
-    if (preselect) selectPack(preselect, true);
-    else {
+    if (preselect) {
+      selectPack(preselect, true);
+      /* لو اللينك جاي بباقة مش متاحة للدفع، منختارش باقة تانية مكانها */
+      if (wantUc && String(state.selected) !== String(wantUc)) {
+        showError('هذه الخدمة غير متاحة للدفع الأونلاين الآن. تواصل معنا على تليجرام لإتمام الطلب.');
+      }
+    } else {
       var firstOn = state.packs.filter(function (p) { return p.price > 0; })[0];
       if (firstOn) selectPack(firstOn.uc, true);
     }
