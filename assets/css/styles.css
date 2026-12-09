@@ -698,3 +698,24 @@ html.intro-on .hero__copy>*{animation-play-state:paused}
   content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(255,214,10,.55),transparent);
 }
+
+/* ===========================================================
+   أزرار التواصل: شريط في التدفق بدل ما تكون فوق كروت الباقات
+   (ثابتة على الشاشات الواسعة بس، حيث فيه هامش جنب المحتوى)
+   =========================================================== */
+@media (max-width:1259px){
+  .fab-stack{
+    position:static;inset:auto;
+    flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;
+    gap:8px;padding:0 20px 20px;margin:0 auto;max-width:var(--max);
+  }
+  .fab{
+    width:auto;height:44px;border-radius:14px;padding:0 15px;gap:8px;
+    font-size:.84rem;font-weight:800;
+  }
+  .fab svg{width:19px;height:19px}
+  .fab__label{
+    position:static;opacity:1;background:none;border:0;padding:0;
+    font-size:.84rem;font-weight:800;color:inherit;pointer-events:auto;
+  }
+}
