@@ -16,6 +16,14 @@
     for (var i = 0; i < packs.length; i++) {
       if (String(packs[i].uc) === String(uc)) return packs[i];
     }
+    /* لو الباقة مش في القائمة العامة، دوّر في باقات الخدمات نفسها */
+    var svcs = C.services || C.games || [];
+    for (var j = 0; j < svcs.length; j++) {
+      var sp = svcs[j].packs || [];
+      for (var k = 0; k < sp.length; k++) {
+        if (String(sp[k].uc) === String(uc)) return sp[k];
+      }
+    }
     return null;
   }
 
