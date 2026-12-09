@@ -122,7 +122,7 @@
         if (!hasPrice) return;
         if (e.target && e.target.closest && e.target.closest('.pay-pack__soon')) return;
         selectPack(p.uc);
-        focusPlayer();
+        jumpToPay();
       });
       wrap.appendChild(label);
     });
@@ -212,21 +212,9 @@
     }, 250);
   }
 
-  function focusPlayer() {
-    var t = $('playerId');
-    if (!t) return;
+  function jumpToPay() {
     armUserMove();
-    if (!String(t.value || '').trim()) {
-      /* التركيز جوه نفس اللمسة عشان الكيبورد يفتح على الموبايل */
-      try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} }
-      t.classList.add('is-focus');
-      setTimeout(function () { t.classList.remove('is-focus'); }, 1400);
-    }
     alignPay();
-    /* الكيبورد لما يفتح بيقصر الشاشة، فبنعيد التثبيت مرتين إلا لو المستخدم لف بنفسه */
-    [420, 950].forEach(function (d) {
-      setTimeout(function () { if (!userMoved) alignPay(); }, d);
-    });
     /* لو الصور أو الخطوط لسه بتتحمل وغيّرت الارتفاعات، بنثبّت تاني بعد التحميل */
     if (document.readyState !== 'complete') {
       window.addEventListener('load', function () { if (!userMoved) alignPay(); }, { once: true });
@@ -757,7 +745,7 @@
         var y0 = window.pageYOffset || document.documentElement.scrollTop || 0;
         if (y0 < 40) {
           requestAnimationFrame(function () {
-            requestAnimationFrame(function () { setTimeout(focusPlayer, 120); });
+            requestAnimationFrame(function () { setTimeout(jumpToPay, 120); });
           });
         }
       }
