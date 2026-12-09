@@ -58,6 +58,7 @@ window.BESOO = {
       name: 'متابعون ولايكات',
       tagline: 'متابعون، لايكات، ومشاهدات لمنصات التواصل',
       logo: '',
+      icon: 'i-people',
       unit: '',
       contactOnly: true,
       packs: []
@@ -67,6 +68,7 @@ window.BESOO = {
       name: 'ألعاب أخرى',
       tagline: 'شحن ألعاب وباقات داخل التطبيقات حسب الطلب',
       logo: '',
+      icon: 'i-gamepad',
       unit: '',
       contactOnly: true,
       packs: []

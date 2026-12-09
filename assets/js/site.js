@@ -78,7 +78,7 @@
     host.innerHTML = list.map(function (g) {
       var logo = g.logo
         ? '<img class="game-card__logo" src="' + g.logo + '" alt="' + g.name + '" width="116" height="116" loading="lazy" decoding="async">'
-        : '<span class="game-card__logo game-card__logo--ph" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span>';
+        : '<span class="game-card__logo game-card__logo--ph" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#' + (g.icon || 'i-bolt') + '"/></svg></span>';
       var cta = (g.contactOnly || !(g.packs && g.packs.length)) ? 'تواصل معنا للطلب' : 'اعرض الباقات';
       return '<a class="game-card" href="game.html?game=' + g.id + '">' + logo +
         '<span class="game-card__name">' + g.name + '</span>' +
