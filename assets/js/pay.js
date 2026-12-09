@@ -152,6 +152,23 @@
     if (collapsed) hide(step); else show(step);
   }
 
+  /* سطر صغير يوضّح الباقة المختارة وسعرها قبل ما يكتب بياناته */
+  function paintPicked() {
+    var box = $('pay-picked');
+    if (!box) return;
+    var pack = null;
+    state.packs.forEach(function (p) {
+      if (String(p.uc) === String(state.selected) && p.price > 0) pack = p;
+    });
+    if (!pack) { hide(box); return; }
+    var val = $('pay-picked-val');
+    if (val) {
+      val.innerHTML = esc(pack.uc + ' UC' + (pack.name ? ' — ' + pack.name : '')) +
+        ' · <span class="pay-picked__price">' + fmtMoney(pack.price) + ' ' + CURRENCY + '</span>';
+    }
+    show(box);
+  }
+
   /* بعد ما يختار باقة، ننقله على طول على بيانات اللاعب */
   function goToFields() {
     var step = $('pack-step');
@@ -178,6 +195,7 @@
     if (!silent) showError('');
     hideConfirm();
     refreshForm();
+    paintPicked();
   }
 
   /* ---------- التحقق من البيانات ---------- */
@@ -665,7 +683,13 @@
         showOffline('الدفع الإلكتروني غير مفعّل بعد.');
         return;
       }
-      state.packs = d.packs || [];
+      var hid = C.hiddenPacks || [];
+      state.packs = (d.packs || []).filter(function (p) {
+        for (var i = 0; i < hid.length; i++) {
+          if (String(hid[i]) === String(p.uc) && String(p.uc) !== String(wantUc)) return false;
+        }
+        return true;
+      });
       state.payTo = d.payTo;
       var priced = state.packs.filter(function (p) { return p.price > 0; });
       if (!priced.length) { showOffline('الأسعار قيد التحديد.'); return; }
@@ -673,6 +697,7 @@
       show($('pay-form-card'));
       paintPacks();
       applyChosenPack();
+      paintPicked();
       paintOrders();
       refreshStoredOrders();
 

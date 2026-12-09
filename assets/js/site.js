@@ -118,6 +118,7 @@
         keys: norm(g.name + ' ' + (g.tagline || ''))
       });
       (g.packs || []).forEach(function (p) {
+        if (isHiddenPack(p)) return;
         var priced = typeof p.price === 'number' && isFinite(p.price);
         out.push({
           title: p.uc + ' ' + (g.unit || 'UC') + (p.name ? ' — ' + p.name : ''),
@@ -203,7 +204,16 @@
   }
 
   /* ---------- 6) الخدمات ---------- */
-  function svcList() { return C.services || C.games || []; }
+  function svcList() {
+    return (C.services || C.games || []).filter(function (g) { return !g.hidden; });
+  }
+
+  /* باقات مخفية عن الزوار (زي خدمة التجربة) */
+  function isHiddenPack(p) {
+    var hid = C.hiddenPacks || [];
+    for (var i = 0; i < hid.length; i++) if (String(hid[i]) === String(p.uc)) return true;
+    return false;
+  }
 
   function renderGames() {
     var host = document.getElementById('games-grid');
