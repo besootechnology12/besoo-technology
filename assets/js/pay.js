@@ -137,22 +137,16 @@
     }
   }
 
-  /* لما اللينك جاي بباقة محددة: نخفي شبكة الباقات ونوري الباقة المختارة بس */
+  /* لما اللينك جاي بباقة محددة: نخفي شبكة الباقات وندخل على الدفع على طول */
   function applyChosenPack() {
-    var step = $('pack-step'), box = $('chosen-pack'), txt = $('chosen-pack-text');
-    if (!step || !box) return;
+    var step = $('pack-step');
+    if (!step) return;
     var p = null;
     state.packs.forEach(function (x) {
       if (String(x.uc) === String(state.selected) && x.price > 0) p = x;
     });
     var collapsed = !!wantUc && p && String(state.selected) === String(wantUc);
-    if (!collapsed) { hide(box); show(step); return; }
-    if (txt) {
-      txt.textContent = 'الباقة المختارة: ' + p.uc + ' UC' + (p.name ? ' — ' + p.name : '') +
-        ' — ' + fmtMoney(p.price) + ' ' + CURRENCY;
-    }
-    hide(step);
-    show(box);
+    if (collapsed) hide(step); else show(step);
   }
 
   function selectPack(uc, silent) {
@@ -625,11 +619,6 @@
   if (form) form.addEventListener('submit', createOrder);
   bindField('playerId');
   bindField('customerPhone');
-  var changePack = $('change-pack');
-  if (changePack) changePack.addEventListener('click', function () {
-    hide($('chosen-pack'));
-    show($('pack-step'));
-  });
   var cfBack = $('cf-back');
   if (cfBack) cfBack.addEventListener('click', function () { hideConfirm(); refreshForm(); });
   var cfGo = $('cf-go');
