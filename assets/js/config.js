@@ -33,6 +33,25 @@ window.BESOO = {
     tiktok:          'https://www.tiktok.com/@besoo_technology',
   },
 
+
+  /* الألعاب: أي لعبة جديدة = بلوك واحد هنا، مفيش أي تعديل في الكود */
+  games: [
+    {
+      id: 'pubg',
+      name: 'PUBG MOBILE',
+      tagline: 'شحن شدات UC مباشرة على حسابك',
+      logo: 'assets/img/pubg-icon.webp',
+      unit: 'UC',
+      packs: [
+    { uc: 60,   price: 55, name: 'باقة البداية',  hot: false },
+    { uc: 325,  price: 279, name: 'باقة صغيرة',   hot: false },
+    { uc: 660,  price: 549, name: 'باقة شائعة',   hot: true  },
+    { uc: 1800, price: 1399, name: 'باقة متوسطة',  hot: false },
+    { uc: 3850, price: 2750, name: 'باقة كبيرة',   hot: false },
+    { uc: 8100, price: 5499, name: 'أكبر باقة',    hot: false }
+      ]
+    }
+  ],
   /* الدفع الأونلاين (فودافون كاش) — apiBase فاضي = الدفع مقفول والطلب بيرجع لتليجرام */
   payment: {
     apiBase: '',              /* رابط الـ Worker بعد النشر، مثال: https://besoo-payments.<account>.workers.dev */

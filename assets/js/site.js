@@ -65,6 +65,49 @@
     });
   }
 
+
+  /* ---------- 6) الألعاب ---------- */
+  function renderGames() {
+    var host = document.getElementById('games-grid');
+    if (!host || !C.games) return;
+    host.innerHTML = C.games.map(function (g) {
+      return '<a class="game-card" href="game.html?game=' + g.id + '">' +
+        '<img class="game-card__logo" src="' + g.logo + '" alt="' + g.name + '" width="96" height="96" loading="lazy" decoding="async">' +
+        '<span class="game-card__name">' + g.name + '</span>' +
+        (g.tagline ? '<span class="game-card__tag">' + g.tagline + '</span>' : '') +
+        '<span class="game-card__cta">اعرض الباقات</span></a>';
+    }).join('');
+  }
+
+  function renderGamePacks() {
+    var host = document.getElementById('game-packs');
+    if (!host || !C.games || !C.games.length) return;
+    var id = (new URLSearchParams(location.search)).get('game') || C.games[0].id;
+    var g = C.games.filter(function (x) { return x.id === id; })[0] || C.games[0];
+    var ttl = document.getElementById('game-name'); if (ttl) ttl.textContent = g.name;
+    var sub = document.getElementById('game-tagline'); if (sub) sub.textContent = g.tagline || '';
+    var lg = document.getElementById('game-logo');
+    if (lg) { lg.src = g.logo; lg.alt = g.name; }
+    if (!g.packs || !g.packs.length) {
+      host.innerHTML = '<p class="packs__empty">لا توجد باقات لهذه اللعبة بعد. سيتم إضافتها قريبًا.</p>';
+      return;
+    }
+    host.innerHTML = g.packs.map(function (p) {
+      var ok = typeof p.price === 'number' && isFinite(p.price);
+      var price = ok ? '<b>' + fmt(p.price) + '</b><small>' + currency + '</small>'
+                     : '<span class="price-pending">السعر يتحدد قريبًا</span>';
+      return '<article class="pack' + (p.hot ? ' pack--hot' : '') + '">' +
+        (p.hot ? '<span class="pack__badge">الأفضل مبيعًا</span>' : '') +
+        '<div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 120"><use href="#i-uc-bars"/></svg></div>' +
+        '<div class="pack__uc"><span class="pack__num">' + p.uc + '</span><span class="pack__unit">' + (g.unit || 'UC') + '</span></div>' +
+        '<p class="pack__name">' + (p.name || '') + '</p>' +
+        '<div class="pack__price">' + price + '</div>' +
+        '<a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="' + p.uc + '">اطلب الباقة</a>' +
+        '</article>';
+    }).join('');
+    paintLinks();
+  }
+
   /* ---------- 4) السنة في الفوتر ---------- */
   function paintYear() {
     var y = document.getElementById('year');
@@ -111,6 +154,8 @@
   }
 
   function init() {
+    renderGames();
+    renderGamePacks();
     paintPrices();
     hidePendingNote();
     paintLinks();
