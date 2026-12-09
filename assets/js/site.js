@@ -43,6 +43,18 @@
   }
 
   /* ---------- 2) اللينكات ---------- */
+  /* زرار «طلباتي» بيظهر بس لو الجهاز ده عليه طلبات محفوظة */
+  function paintMyOrders() {
+    var nodes = document.querySelectorAll('[data-my-orders]');
+    if (!nodes.length) return;
+    var has = false;
+    try {
+      var list = JSON.parse(localStorage.getItem('besoo_orders_v1') || '[]');
+      has = !!(list && list.length);
+    } catch (e) { has = false; }
+    Array.prototype.forEach.call(nodes, function (el) { el.hidden = !has; });
+  }
+
   function paintLinks() {
     var nodes = document.querySelectorAll('[data-link]');
     Array.prototype.forEach.call(nodes, function (el) {
@@ -177,6 +189,7 @@
     paintPrices();
     hidePendingNote();
     paintLinks();
+    paintMyOrders();
     paintYear();
     initIntro();
     revealOnScroll();

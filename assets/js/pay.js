@@ -319,7 +319,7 @@
         if (go) { go.disabled = false; go.innerHTML = oldGo; }
         if (btn) btn.disabled = false;
         if (!res.data || !res.data.ok) {
-          showError((res.data && res.data.message) || 'حصلت مشكلة، جرّب تاني أو اطلب على تليجرام.');
+          showError((res.data && res.data.message) || 'حدثت مشكلة، حاول مرة أخرى أو اطلب عبر تليجرام.');
           return;
         }
         state.order = res.data.order;
@@ -331,7 +331,7 @@
       .catch(function () {
         if (go) { go.disabled = false; go.innerHTML = oldGo; }
         if (btn) btn.disabled = false;
-        showError('مفيش اتصال بالسيرفر. جرّب تاني أو اطلب على تليجرام.');
+        showError('لا يوجد اتصال بالسيرفر. حاول مرة أخرى أو اطلب عبر تليجرام.');
       });
   }
 
@@ -405,7 +405,7 @@
       statusText.textContent = 'وصل التحويل ويحتاج مراجعة يدوية. الصفحة تتابع الحالة تلقائيًا وستتحدث هنا فور تأكيد الطلب. تواصل معنا على تليجرام إذا كان الأمر عاجلًا.';
     } else {
       statusBox.className = 'pay-status pay-status--wait';
-      statusText.textContent = 'مستني التحويل… الحالة بتتحدث لوحدها كل شوية.';
+      statusText.textContent = 'في انتظار التحويل… الحالة تُحدَّث تلقائيًا.';
     }
   }
 
@@ -427,14 +427,14 @@
   }
 
   function loadTrack(id) {
-    if (!API) { showOffline('متابعة الطلبات محتاجة الاتصال بالسيرفر.'); return; }
+    if (!API) { showOffline('متابعة الطلبات تحتاج الاتصال بالسيرفر.'); return; }
     fetch(API + '/api/order/' + encodeURIComponent(id))
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || !d.ok || !d.order) { showOffline('مفيش طلب بالكود ده.'); return; }
+        if (!d || !d.ok || !d.order) { showOffline('لا يوجد طلب بهذا الكود.'); return; }
         showTrack(d.order);
       })
-      .catch(function () { showOffline('مش قادرين نوصل للسيرفر دلوقتي.'); });
+      .catch(function () { showOffline('لا يمكن الوصول إلى السيرفر الآن.'); });
   }
 
   /* ---------- نسخ رقم المحفظة ---------- */
@@ -489,7 +489,7 @@
   paintOrders();
 
   if (!API) {
-    showOffline('الدفع الأونلاين محتاج تفعيل السيرفر الأول.');
+    showOffline('الدفع الإلكتروني يحتاج تفعيل السيرفر أولًا.');
     if (trackId) loadTrack(trackId);
     return;
   }
@@ -500,13 +500,13 @@
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.ok || !d.enabled) {
-        showOffline('الدفع الأونلاين لسه مش متفعّل.');
+        showOffline('الدفع الإلكتروني غير مفعّل بعد.');
         return;
       }
       state.packs = d.packs || [];
       state.payTo = d.payTo;
       var priced = state.packs.filter(function (p) { return p.price > 0; });
-      if (!priced.length) { showOffline('الأسعار لسه بتتحدد.'); return; }
+      if (!priced.length) { showOffline('الأسعار قيد التحديد.'); return; }
 
       show($('pay-form-card'));
       paintPacks();
@@ -520,6 +520,6 @@
       } catch (e) {}
     })
     .catch(function () {
-      showOffline('مش قادرين نوصل للسيرفر دلوقتي.');
+      showOffline('لا يمكن الوصول إلى السيرفر الآن.');
     });
 })();
