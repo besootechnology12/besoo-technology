@@ -212,3 +212,7 @@
   .pay-card{padding:20px 16px}
   .pay-amount__value{font-size:1.9rem}
 }
+
+/* الباقة المختارة لما اللينك جاي بباقة محددة */
+.pay-chosen{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-bottom:4px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.pay-chosen>span{font-weight:800;font-size:.9rem}
