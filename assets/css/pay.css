@@ -38,13 +38,13 @@
 }
 
 .pay-picked{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  display:grid;gap:2px;
   margin:16px 0 2px;padding:11px 14px;
   border:1px solid var(--line);border-radius:var(--radius-sm);
   background:rgba(255,214,10,.06);
-  font-size:.86rem;color:var(--muted);
 }
-.pay-picked b{color:#fff;font-weight:800;font-size:.9rem;text-align:left}
+.pay-picked span{font-size:.74rem;color:var(--muted)}
+.pay-picked b{color:#fff;font-weight:800;font-size:.92rem;line-height:1.5}
 .pay-picked__price{color:var(--yellow);font-weight:900}
 .pay-input.is-focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,214,10,.18)}
 
