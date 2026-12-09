@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/img/logo-192.webp" fetchpriority="high">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261209s">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209t">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -86,7 +86,6 @@
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
       <a href="#games">الألعاب</a>
-      <a href="#packs">الباقات</a>
       <a href="#how">كيف تطلب</a>
       <a href="#trust">لماذا نحن</a>
       <a href="#faq">الأسئلة</a>
@@ -115,7 +114,7 @@
             <svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg>
             اطلب على تليجرام
           </a>
-          <a class="btn btn--ghost" href="#packs">تصفح الباقات</a>
+          <a class="btn btn--ghost" href="game.html?game=pubg">تصفح الباقات</a>
         </div>
         <ul class="hero__chips">
           <li><svg aria-hidden="true"><use href="#i-clock"/></svg> رد سريع</li>
@@ -158,64 +157,7 @@
     </div>
   </section>
 
-  <section class="section" id="packs">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">الباقات</span>
-        <h2>اختر باقة الشدات</h2>
-        <p>ست باقات من 60 حتى 8100 UC. الباقة التي تختارها تصل إلى الحساب نفسه الذي ترسل لنا رقم الـ Player ID الخاص به.</p>
-      </div>
-      <div class="packs" id="packs-grid">
-        <article class="pack reveal">
-          <div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 150"><use href="#i-uc-bars"/></svg></div>
-          <div class="pack__uc"><span class="pack__num">60</span><span class="pack__unit">UC</span></div>
-          <p class="pack__name">باقة البداية</p>
-          <div class="pack__price" data-price-for="60"><span class="price-pending">السعر يتحدد قريبًا</span></div>
-          <a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="60">اطلب الباقة</a>
-        </article>
-        <article class="pack reveal">
-          <div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 150"><use href="#i-uc-bars"/></svg></div>
-          <div class="pack__uc"><span class="pack__num">325</span><span class="pack__unit">UC</span></div>
-          <p class="pack__name">باقة صغيرة</p>
-          <div class="pack__price" data-price-for="325"><span class="price-pending">السعر يتحدد قريبًا</span></div>
-          <a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="325">اطلب الباقة</a>
-        </article>
-        <article class="pack pack--hot reveal">
-          <span class="pack__badge">الأفضل مبيعًا</span>
-          <div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 150"><use href="#i-uc-bars"/></svg></div>
-          <div class="pack__uc"><span class="pack__num">660</span><span class="pack__unit">UC</span></div>
-          <p class="pack__name">باقة شائعة</p>
-          <div class="pack__price" data-price-for="660"><span class="price-pending">السعر يتحدد قريبًا</span></div>
-          <a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="660">اطلب الباقة</a>
-        </article>
-        <article class="pack reveal">
-          <div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 150"><use href="#i-uc-bars"/></svg></div>
-          <div class="pack__uc"><span class="pack__num">1800</span><span class="pack__unit">UC</span></div>
-          <p class="pack__name">باقة متوسطة</p>
-          <div class="pack__price" data-price-for="1800"><span class="price-pending">السعر يتحدد قريبًا</span></div>
-          <a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="1800">اطلب الباقة</a>
-        </article>
-        <article class="pack reveal">
-          <div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 150"><use href="#i-uc-bars"/></svg></div>
-          <div class="pack__uc"><span class="pack__num">3850</span><span class="pack__unit">UC</span></div>
-          <p class="pack__name">باقة كبيرة</p>
-          <div class="pack__price" data-price-for="3850"><span class="price-pending">السعر يتحدد قريبًا</span></div>
-          <a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="3850">اطلب الباقة</a>
-        </article>
-        <article class="pack reveal">
-          <div class="pack__art" aria-hidden="true"><svg viewBox="0 0 220 150"><use href="#i-uc-bars"/></svg></div>
-          <div class="pack__uc"><span class="pack__num">8100</span><span class="pack__unit">UC</span></div>
-          <p class="pack__name">أكبر باقة</p>
-          <div class="pack__price" data-price-for="8100"><span class="price-pending">السعر يتحدد قريبًا</span></div>
-          <a class="btn btn--primary btn--block" href="https://t.me/Besoo199" data-link="pay-order" data-uc="8100">اطلب الباقة</a>
-        </article>
-      </div>
-      <p class="packs__note" id="packs-note">
-        <svg aria-hidden="true"><use href="#i-info"/></svg>
-        <span>الأسعار قيد التحديد وستظهر هنا فور تأكيدها. وفي كل الأحوال يتم تأكيد السعر النهائي معك في المحادثة قبل أي دفع.</span>
-      </p>
-    </div>
-  </section>
+  
 
   <section class="section" id="how">
     <div class="wrap">
@@ -348,7 +290,7 @@
       <div class="footer-col">
         <h4>المتجر</h4>
         <ul>
-          <li><a href="#packs">الباقات</a></li>
+          <li><a href="game.html?game=pubg">الباقات</a></li>
           <li><a href="#how">كيف تطلب</a></li>
           <li><a href="#faq">الأسئلة الشائعة</a></li>
         </ul>
@@ -391,7 +333,7 @@
 }
 </script>
 
-<script src="assets/js/config.js?v=20261209s" defer></script>
-<script src="assets/js/site.js?v=20261209s" defer></script>
+<script src="assets/js/config.js?v=20261209t" defer></script>
+<script src="assets/js/site.js?v=20261209t" defer></script>
 </body>
 </html>
