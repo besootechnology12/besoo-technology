@@ -725,3 +725,17 @@ html.intro-on .hero__copy>*{animation-play-state:paused}
 @media (max-width:560px){
   .pack__art{max-width:168px;margin-bottom:2px}
 }
+
+/* ================= شعار ببجي في الهيرو ================= */
+.hero__pubg{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.hero__pubg-logo{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none;
+  box-shadow:0 0 0 1px rgba(255,196,0,.45),0 10px 22px rgba(0,0,0,.55)}
+.hero__pubg-text{display:flex;flex-direction:column;line-height:1.25}
+.hero__pubg-text b{font-size:1rem;font-weight:900;letter-spacing:.5px}
+.hero__pubg-text small{font-size:.78rem;color:var(--muted);font-weight:700}
+@media (max-width:560px){
+  .hero__pubg{gap:10px;margin-bottom:10px}
+  .hero__pubg-logo{width:48px;height:48px;border-radius:12px}
+  .hero__pubg-text b{font-size:.92rem}
+  .hero__pubg-text small{font-size:.72rem}
+}
