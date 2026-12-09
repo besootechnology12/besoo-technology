@@ -87,11 +87,33 @@
     Array.prototype.forEach.call(els, function (el) { io.observe(el); });
   }
 
+  /* ---------- 6) شاشة الدخول المميزة (أول زيارة في الجلسة) ---------- */
+  function initIntro() {
+    var el = document.getElementById('intro');
+    if (!el) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seen = false;
+    try { seen = sessionStorage.getItem('besoo_intro') === '1'; } catch (e) {}
+    if (reduce || seen) {
+      el.classList.add('is-done');
+      if (el.parentNode) el.parentNode.removeChild(el);
+      return;
+    }
+    document.documentElement.classList.add('intro-on');
+    setTimeout(function () {
+      el.classList.add('is-done');
+      document.documentElement.classList.remove('intro-on');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+    }, 1150);
+    try { sessionStorage.setItem('besoo_intro', '1'); } catch (e) {}
+  }
+
   function init() {
     paintPrices();
     hidePendingNote();
     paintLinks();
     paintYear();
+    initIntro();
     revealOnScroll();
     document.documentElement.classList.add('js-ready');
   }

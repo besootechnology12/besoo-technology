@@ -582,3 +582,105 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 @media(max-width:640px){
   .reviews--single,.reviews--few{grid-template-columns:1fr;max-width:100%}
 }
+
+/* ===========================================================
+   دخول مميز — شاشة افتتاح + لمسات على أول شاشة
+   =========================================================== */
+
+/* شاشة الافتتاح */
+.intro{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  background:
+    radial-gradient(70% 60% at 50% 36%,rgba(255,214,10,.10),transparent 70%),
+    radial-gradient(90% 90% at 50% 100%,#0d0d12,#060608 70%);
+  transition:opacity .75s cubic-bezier(.4,0,.2,1),visibility .75s;
+  animation:introFallback .8s ease 2.4s forwards;
+}
+.intro.is-done{opacity:0;visibility:hidden;pointer-events:none}
+.intro__inner{display:grid;justify-items:center;gap:16px;text-align:center}
+.intro__logo{
+  width:104px;height:104px;border-radius:26px;
+  box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 0 1px rgba(255,214,10,.35),0 0 60px rgba(255,214,10,.18);
+  animation:introPop .85s cubic-bezier(.2,.8,.25,1) both;
+}
+.intro__name{
+  font-size:1.25rem;font-weight:900;letter-spacing:.4px;
+  background:linear-gradient(100deg,#fff 0%,var(--yellow) 45%,#FFF3B0 60%,var(--yellow) 100%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:introPop .85s .1s cubic-bezier(.2,.8,.25,1) both,sheen 3.5s .9s linear infinite;
+}
+.intro__line{display:block;width:180px;height:2px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.intro__line::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,var(--yellow),transparent);
+  transform:translateX(-100%);animation:introLine 1.05s .15s cubic-bezier(.4,0,.2,1) forwards;
+}
+html.intro-on{overflow:hidden}
+html.intro-on .hero__copy>*{animation-play-state:paused}
+@keyframes introPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes introLine{to{transform:translateX(100%)}}
+@keyframes introFallback{to{opacity:0;visibility:hidden;pointer-events:none}}
+
+/* نص الهيرو بلمعة ذهبية */
+.hero h1 em{
+  background:linear-gradient(100deg,var(--yellow) 0%,#FFF3B0 38%,var(--yellow) 62%,var(--yellow-2) 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:sheen 7s linear infinite;
+}
+@keyframes sheen{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+
+/* خلفية الهيرو: توهج متحرك + شبكة خفيفة */
+.hero{overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-12% -6% auto -6%;height:125%;
+  background:radial-gradient(42% 52% at 76% 22%,rgba(255,214,10,.18),transparent 68%);
+  filter:blur(6px);pointer-events:none;animation:heroDrift 16s ease-in-out infinite alternate;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:58px 58px;
+  -webkit-mask-image:radial-gradient(58% 58% at 50% 38%,#000,transparent 78%);
+  mask-image:radial-gradient(58% 58% at 50% 38%,#000,transparent 78%);
+}
+@keyframes heroDrift{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.06)}}
+
+/* حلقة ضوء بتلف حول كارت اللوجو */
+@property --ring{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hero__card::before{
+  content:"";position:absolute;inset:-1px;border-radius:27px;padding:1px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--ring),transparent 0deg,rgba(255,214,10,.85) 55deg,rgba(255,214,10,0) 135deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  mask-composite:exclude;
+  animation:ringSpin 7s linear infinite;
+}
+@keyframes ringSpin{to{--ring:360deg}}
+.hero__logo::after{
+  content:"";position:absolute;inset:-10px;border-radius:50%;
+  border:1px solid rgba(255,214,10,.35);
+  animation:ringPulse 5s ease-in-out infinite;
+}
+@keyframes ringPulse{0%,100%{opacity:.35;transform:scale(.97)}50%{opacity:.9;transform:scale(1.03)}}
+
+/* لمعة على زرار الطلب الأساسي */
+.btn--primary{position:relative;overflow:hidden}
+.btn--primary::after{
+  content:"";position:absolute;top:-40%;bottom:-40%;left:-45%;width:38%;
+  transform:skewX(-18deg);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+  animation:btnSheen 5.5s ease-in-out infinite;
+}
+@keyframes btnSheen{0%,72%{left:-45%}88%,100%{left:115%}}
+
+/* شرايط الثقة + خط ذهبي تحت الهيدر */
+.hero__chips li{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+  border-color:rgba(255,214,10,.18);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.site-header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,214,10,.55),transparent);
+}
