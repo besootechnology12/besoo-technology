@@ -783,3 +783,8 @@ html.intro-on .hero__copy>*{animation-play-state:paused}
 /* ================= زر التواصل المباشر (دعم، مش طلب) ================= */
 .btn--support{background:transparent;color:var(--text);border:1px solid var(--line-2);font-weight:800}
 .btn--support:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px)}
+
+.game-card__logo--ph{display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,196,0,.16),rgba(255,196,0,.04));
+  border:1px solid rgba(255,196,0,.35)}
+.game-card__logo--ph svg{width:44%;height:44%;fill:var(--yellow)}
+.packs__empty p{margin:0 0 14px}

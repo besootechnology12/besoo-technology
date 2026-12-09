@@ -67,30 +67,47 @@
   }
 
 
-  /* ---------- 6) الألعاب ---------- */
+  /* ---------- 6) الخدمات ---------- */
+  function svcList() { return C.services || C.games || []; }
+
   function renderGames() {
     var host = document.getElementById('games-grid');
-    if (!host || !C.games) return;
-    host.innerHTML = C.games.map(function (g) {
-      return '<a class="game-card" href="game.html?game=' + g.id + '">' +
-        '<img class="game-card__logo" src="' + g.logo + '" alt="' + g.name + '" width="96" height="96" loading="lazy" decoding="async">' +
+    if (!host) return;
+    var list = svcList();
+    if (!list.length) { host.innerHTML = ''; return; }
+    host.innerHTML = list.map(function (g) {
+      var logo = g.logo
+        ? '<img class="game-card__logo" src="' + g.logo + '" alt="' + g.name + '" width="116" height="116" loading="lazy" decoding="async">'
+        : '<span class="game-card__logo game-card__logo--ph" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span>';
+      var cta = (g.contactOnly || !(g.packs && g.packs.length)) ? 'تواصل معنا للطلب' : 'اعرض الباقات';
+      return '<a class="game-card" href="game.html?game=' + g.id + '">' + logo +
         '<span class="game-card__name">' + g.name + '</span>' +
         (g.tagline ? '<span class="game-card__tag">' + g.tagline + '</span>' : '') +
-        '<span class="game-card__cta">اعرض الباقات</span></a>';
+        '<span class="game-card__cta">' + cta + '</span></a>';
     }).join('');
   }
 
   function renderGamePacks() {
     var host = document.getElementById('game-packs');
-    if (!host || !C.games || !C.games.length) return;
-    var id = (new URLSearchParams(location.search)).get('game') || C.games[0].id;
-    var g = C.games.filter(function (x) { return x.id === id; })[0] || C.games[0];
+    if (!host) return;
+    var list = svcList();
+    if (!list.length) return;
+    var id = (new URLSearchParams(location.search)).get('game') || list[0].id;
+    var g = list.filter(function (x) { return x.id === id; })[0] || list[0];
     var ttl = document.getElementById('game-name'); if (ttl) ttl.textContent = g.name;
     var sub = document.getElementById('game-tagline'); if (sub) sub.textContent = g.tagline || '';
     var lg = document.getElementById('game-logo');
-    if (lg) { lg.src = g.logo; lg.alt = g.name; }
-    if (!g.packs || !g.packs.length) {
-      host.innerHTML = '<p class="packs__empty">لا توجد باقات لهذه اللعبة بعد. سيتم إضافتها قريبًا.</p>';
+    if (lg) {
+      if (g.logo) { lg.src = g.logo; lg.alt = g.name; lg.hidden = false; }
+      else { lg.hidden = true; }
+    }
+    var hasPacks = g.packs && g.packs.length;
+    if (!hasPacks) {
+      host.innerHTML = '<div class="packs__empty">' +
+        '<p>هذه الخدمة تُطلب بالتواصل المباشر، ولا توجد لها باقات ثابتة منشورة بعد.</p>' +
+        '<a class="btn btn--support" href="https://t.me/BesooSocial" data-link="support">' +
+        '<svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg> تواصل معنا للطلب</a></div>';
+      paintLinks();
       return;
     }
     host.innerHTML = g.packs.map(function (p) {

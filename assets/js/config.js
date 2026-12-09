@@ -36,7 +36,8 @@ window.BESOO = {
 
 
   /* الألعاب: أي لعبة جديدة = بلوك واحد هنا، مفيش أي تعديل في الكود */
-  games: [
+  /* الخدمات: كل خدمة بلوك هنا. packs فاضية = كارت «تواصل معنا للطلب» بدون أسعار */
+  services: [
     {
       id: 'pubg',
       name: 'PUBG MOBILE',
@@ -51,6 +52,24 @@ window.BESOO = {
     { uc: 3850, price: 2750, name: 'باقة كبيرة',   hot: false },
     { uc: 8100, price: 5499, name: 'أكبر باقة',    hot: false }
       ]
+    },
+    {
+      id: 'social',
+      name: 'متابعون ولايكات',
+      tagline: 'متابعون، لايكات، ومشاهدات لمنصات التواصل',
+      logo: '',
+      unit: '',
+      contactOnly: true,
+      packs: []
+    },
+    {
+      id: 'other-games',
+      name: 'ألعاب أخرى',
+      tagline: 'شحن ألعاب وباقات داخل التطبيقات حسب الطلب',
+      logo: '',
+      unit: '',
+      contactOnly: true,
+      packs: []
     }
   ],
   /* الدفع الأونلاين (فودافون كاش) — apiBase فاضي = الدفع مقفول والطلب بيرجع لتليجرام */
