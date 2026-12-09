@@ -55,7 +55,7 @@
     if (!API) { leave('إعدادات السيرفر ناقصة (payment.apiBase في config.js).'); return; }
     fetch(API + '/api/admin/orders', { headers: { 'x-admin-key': key } })
       .then(function (r) {
-        if (r.status === 401) { leave('كلمة السر غلط.'); return null; }
+        if (r.status === 401) { leave('كلمة السر غير صحيحة.'); return null; }
         return r.json();
       })
       .then(function (d) {
@@ -63,7 +63,7 @@
         render(d);
       })
       .catch(function () {
-        $('server-info').textContent = 'مفيش اتصال بالسيرفر';
+        $('server-info').textContent = 'لا يوجد اتصال بالسيرفر';
       });
   }
 
@@ -71,14 +71,14 @@
     // إحصائيات
     var c = d.counts || {};
     $('stats').innerHTML =
-      '<div class="stat stat--wait">مستني الدفع<b>' + (c.pending || 0) + '</b></div>' +
+      '<div class="stat stat--wait">في انتظار الدفع<b>' + (c.pending || 0) + '</b></div>' +
       '<div class="stat stat--ok">مدفوع<b>' + (c.paid || 0) + '</b></div>' +
       '<div class="stat">مراجعة<b>' + (c.review || 0) + '</b></div>' +
-      '<div class="stat">ملغي/منتهي<b>' + ((c.cancelled || 0) + (c.expired || 0)) + '</b></div>';
+      '<div class="stat">ملغى/منتهٍ<b>' + ((c.cancelled || 0) + (c.expired || 0)) + '</b></div>';
 
     $('server-info').textContent =
       'السيرفر v' + (d.version || '?') +
-      ' · تليجرام: ' + (d.telegramConfigured ? 'مظبوط' : 'ناقص') +
+      ' · تليجرام: ' + (d.telegramConfigured ? 'مطابق' : 'ناقص') +
       ' · المحفظة: ' + (d.payTo || 'ناقصة');
 
     serverPayTo = d.payTo || '';
@@ -92,7 +92,7 @@
     orders.forEach(function (o) {
       var tr = document.createElement('tr');
       var pill = 'pill--' + (o.status || 'pending');
-      var label = { pending: 'مستني', paid: 'مدفوع', review: 'مراجعة', cancelled: 'ملغي', expired: 'منتهي' }[o.status] || o.status;
+      var label = { pending: 'في انتظار', paid: 'مدفوع', review: 'مراجعة', cancelled: 'ملغى', expired: 'منتهٍ' }[o.status] || o.status;
       var transfer = o.ref ? '<span class="mono">' + esc(o.ref) + '</span>' : '<span style="color:var(--muted)">—</span>';
       if (o.sms && o.sms.sender) {
         transfer += '<span class="cell-sub mono">من ' + esc(o.sms.sender) + '</span>';
@@ -178,7 +178,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(player || '').catch(function () {});
       return;
     }
-    if (!confirm(act === 'paid' ? 'تأكيد الدفع يدوي؟ الطلب هيتعلّم مدفوع.' : 'إلغاء الطلب؟')) return;
+    if (!confirm(act === 'paid' ? 'تأكيد الدفع يدويًا؟ سيتم تعليم الطلب مدفوعًا.' : 'إلغاء الطلب؟')) return;
     fetch(API + '/api/admin/set', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-admin-key': key },
@@ -186,7 +186,7 @@
     })
       .then(function (r) { return r.json(); })
       .then(function () { load(); })
-      .catch(function () { alert('مش قادر أوصل للسيرفر.'); });
+      .catch(function () { alert('تعذّر الوصول إلى السيرفر.'); });
   }
 
   document.addEventListener('click', function (ev) {
