@@ -11,8 +11,8 @@
 <link rel="icon" href="assets/img/logo-192.webp" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261209za">
-<link rel="stylesheet" href="assets/css/pay.css?v=20261209za">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209zb">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261209zb">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -29,6 +29,7 @@
       <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="42" height="42" loading="lazy" decoding="async">
       <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
     </a>
+    <a class="btn btn--ghost btn--sm" id="my-orders-link" href="#my-orders" hidden>طلباتي</a>
     <a class="btn btn--ghost btn--sm header-cta" href="index.html">الباقات</a>
   </div>
 </header>
@@ -61,6 +62,10 @@
       <!-- فورم الطلب -->
       <div class="pay-card" id="pay-form-card" hidden>
         <form id="order-form" novalidate>
+          <div class="pay-banner pay-banner--open" id="open-order-banner" hidden>
+            <p><b>عندك طلب مفتوح.</b> <span id="open-order-text"></span></p>
+            <a class="btn btn--primary btn--sm" id="open-order-link" href="#">تابع حالة الطلب</a>
+          </div>
           <div class="pay-step"><span class="pay-step__n">1</span> اختار الباقة</div>
           <div class="pay-packs" id="packs"></div>
 
@@ -105,6 +110,13 @@
           </button>
           <p class="pay-hint">لا يوجد دفع الآن. بعد تأكيد الطلب ستجد المبلغ ورقم المحفظة الذي ستحوّل إليه.</p>
         </form>
+      </div>
+
+      <!-- طلبات هذا الجهاز -->
+      <div class="pay-card" id="my-orders" hidden>
+        <h2 class="pay-orders__title">طلباتي على هذا الجهاز</h2>
+        <div class="pay-orders" id="my-orders-list"></div>
+        <p class="pay-hint">الطلبات محفوظة على هذا الجهاز فقط. لو مسحت بيانات المتصفح، استخدم رابط متابعة الطلب الذي نسخته بعد إنشاء الطلب.</p>
       </div>
 
       <!-- تعليمات الدفع -->
@@ -171,7 +183,7 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261209za"></script>
-<script src="assets/js/pay.js?v=20261209za"></script>
+<script src="assets/js/config.js?v=20261209zb"></script>
+<script src="assets/js/pay.js?v=20261209zb"></script>
 </body>
 </html>

@@ -156,6 +156,117 @@
     el.addEventListener('blur', function () { refreshForm(); });
   }
 
+  /* ---------- طلبات هذا الجهاز (localStorage) ---------- */
+  var STORE = 'besoo_orders_v1';
+
+  function readOrders() {
+    try {
+      var list = JSON.parse(localStorage.getItem(STORE) || '[]');
+      return Object.prototype.toString.call(list) === '[object Array]' ? list : [];
+    } catch (e) { return []; }
+  }
+  function writeOrders(list) {
+    try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 20))); } catch (e) {}
+  }
+  function rememberOrder(order) {
+    if (!order || !order.id) return;
+    var list = readOrders().filter(function (o) { return o.id !== order.id; });
+    list.unshift({
+      id: order.id, uc: order.uc, name: order.name || '', amount: order.amount,
+      status: order.status || 'pending', createdAt: Date.now()
+    });
+    writeOrders(list);
+  }
+  function setStoredStatus(id, status) {
+    if (!id || !status) return;
+    var list = readOrders(), hit = false;
+    list.forEach(function (o) { if (o.id === id && o.status !== status) { o.status = status; hit = true; } });
+    if (hit) writeOrders(list);
+  }
+  function isOpen(o) { return o && (o.status === 'pending' || o.status === 'review'); }
+  function statusLabel(st) {
+    if (st === 'paid') return 'تم الدفع';
+    if (st === 'review') return 'قيد المراجعة';
+    if (st === 'expired') return 'انتهى';
+    if (st === 'cancelled') return 'ملغي';
+    return 'في انتظار التحويل';
+  }
+  function statusClass(st) {
+    if (st === 'paid') return 'pay-badge pay-badge--ok';
+    if (st === 'expired' || st === 'cancelled') return 'pay-badge pay-badge--bad';
+    return 'pay-badge pay-badge--wait';
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function shortDate(ts) {
+    try {
+      var d = new Date(ts);
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    } catch (e) { return ''; }
+  }
+
+  /* يرسم شريط الطلب المفتوح وقائمة الطلبات المحفوظة على الجهاز */
+  function paintOrders() {
+    var list = readOrders();
+    var link = $('my-orders-link');
+    var card = $('my-orders');
+    var banner = $('open-order-banner');
+
+    if (!list.length) {
+      if (link) link.hidden = true;
+      if (card) hide(card);
+      if (banner) hide(banner);
+      return;
+    }
+
+    if (link) link.hidden = false;
+    if (card) show(card);
+
+    var open = list.filter(isOpen)[0];
+    if (open && banner) {
+      var txt = $('open-order-text');
+      if (txt) txt.textContent = open.uc + ' UC' + (open.name ? ' — ' + open.name : '') + ' — ' + statusLabel(open.status) + '.';
+      var go = $('open-order-link');
+      if (go) go.href = 'order.html?id=' + encodeURIComponent(open.id);
+      show(banner);
+    } else if (banner) {
+      hide(banner);
+    }
+
+    var host = $('my-orders-list');
+    if (!host) return;
+    host.innerHTML = list.map(function (o) {
+      return '<div class="pay-order-item">' +
+        '<div class="pay-order-item__meta">' +
+          '<span class="pay-order-item__pack">' + esc(o.uc) + ' UC' + (o.name ? ' — ' + esc(o.name) : '') + '</span>' +
+          '<span class="pay-order-item__sub">' + esc(o.id) + ' · ' + esc(shortDate(o.createdAt)) + '</span>' +
+        '</div>' +
+        '<div class="pay-order-item__side">' +
+          '<span class="' + statusClass(o.status) + '">' + esc(statusLabel(o.status)) + '</span>' +
+          '<a class="btn btn--ghost btn--sm" href="order.html?id=' + encodeURIComponent(o.id) + '">التفاصيل</a>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* يحدّث حالة الطلبات المفتوحة المحفوظة من السيرفر */
+  function refreshStoredOrders() {
+    var list = readOrders().filter(isOpen).slice(0, 10);
+    list.forEach(function (o) {
+      fetch(API + '/api/order/' + encodeURIComponent(o.id))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok || !d.order) return;
+          setStoredStatus(d.order.id, d.order.status);
+          paintOrders();
+        })
+        .catch(function () {});
+    });
+  }
+
   /* ---------- مراجعة البيانات قبل الإنشاء ---------- */
   function showConfirm(f) {
     var pack = null;
@@ -213,6 +324,8 @@
         }
         state.order = res.data.order;
         try { sessionStorage.setItem('besoo_order', JSON.stringify(state.order)); } catch (e) {}
+        rememberOrder(state.order);
+        paintOrders();
         showPanel(state.order);
       })
       .catch(function () {
@@ -271,6 +384,7 @@
   function applyStatus(order, isTrack) {
     var statusBox = isTrack ? $('track-status') : $('pay-status');
     var statusText = isTrack ? $('track-status-text') : $('pay-status-text');
+    setStoredStatus(order.id, order.status);
     if (!statusBox) return;
 
     if (order.status === 'paid') {
@@ -372,6 +486,8 @@
   var cfGo = $('cf-go');
   if (cfGo) cfGo.addEventListener('click', sendOrder);
 
+  paintOrders();
+
   if (!API) {
     showOffline('الدفع الأونلاين محتاج تفعيل السيرفر الأول.');
     if (trackId) loadTrack(trackId);
@@ -394,6 +510,8 @@
 
       show($('pay-form-card'));
       paintPacks();
+      paintOrders();
+      refreshStoredOrders();
 
       // لو رجع للصفحة وعنده طلب لسه مستني
       try {
