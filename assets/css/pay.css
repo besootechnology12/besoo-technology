@@ -216,3 +216,11 @@
 /* الباقة المختارة لما اللينك جاي بباقة محددة */
 .pay-chosen{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-bottom:4px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
 .pay-chosen>span{font-weight:800;font-size:.9rem}
+
+/* تأكيد الدفع */
+.pay-status--paid{text-align:center;padding:18px 14px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.pay-paid__title{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.15rem;font-weight:900;color:#4ade80;margin-bottom:10px}
+.pay-paid__title svg{width:22px;height:22px;fill:currentColor}
+.pay-paid__row{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+.pay-paid__row b{color:#fff;font-weight:800}
+.pay-paid__note{display:block;margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.6}

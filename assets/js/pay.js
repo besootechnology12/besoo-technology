@@ -48,6 +48,61 @@
     e.hidden = !msg;
   }
 
+  /* ---------- إشعار المتصفح لما الدفع يتأكد ---------- */
+  function canNotify() {
+    try { return ('Notification' in window) && Notification.permission === 'granted'; }
+    catch (e) { return false; }
+  }
+
+  /* بنطلب الإذن في لحظة مناسبة، مرة واحدة بس، ومش أول ما الصفحة تفتح */
+  function askNotify() {
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'default') return;
+      if (localStorage.getItem('besoo_notify_asked') === '1') return;
+      localStorage.setItem('besoo_notify_asked', '1');
+      var r = Notification.requestPermission();
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  }
+
+  /* نغمة قصيرة، ولو المتصفح مش سامح بيسكت من غير أي خطأ */
+  function beep() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      var t0 = ctx.currentTime;
+      [880, 1320].forEach(function (f, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        var t = t0 + i * 0.18;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.18);
+      });
+      setTimeout(function () { try { ctx.close(); } catch (e) {} }, 900);
+    } catch (e) {}
+  }
+
+  function notifyPaid(order) {
+    try {
+      var key = 'besoo_notified_' + order.id;
+      if (localStorage.getItem(key) === '1') return;
+      localStorage.setItem(key, '1');
+    } catch (e) {}
+    beep();
+    if (!canNotify()) return;
+    try {
+      var body = 'الباقة: ' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') +
+        ' · المبلغ: ' + fmtMoney(order.amount) + ' ' + CURRENCY +
+        ' · كود الطلب: ' + order.id;
+      new Notification('تم تأكيد دفعك', { body: body, tag: 'besoo-' + order.id, icon: 'assets/img/logo-192.png' });
+    } catch (e) {}
+  }
+
   /* ---------- رسم الباقات ---------- */
   function paintPacks() {
     var wrap = $('packs');
@@ -355,6 +410,7 @@
         rememberOrder(state.order);
         paintOrders();
         showPanel(state.order);
+        askNotify();
       })
       .catch(function () {
         if (go) { go.disabled = false; go.innerHTML = oldGo; }
@@ -417,8 +473,14 @@
 
     if (order.status === 'paid') {
       if (state.timer) clearInterval(state.timer);
-      statusBox.className = 'pay-status pay-status--ok';
-      statusText.textContent = 'تم استلام الدفع ✅ تم تأكيد طلبك وسنشحن الشدات إلى الآيدي الذي كتبته.';
+      statusBox.className = 'pay-status pay-status--ok pay-status--paid';
+      statusText.innerHTML =
+        '<span class="pay-paid__title"><svg aria-hidden="true"><use href="#i-check"/></svg> تم تأكيد دفعك</span>' +
+        '<span class="pay-paid__row">الباقة: <b>' + esc(order.uc) + ' UC' + (order.name ? ' — ' + esc(order.name) : '') + '</b></span>' +
+        '<span class="pay-paid__row">المبلغ: <b>' + fmtMoney(order.amount) + ' ' + CURRENCY + '</b></span>' +
+        '<span class="pay-paid__row">كود الطلب: <b class="ltr">' + esc(order.id) + '</b></span>' +
+        '<span class="pay-paid__note">الشحن جاي على الآيدي اللي كتبته. الحالة محفوظة في «طلباتي» على نفس الجهاز.</span>';
+      notifyPaid(order);
       try { sessionStorage.removeItem('besoo_order'); } catch (e) {}
     } else if (order.status === 'expired') {
       if (state.timer) clearInterval(state.timer);
@@ -527,7 +589,12 @@
     return;
   }
 
-  if (trackId) { loadTrack(trackId); return; }
+  if (trackId) {
+    /* لو داخل على رابط متابعة، نطلب إذن الإشعارات مع أول لمسة مش أول ما الصفحة تفتح */
+    document.addEventListener('pointerdown', function () { askNotify(); }, { once: true });
+    loadTrack(trackId);
+    return;
+  }
 
   fetch(API + '/api/packs')
     .then(function (r) { return r.json(); })

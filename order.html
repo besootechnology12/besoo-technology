@@ -11,8 +11,8 @@
 <link rel="icon" href="assets/img/logo-192.webp" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261209zi">
-<link rel="stylesheet" href="assets/css/pay.css?v=20261209zi">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209zj">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261209zj">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -168,6 +168,10 @@
       <div class="pay-card" id="track-card" hidden>
         <div class="pay-step"><span class="pay-step__n"><svg style="width:13px;height:13px;fill:currentColor" aria-hidden="true"><use href="#i-check"/></svg></span> حالة الطلب</div>
         <div class="pay-rows" id="track-rows"></div>
+        <div id="track-payto-wrap" hidden>
+          <div class="pay-row"><span>حوّل على</span><span class="ltr"><b id="track-payto">—</b></span></div>
+          <div style="margin-top:10px"><button type="button" class="btn btn--ghost btn--sm" id="copy-track-payto"><svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم</button></div>
+        </div>
         <div class="pay-status" id="track-status"><span id="track-status-text">—</span></div>
         <div class="pay-actions">
           <a class="btn btn--tg" id="track-tg" href="#" target="_blank" rel="noopener"><svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg> تواصل معنا على تليجرام</a>
@@ -189,7 +193,7 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261209zi"></script>
-<script src="assets/js/pay.js?v=20261209zi"></script>
+<script src="assets/js/config.js?v=20261209zj"></script>
+<script src="assets/js/pay.js?v=20261209zj"></script>
 </body>
 </html>
