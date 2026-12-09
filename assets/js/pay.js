@@ -227,6 +227,10 @@
     [420, 950].forEach(function (d) {
       setTimeout(function () { if (!userMoved) alignPay(); }, d);
     });
+    /* لو الصور أو الخطوط لسه بتتحمل وغيّرت الارتفاعات، بنثبّت تاني بعد التحميل */
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', function () { if (!userMoved) alignPay(); }, { once: true });
+    }
   }
 
   function selectPack(uc, silent) {
