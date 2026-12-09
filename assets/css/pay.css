@@ -127,7 +127,7 @@
 @keyframes pulseDot{0%,100%{opacity:.35}50%{opacity:1}}
 
 .pay-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.pay-actions .btn{flex:1;min-width:150px}
+.pay-actions .btn{flex:1 1 140px;min-width:0;white-space:normal;text-align:center;line-height:1.45}
 
 .pay-note{
   font-size:.8rem;color:var(--muted);margin:14px 0 0;line-height:1.75;
