@@ -707,15 +707,15 @@ html.intro-on .hero__copy>*{animation-play-state:paused}
   .fab-stack{
     position:static;inset:auto;
     flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;
-    gap:8px;padding:0 20px 20px;margin:0 auto;max-width:var(--max);
+    gap:6px;padding:0 14px 20px;margin:0 auto;max-width:var(--max);
   }
   .fab{
-    width:auto;height:44px;border-radius:14px;padding:0 15px;gap:8px;
-    font-size:.84rem;font-weight:800;
+    width:auto;height:42px;border-radius:13px;padding:0 11px;gap:6px;
+    font-size:.76rem;font-weight:800;
   }
-  .fab svg{width:19px;height:19px}
+  .fab svg{width:17px;height:17px}
   .fab__label{
     display:inline;position:static;opacity:1;background:none;border:0;padding:0;
-    font-size:.84rem;font-weight:800;color:inherit;pointer-events:auto;
+    font-size:.76rem;font-weight:800;color:inherit;pointer-events:auto;white-space:nowrap;
   }
 }
