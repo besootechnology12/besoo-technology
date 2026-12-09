@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=20261208e">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209a">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -52,7 +52,6 @@
       <a href="#packs">الباقات</a>
       <a href="#how">إزاي تطلب</a>
       <a href="#trust">ليه إحنا</a>
-      <a href="#reviews">التقييمات</a>
       <a href="#faq">الأسئلة</a>
     </nav>
     <a class="btn btn--primary btn--sm header-cta" href="https://wa.me/201212117683" data-link="whatsapp">
@@ -215,54 +214,6 @@
     </div>
   </section>
 
-  <section class="section" id="reviews">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">التقييمات</span>
-        <h2>كلام العملاء</h2>
-        <p>بننشر تقييمات حقيقية بس، مفيش أي تقييم مكتوب من عندنا. تقدر تكتب رأيك دلوقتي وهو هيوصلنا على واتساب.</p>
-      </div>
-      <div class="reviews" id="reviews-grid">
-        <div class="reviews-empty reveal" id="reviews-empty">
-          <div class="reviews-empty__icon"><svg aria-hidden="true"><use href="#i-star"/></svg></div>
-          <h3>لسه مفيش تقييمات منشورة</h3>
-          <p>مفيش أي تقييمات مكتوبة من عندنا. أول ما يوصل تقييم حقيقي من عميل استلم شداته، بيتنشر هنا بنصه.</p>
-          <a class="btn btn--ghost btn--sm" href="#review-form">
-            <svg class="btn__ic" aria-hidden="true"><use href="#i-star"/></svg>
-            اكتب تقييمك
-          </a>
-        </div>
-      </div>
-
-      <form class="review-form reveal" id="review-form" novalidate>
-        <div class="review-form__head">
-          <h3>قيّم تجربتك مع بيسو</h3>
-          <p>لو استلمت شداتك، اكتب رأيك هنا. التقييم بيوصلنا على واتساب وبيتنشر هنا بعد ما نتأكد إن الطلب حقيقي.</p>
-        </div>
-        <div class="review-form__stars" role="radiogroup" aria-label="تقييمك من خمس نجوم">
-          <button type="button" class="star-btn" data-star="1" role="radio" aria-checked="false" aria-label="نجمة واحدة"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
-          <button type="button" class="star-btn" data-star="2" role="radio" aria-checked="false" aria-label="نجمتين"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
-          <button type="button" class="star-btn" data-star="3" role="radio" aria-checked="false" aria-label="تلات نجوم"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
-          <button type="button" class="star-btn" data-star="4" role="radio" aria-checked="false" aria-label="أربع نجوم"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
-          <button type="button" class="star-btn" data-star="5" role="radio" aria-checked="false" aria-label="خمس نجوم"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
-        </div>
-        <div class="review-form__row">
-          <input class="field" id="rf-name" name="name" type="text" placeholder="اسمك (زي ما تحب يظهر)" maxlength="40" autocomplete="name">
-          <select class="field" id="rf-pack" name="pack">
-            <option value="">الباقة اللي طلبتها (اختياري)</option>
-          </select>
-        </div>
-        <textarea class="field" id="rf-text" name="text" rows="3" placeholder="اكتب رأيك في السرعة والخدمة" maxlength="400" required></textarea>
-        <div class="review-form__foot">
-          <button class="btn btn--primary" type="submit">
-            <svg class="btn__ic" aria-hidden="true"><use href="#i-wa"/></svg>
-            ابعت التقييم على واتساب
-          </button>
-          <span class="review-form__hint" id="rf-hint" role="status" aria-live="polite"></span>
-        </div>
-      </form>
-    </div>
-  </section>
 
   <section class="section" id="faq">
     <div class="wrap">
@@ -294,10 +245,6 @@
         <details class="reveal">
           <summary>لو بعت الـ Player ID غلط؟</summary>
           <div class="faq__body"><p>قوللنا فورًا قبل ما ننفذ الطلب وهنظبطه معاك. بعد ما الشدات تتشحن مش بنقدر نرجّعها، فخد لحظة وراجع الرقم قبل ما تبعته.</p></div>
-        </details>
-        <details class="reveal">
-          <summary>إنتو تابعين لببجي؟</summary>
-          <div class="faq__body"><p>لأ. إحنا متجر مستقل، ومش تابعين لشركة Tencent ولا PUBG Mobile ولا أي شركة من الشركات التابعة لهم.</p></div>
         </details>
       </div>
     </div>
@@ -341,7 +288,6 @@
         <ul>
           <li><a href="#packs">الباقات</a></li>
           <li><a href="#how">إزاي تطلب</a></li>
-          <li><a href="#reviews">التقييمات</a></li>
           <li><a href="#faq">الأسئلة الشائعة</a></li>
         </ul>
       </div>
@@ -364,7 +310,7 @@
       <p>© <span id="year">2026</span> بيسو تكنولوجي. كل الحقوق محفوظة.</p>
       <p>السعر النهائي بيتأكد في المحادثة قبل الدفع.</p>
     </div>
-    <p class="disclaimer">إحنا متجر مستقل ومش تابعين لشركة Tencent أو PUBG Mobile أو أي من الشركات التابعة لهم. كل الأسماء والعلامات التجارية المذكورة ملك أصحابها.</p>
+    <p class="disclaimer">كل الأسماء والعلامات التجارية المذكورة ملك أصحابها.</p>
   </div>
 </footer>
 
@@ -397,7 +343,7 @@
 }
 </script>
 
-<script src="assets/js/config.js?v=20261208e" defer></script>
-<script src="assets/js/site.js?v=20261208e" defer></script>
+<script src="assets/js/config.js?v=20261209a" defer></script>
+<script src="assets/js/site.js?v=20261209a" defer></script>
 </body>
 </html>
