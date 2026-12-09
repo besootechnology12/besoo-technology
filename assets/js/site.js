@@ -53,6 +53,12 @@
       else if (key === 'channel') url = L.telegramChannel;
       else if (key === 'youtube') url = L.youtube;
       else if (key === 'tiktok') url = L.tiktok;
+      else if (key === 'pay-order') {
+        var C0 = window.BESOO || {};
+        var pk = findPack(uc);
+        var ok = pk && typeof pk.price === 'number' && isFinite(pk.price);
+        if (C0.payment && C0.payment.apiBase && ok) url = 'order.html?uc=' + uc;
+      }
       if (url) { el.setAttribute('href', url); el.hidden = false; }
       /* لينكات السوشيال اللي لسه من غير عنوان (زي تيك توك) بتتشال من الصفحة */
       else if (key === 'tiktok' || key === 'youtube' || key === 'channel') el.hidden = true;

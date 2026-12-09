@@ -1,0 +1,24 @@
+# اسم الـ Worker على Cloudflare
+name = "besoo-payments"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# مخزن الطلبات (KV)
+# بعد ما تعمل الـ namespace من لوحة Cloudflare، حط الـ id بتاعه هنا
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "PUT_KV_NAMESPACE_ID_HERE"
+
+# متغيرات عادية (مش أسرار)
+[vars]
+CURRENCY = "EGP"
+ALLOWED_ORIGINS = "https://besootechnology12.github.io"
+ALLOWED_SENDERS = "vf-cash,VodafoneCash"
+PACKS_JSON = '[{"uc":60,"price":55,"name":"باقة البداية"},{"uc":325,"price":279,"name":"باقة صغيرة"},{"uc":660,"price":549,"name":"باقة شائعة"},{"uc":1800,"price":1399,"name":"باقة متوسطة"},{"uc":3850,"price":2750,"name":"باقة كبيرة"},{"uc":8100,"price":5499,"name":"أكبر باقة"}]'
+
+# الأسرار (متحطهاش هنا) — تتضاف بالأمر:
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN
+#   npx wrangler secret put TELEGRAM_CHAT_ID
+#   npx wrangler secret put FORWARDER_SECRET
+#   npx wrangler secret put ADMIN_KEY
+#   npx wrangler secret put VODAFONE_CASH_NUMBER

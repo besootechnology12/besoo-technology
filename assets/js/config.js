@@ -33,5 +33,10 @@ window.BESOO = {
     tiktok:          'https://www.tiktok.com/@besoo_technology',
   },
 
+  /* الدفع الأونلاين (فودافون كاش) — apiBase فاضي = الدفع مقفول والطلب بيرجع لتليجرام */
+  payment: {
+    apiBase: '',              /* رابط الـ Worker بعد النشر، مثال: https://besoo-payments.<account>.workers.dev */
+    ordersPage: 'orders.html'
+  }
 
 };
