@@ -811,3 +811,12 @@ html.intro-on .hero__copy>*{animation-play-state:paused}
 @media (max-width:700px){
   .hsearch__panel{position:fixed;top:66px;left:8px;right:8px;width:auto;max-height:calc(100vh - 90px)}
 }
+
+/* الهيدر على الموبايل: مساحة للبحث بدون ما الاسم يتقطع */
+@media (max-width:520px){
+  .header-inner{gap:8px;padding:9px 12px}
+  .brand{gap:8px}
+  .brand__text b{font-size:.92rem}
+  .header-inner .btn--sm{padding:9px 11px;font-size:.8rem}
+  .hsearch__btn{width:34px;height:34px;border-radius:10px}
+}
