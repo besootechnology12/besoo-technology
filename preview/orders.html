@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الطلبات | بيسو تكنولوجي</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07070A">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209g">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261209g">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211a">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 15-4-4 1.4-1.4L11 14.2l4.6-4.6L17 11l-6 6z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="42" height="42">
+      <span class="brand__text"><b>بيسو تكنولوجي</b><small>ORDERS</small></span>
+    </a>
+    <button class="btn btn--ghost btn--sm header-cta" id="logout-btn" type="button" hidden>اقفل</button>
+    <div class="hsearch" id="hsearch">
+      <button class="hsearch__btn" type="button" id="hsearch-toggle" aria-label="بحث في المتجر" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+      </button>
+      <div class="hsearch__panel" id="hsearch-panel" hidden>
+        <input class="hsearch__input" id="hsearch-input" type="search" placeholder="ابحث عن لعبة أو باقة" autocomplete="off" aria-label="ابحث في المتجر">
+        <div class="hsearch__results" id="hsearch-results" hidden></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>الطلبات</h1>
+      <p>كل الطلبات الواردة من الموقع وحالتها.</p>
+    </div>
+  </section>
+
+  <!-- بوابة الدخول -->
+  <section class="section section--tight" id="gate-section">
+    <div class="wrap">
+      <div class="pay-card admin-gate">
+        <div class="pay-step"><span class="pay-step__n">🔒</span> دخول</div>
+        <p class="pay-hint" style="margin-top:0">اكتب كلمة سر لوحة الطلبات (ADMIN_KEY التي ضبطتها في السيرفر).</p>
+        <div class="pay-field-wrap" style="margin-top:14px">
+          <input class="field pay-input" id="admin-key" type="password" autocomplete="current-password" placeholder="كلمة السر">
+        </div>
+        <p class="pay-error" id="gate-error" hidden></p>
+        <button class="btn btn--primary btn--block" id="gate-btn" type="button">دخول</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- اللوحة -->
+  <section class="section section--tight" id="board-section" hidden>
+    <div class="wrap">
+
+      <div class="pay-banner pay-banner--err" id="mismatch-banner" hidden>
+        <p><b>أسعار الموقع لا تطابق أسعار السيرفر.</b></p>
+        <p id="mismatch-text"></p>
+        <p>سيدفع العميل المبلغ الموجود في السيرفر، لذلك يجب أن يتطابق الاثنان.</p>
+      </div>
+
+      <div class="admin-bar">
+        <div class="admin-stats" id="stats"></div>
+        <div>
+          <button class="mini-btn" id="refresh-btn" type="button">تحديث</button>
+          <button class="mini-btn" id="copy-payto-btn" type="button">نسخ رقم المحفظة</button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>الباقة</th>
+              <th>المبلغ</th>
+              <th>آيدي اللاعب</th>
+              <th>رقم العميل</th>
+              <th>الحالة</th>
+              <th>التحويل</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+        <div class="empty-state" id="orders-empty" hidden>لا توجد طلبات بعد.</div>
+      </div>
+
+      <h2 style="font-size:1.05rem;margin:28px 0 12px">آخر الرسائل الواردة إلى السيرفر</h2>
+      <p class="pay-hint" style="margin:0 0 12px">إذا لم يتأكد تحويل تلقائيًا، فستعرف السبب هنا: مرسل غير معروف، أو رسالة غير مفهومة، أو مبلغ غير مطابق.</p>
+      <div class="smslog" id="smslog"></div>
+      <div class="empty-state" id="smslog-empty" hidden>لا توجد رسائل مسجلة.</div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" style="margin-top:24px">
+  <div class="wrap">
+    <div class="footer-bottom" style="border:0;padding:0">
+      <p>© <span id="year">2026</span> بيسو تكنولوجي.</p>
+      <p><span id="server-info"></span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/config.js?v=20261209g"></script>
+<script src="assets/js/orders.js?v=20261209g"></script>
+</body>
+</html>

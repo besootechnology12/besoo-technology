@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اطلب الباقة وادفع بفودافون كاش | بيسو تكنولوجي</title>
+<meta name="description" content="اختار باقة شدات ببجي موبايل، اكتب آيدي اللاعب ورقم فودافون كاش، وحوّل المبلغ. الطلب بيتأكد أوتوماتيك أول ما التحويل يوصل.">
+<meta name="theme-color" content="#07070A">
+<meta name="robots" content="noindex">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/img/logo-192.webp" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css?v=20261209g">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261209g">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211a">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.6c.2-1-.6-1.6-1.5-1.2L2.7 9.9c-1 .4-1 1.8.1 2.1l4.5 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.5-2.9 4.6 3.4c.8.6 2 .2 2.2-.8l1.6-14.2zM8.6 12.8l9.9-6.2c.3-.2.6.2.3.4l-8.3 7.5-.3 3.1-1.6-4.8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 15-4-4 1.4-1.4L11 14.2l4.6-4.6L17 11l-6 6z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="بيسو تكنولوجي — الصفحة الرئيسية">
+      <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="42" height="42" loading="lazy" decoding="async">
+      <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
+    </a>
+    <a class="btn btn--ghost btn--sm" id="my-orders-link" href="#my-orders" hidden>طلباتي</a>
+    <a class="btn btn--ghost btn--sm header-cta" href="index.html">الباقات</a>
+    <div class="hsearch" id="hsearch">
+      <button class="hsearch__btn" type="button" id="hsearch-toggle" aria-label="بحث في المتجر" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+      </button>
+      <div class="hsearch__panel" id="hsearch-panel" hidden>
+        <input class="hsearch__input" id="hsearch-input" type="search" placeholder="ابحث عن لعبة أو باقة" autocomplete="off" aria-label="ابحث في المتجر">
+        <div class="hsearch__results" id="hsearch-results" hidden></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <a class="back-link" href="index.html">
+        <svg aria-hidden="true" style="width:14px;height:14px;fill:currentColor;transform:rotate(180deg)"><use href="#i-bolt"/></svg>
+        العودة إلى الصفحة الرئيسية
+      </a>
+      <h1>اطلب الباقة وادفع بفودافون كاش</h1>
+      <p>اختر الباقة، واكتب آيدي اللاعب ورقم فودافون كاش الذي ستحوّل منه، ثم حوّل المبلغ. وفور وصول التحويل إلى محفظتنا يتم تعليم الطلب مدفوعًا تلقائيًا.</p>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+
+      <!-- الدفع الأونلاين غير متفعّل -->
+      <div class="pay-banner" id="pay-offline" hidden>
+        <p><b>الدفع الإلكتروني غير مفعّل بعد.</b></p>
+        <p>يمكنك الطلب عبر تليجرام، وسنؤكد معك السعر وطريقة الدفع في المحادثة.</p>
+        <div class="pay-actions" style="margin-top:12px">
+          <a class="btn btn--tg" id="offline-tg" href="#"><svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg> اطلب على تليجرام</a>
+        </div>
+      </div>
+
+      <!-- فورم الطلب -->
+      <div class="pay-card" id="pay-form-card" hidden>
+        <form id="order-form" novalidate>
+          <div class="pay-banner pay-banner--open" id="open-order-banner" hidden>
+            <p><b>عندك طلب مفتوح.</b> <span id="open-order-text"></span></p>
+            <a class="btn btn--primary btn--sm" id="open-order-link" href="#">تابع حالة الطلب</a>
+          </div>
+          <div id="pack-step">
+            <div class="pay-step"><span class="pay-step__n">1</span> اختار الباقة</div>
+            <div class="pay-packs" id="packs"></div>
+          </div>
+
+          <div class="pay-picked" id="pay-picked" hidden>
+            <span>الباقة المختارة</span>
+            <b id="pay-picked-val">—</b>
+          </div>
+
+          <div class="pay-step"><span class="pay-step__n">2</span> آيدي اللاعب (Player ID)</div>
+          <div class="pay-field-wrap">
+            <label class="pay-label" for="playerId">آيدي حساب ببجي موبايل
+              <small>من داخل اللعبة: البروفايل ← تحت الاسم في رقم طويل. اكتب الأرقام بس.</small>
+            </label>
+            <input class="field pay-input" id="playerId" name="playerId" type="text" inputmode="numeric" autocomplete="off" placeholder="512345678" maxlength="15" aria-describedby="playerId-err">
+            <p class="pay-field-err" id="playerId-err" hidden></p>
+          </div>
+
+          <div class="pay-step"><span class="pay-step__n">3</span> رقم فودافون كاش الذي ستحوّل منه</div>
+          <div class="pay-field-wrap">
+            <label class="pay-label" for="customerPhone">رقم فودافون كاش الذي ستحوّل منه
+              <small>اكتب رقم فودافون كاش الذي ستحوّل منه، ليطابق التحويل طلبك تلقائيًا. وإذا حوّلت من رقم آخر، يحتاج الطلب إلى مراجعة يدوية.</small>
+            </label>
+            <input class="field pay-input" id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="مثال: 01012345678" maxlength="16" aria-describedby="customerPhone-err">
+            <p class="pay-field-err" id="customerPhone-err" hidden></p>
+          </div>
+
+          <p class="pay-error" id="form-error" hidden></p>
+
+          <!-- مراجعة البيانات قبل إنشاء الطلب -->
+          <div class="pay-confirm" id="pay-confirm" hidden>
+            <p class="pay-confirm__title">راجع البيانات قبل تأكيد الطلب</p>
+            <div class="pay-rows">
+              <div class="pay-row"><span>الباقة</span><span class="rtl" id="cf-pack">—</span></div>
+              <div class="pay-row"><span>آيدي اللاعب</span><span class="ltr" id="cf-player">—</span></div>
+              <div class="pay-row"><span>ستحوّل من</span><span class="ltr" id="cf-phone">—</span></div>
+            </div>
+            <p class="pay-confirm__note">ستحوّل من <b id="cf-phone-inline">01xxxxxxxxx</b> — لو الرقم أو الآيدي غير صحيح، ارجع وعدّله قبل التأكيد.</p>
+            <div class="pay-actions">
+              <button class="btn btn--ghost" id="cf-back" type="button">تعديل البيانات</button>
+              <button class="btn btn--primary" id="cf-go" type="button">تأكيد الطلب نهائيًا</button>
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--block" id="submit-btn" type="submit" disabled style="margin-top:6px">
+            <svg class="btn__ic" aria-hidden="true"><use href="#i-bolt"/></svg>
+            تأكيد الطلب
+          </button>
+          <p class="pay-hint">لا يوجد دفع الآن. بعد تأكيد الطلب ستجد المبلغ ورقم المحفظة الذي ستحوّل إليه.</p>
+        </form>
+      </div>
+
+      <!-- طلبات هذا الجهاز -->
+      <div class="pay-card" id="my-orders" hidden>
+        <h2 class="pay-orders__title">طلباتي على هذا الجهاز</h2>
+        <div class="pay-orders" id="my-orders-list"></div>
+        <p class="pay-hint">الطلبات محفوظة على هذا الجهاز فقط. لو مسحت بيانات المتصفح، استخدم رابط متابعة الطلب الذي نسخته بعد إنشاء الطلب.</p>
+      </div>
+
+      <!-- تعليمات الدفع -->
+      <div class="pay-card" id="pay-panel" hidden>
+        <div class="pay-amount">
+          <p class="pay-amount__label">حوّل هذا المبلغ بالضبط</p>
+          <p class="pay-amount__value" id="pay-amount">0.00 <small>ج.م</small></p>
+          <p class="pay-amount__to">على رقم فودافون كاش: <b id="pay-to">—</b></p>
+          <button class="pay-copy" id="copy-payto" type="button">
+            <svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم
+          </button>
+        </div>
+
+        <div class="pay-rows">
+          <div class="pay-row"><span>الباقة</span><span class="rtl" id="row-pack">—</span></div>
+          <div class="pay-row"><span>آيدي اللاعب</span><span class="ltr" id="row-player">—</span></div>
+          <div class="pay-row"><span>ستحوّل من</span><span class="ltr" id="row-phone">—</span></div>
+          <div class="pay-row"><span>كود الطلب</span><span class="ltr" id="row-id">—</span></div>
+        </div>
+
+        <div class="pay-status pay-status--wait" id="pay-status">
+          <span class="pay-dot"></span>
+          <span id="pay-status-text">في انتظار التحويل… اترك الصفحة مفتوحة، يتم تحديث الحالة تلقائيًا.</span>
+        </div>
+
+        <p class="pay-note">
+          حوّل المبلغ بالضبط. وإذا حوّلت مبلغًا مختلفًا أو من رقم غير الرقم الذي كتبته، فقد يحتاج الطلب إلى مراجعة يدوية. من تطبيق «أنا فودافون» ← فودافون كاش ← تحويل أموال، أو اطلب <span dir="ltr">*9#</span> واختر تحويل أموال.
+        </p>
+
+        <button class="pay-copy" id="track-link" type="button" style="margin-top:2px">
+          <svg aria-hidden="true"><use href="#i-copy"/></svg> انسخ رابط متابعة الطلب
+        </button>
+
+        <div class="pay-actions">
+          <a class="btn btn--ghost" id="panel-tg" href="#" target="_blank" rel="noopener">
+            <svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg> لدي مشكلة
+          </a>
+          <a class="btn btn--ghost" href="index.html">العودة إلى الباقات</a>
+        </div>
+      </div>
+
+      <!-- متابعة طلب -->
+      <div class="pay-card" id="track-card" hidden>
+        <div class="pay-step"><span class="pay-step__n"><svg style="width:13px;height:13px;fill:currentColor" aria-hidden="true"><use href="#i-check"/></svg></span> حالة الطلب</div>
+        <div class="pay-rows" id="track-rows"></div>
+        <div id="track-payto-wrap" hidden>
+          <div class="pay-row"><span>حوّل على</span><span class="ltr"><b id="track-payto">—</b></span></div>
+          <div style="margin-top:10px"><button type="button" class="btn btn--ghost btn--sm" id="copy-track-payto"><svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم</button></div>
+        </div>
+        <div class="pay-status" id="track-status"><span id="track-status-text">—</span></div>
+        <div class="pay-actions">
+          <a class="btn btn--tg" id="track-tg" href="#" target="_blank" rel="noopener"><svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg> تواصل معنا على تليجرام</a>
+          <a class="btn btn--ghost" href="index.html">العودة إلى الباقات</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" style="margin-top:24px">
+  <div class="wrap">
+    <div class="footer-bottom" style="border:0;padding:0">
+      <p>© <span id="year">2026</span> بيسو تكنولوجي. كل الحقوق محفوظة.</p>
+      <p><a href="track.html" style="color:inherit">تتبع الطلب</a> · <a href="terms.html" style="color:inherit">الشروط</a> · <a href="delivery.html" style="color:inherit">التسليم</a> · <a href="refund.html" style="color:inherit">الاسترجاع</a> · <a href="privacy.html" style="color:inherit">الخصوصية</a> · <a href="faq.html" style="color:inherit">الأسئلة</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/config.js?v=20261209g"></script>
+<script src="assets/js/pay.js?v=20261209g"></script>
+</body>
+</html>
