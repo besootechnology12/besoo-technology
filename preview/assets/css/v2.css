@@ -105,6 +105,7 @@ h3{font-size:1.05rem;font-weight:800}
   width:7px;height:7px;border-radius:50%;background:#4ADE80;
   box-shadow:0 0 0 4px rgba(74,222,128,.16);
 }
+.v2-hero h1{max-width:15em}
 .v2-hero h1 span{color:var(--yellow)}
 .v2-hero__lead{color:#C4C4D0;font-size:1rem;max-width:34em;margin:0 0 22px}
 .v2-hero__cta{display:grid;gap:10px;margin-bottom:18px}
@@ -261,7 +262,7 @@ h3{font-size:1.05rem;font-weight:800}
 .pack:hover{transform:translateY(-2px);border-color:rgba(255,214,10,.4);box-shadow:0 20px 44px -28px rgba(0,0,0,.95)}
 .pack--hot{border-color:rgba(255,214,10,.45);background:linear-gradient(180deg,rgba(255,214,10,.1),rgba(255,255,255,.012))}
 .pack__badge{
-  position:absolute;top:-9px;inset-inline-start:12px;
+  position:absolute;top:-9px;inset-inline-start:12px;z-index:2;
   font-size:.62rem;font-weight:900;color:#0A0A0C;
   background:linear-gradient(180deg,#FFDD33,var(--yellow-2));
   padding:3px 9px;border-radius:999px;
