@@ -42,6 +42,19 @@ const rows = [
   order('dddd3333eeee4444ffff', '01012345678', '519995678', 60, 55, now - 9000, 'pending'),
   order('gggg5555hhhh6666iiii', '01198765432', '517777777', 1800, 1399, now - 1000),
 ];
+const social = {
+  id: 'jjjj7777kkkk8888llll',
+  uc: 0,
+  name: 'متابعين تيك توك',
+  amountCents: 15000,
+  status: 'review',
+  createdAt: now - 2000,
+  expiresAt: now + 3600000,
+  playerId: '',
+  target: '@Besoo_Social',
+  phone: '01234567890',
+};
+rows.push(social);
 for (const o of rows) await env.ORDERS.put(`order:${o.id}`, JSON.stringify(o));
 
 let pass = 0, fail = 0;
@@ -103,6 +116,31 @@ check('other phone sees only its own order', d.ok && d.count === 1 && d.orders[0
 /* 10) طريقة غير GET */
 r = await worker.fetch(new Request('https://x.workers.dev/api/my-orders', { method: 'POST' }), env);
 check('POST -> 405', r.status === 405);
+
+/* 11) خدمة سوشيال: آخر ٤ من اليوزرنيم (مع @ و _ ) */
+r = await call('/api/my-orders?phone=01234567890&ref=cial', '6.6.6.1');
+d = await r.json();
+check('social order found by username tail', r.status === 200 && d.count === 1 && d.orders[0].id === social.id, JSON.stringify(d).slice(0, 160));
+
+/* 12) نفس البحث بحروف كابيتال و @ */
+r = await call('/api/my-orders?phone=01234567890&ref=%40CIAL', '6.6.6.2');
+d = await r.json();
+check('username match ignores case and @', d.ok && d.count === 1);
+
+/* 13) البحث بكود الطلب مع رقم المحفظة */
+r = await call('/api/my-orders?phone=01234567890&ref=jjjj7777kkkk8888llll', '6.6.6.3');
+d = await r.json();
+check('order code lookup with phone', d.ok && d.count === 1 && d.orders[0].id === social.id, JSON.stringify(d).slice(0, 160));
+
+/* 14) كود الطلب مع رقم غلط */
+r = await call('/api/my-orders?phone=01198765432&ref=jjjj7777kkkk8888llll', '6.6.6.4');
+d = await r.json();
+check('order code with wrong phone -> empty', d.ok && d.count === 0);
+
+/* 15) كود الطلب + آخر ٤ من اليوزرنيم */
+r = await call('/api/my-order?id=jjjj7777kkkk8888llll&ref=CIAL', '6.6.6.5');
+d = await r.json();
+check('my-order by code with username tail', r.status === 200 && d.ok && d.order.id === social.id);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -147,15 +147,15 @@
             <span>بنعرض طلباتك تلقائيًا</span>
             <button type="button" class="myo-forget" id="myo-forget">مش أنا</button>
           </div>
-          <p class="pay-hint">اعرض طلباتك من أي جهاز: اكتب رقم المحفظة الذي استخدمته في الطلب، وآخر ٤ أرقام من آيدي اللاعب.</p>
+          <p class="pay-hint">اعرض طلباتك من أي جهاز: اكتب رقم المحفظة الذي استخدمته في الطلب، وآخر ٤ حروف أو أرقام من اللي كتبته في الطلب (آيدي اللاعب، أو اسم المستخدم أو الرابط في خدمات المتابعين واللايكات، أو كود الطلب).</p>
           <div class="myo-row">
             <label class="myo-field">
               <span>رقم المحفظة</span>
               <input class="field pay-input" id="myo-phone" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel" maxlength="11" placeholder="01012345678">
             </label>
             <label class="myo-field">
-              <span>آخر ٤ أرقام من الآيدي</span>
-              <input class="field pay-input" id="myo-last4" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="4" placeholder="1234">
+              <span>آخر ٤ حروف أو أرقام من الطلب</span>
+              <input class="field pay-input" id="myo-last4" type="text" inputmode="text" dir="ltr" autocomplete="off" maxlength="8" placeholder="5678">
             </label>
           </div>
           <p class="pay-error" id="myo-error" hidden></p>

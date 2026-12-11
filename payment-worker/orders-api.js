@@ -17,7 +17,7 @@
  * ============================================================
  */
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 
 const RL_WINDOW_MIN = 60;      // نافذة حد المحاولات (دقيقة)
 const RL_MAX_PER_IP = 120;     // أقصى محاولات من نفس الـ IP في النافذة
@@ -60,6 +60,29 @@ function cors(env, request) {
 }
 
 const digits = (s) => String(s == null ? '' : s).replace(/[^0-9]/g, '');
+
+/** توحيد أي قيمة كتبها العميل (آيدي أرقام، يوزرنيم، لينك) قبل المقارنة */
+const normRef = (v) =>
+  String(v == null ? '' : v)
+    .toLowerCase()
+    .replace(/[@\s\-_.:\/]+/g, '');
+
+/** آخر ٤ حروف/أرقام من القيمة */
+const tail4 = (v) => {
+  const t = normRef(v);
+  return t.length >= 4 ? t.slice(-4) : '';
+};
+
+/** الحقول اللي ممكن يكون فيها تعريف الطلب في أي خدمة */
+const REF_FIELDS = ['playerId', 'target', 'handle', 'username', 'account', 'link', 'playerName'];
+
+function orderMatchesRef(o, ref) {
+  if (!ref) return false;
+  for (const f of REF_FIELDS) {
+    if (tail4(o[f]) === ref) return true;
+  }
+  return false;
+}
 
 /** 010/011/012/015 + 8 أرقام، ويقبل صيغة 20... */
 function normalizePhone(v) {
@@ -147,9 +170,10 @@ function publicView(o, now) {
 async function handleMyOrders(env, request, url) {
   const h = cors(env, request);
   const phone = normalizePhone(url.searchParams.get('phone'));
-  const last4 = digits(url.searchParams.get('last4'));
+  const raw = url.searchParams.get('ref') || url.searchParams.get('last4') || '';
+  const ref = normRef(raw).slice(-4);
 
-  if (!phone || last4.length !== 4) {
+  if (!phone || ref.length !== 4) {
     return jsonOut({ ok: false, error: 'bad_input' }, 400, h);
   }
 
@@ -165,9 +189,23 @@ async function handleMyOrders(env, request, url) {
 
   const orders = await scanOrders(
     env,
-    (o) => o && o.phone === phone && digits(o.playerId).slice(-4) === last4,
+    (o) => o && o.phone === phone && orderMatchesRef(o, ref),
     now
   );
+
+  /* لو اللي كتبه كود طلب كامل، نرجّعه كمان لو الرقم مطابق */
+  if (!orders.length) {
+    const code = String(raw).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (/^[a-z0-9]{8,40}$/.test(code)) {
+      const one = await env.ORDERS.get(`order:${code}`);
+      if (one) {
+        try {
+          const o = JSON.parse(one);
+          if (o && o.phone === phone) orders.push(publicView(o, now));
+        } catch (e) {}
+      }
+    }
+  }
 
   return jsonOut({ ok: true, count: orders.length, orders }, 200, h);
 }
@@ -178,9 +216,9 @@ async function handleMyOrder(env, request, url) {
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
-  const last4 = digits(url.searchParams.get('last4'));
+  const ref = normRef(url.searchParams.get('ref') || url.searchParams.get('last4') || '').slice(-4);
 
-  if (!/^[a-z0-9]{8,40}$/.test(id) || last4.length !== 4) {
+  if (!/^[a-z0-9]{8,40}$/.test(id) || ref.length !== 4) {
     return jsonOut({ ok: false, error: 'bad_input' }, 400, h);
   }
 
@@ -199,7 +237,7 @@ async function handleMyOrder(env, request, url) {
   } catch (e) {
     return jsonOut({ ok: false, error: 'not_found' }, 404, h);
   }
-  if (digits(o.playerId).slice(-4) !== last4) {
+  if (!orderMatchesRef(o, ref)) {
     return jsonOut({ ok: false, error: 'not_found' }, 404, h);
   }
   return jsonOut({ ok: true, order: publicView(o, now) }, 200, h);
@@ -248,4 +286,4 @@ export default {
   },
 };
 
-export { normalizePhone, publicView, statusOf };
+export { normalizePhone, publicView, statusOf, orderMatchesRef, tail4 };

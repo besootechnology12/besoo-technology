@@ -760,7 +760,7 @@
     if (!phoneEl || !last4El) return;
 
     var phone = String(phoneEl.value || '').replace(/[^0-9]/g, '');
-    var last4 = String(last4El.value || '').replace(/[^0-9]/g, '');
+    var ref = String(last4El.value || '').toLowerCase().replace(/[@\s\-_.:\/]+/g, '').slice(-4);
     myoError('');
 
     if (!/^01[0125][0-9]{8}$/.test(phone)) {
@@ -770,9 +770,9 @@
       }
       return;
     }
-    if (last4.length !== 4) {
+    if (ref.length !== 4) {
       if (!auto) {
-        myoError('اكتب آخر ٤ أرقام من آيدي اللاعب.');
+        myoError('اكتب آخر ٤ حروف أو أرقام من اللي كتبته في الطلب (آيدي اللاعب، أو اسم المستخدم، أو كود الطلب).');
         last4El.focus();
       }
       return;
@@ -783,7 +783,7 @@
     }
 
     if (btn) { btn.disabled = true; btn.textContent = 'جاري البحث…'; }
-    fetch(OAPI + '/api/my-orders?phone=' + encodeURIComponent(phone) + '&last4=' + encodeURIComponent(last4))
+    fetch(OAPI + '/api/my-orders?phone=' + encodeURIComponent(phone) + '&ref=' + encodeURIComponent(ref))
       .then(function (r) {
         return r.json().then(function (d) { return { code: r.status, data: d }; });
       })
@@ -799,10 +799,10 @@
           return;
         }
         var list = d.orders || [];
-        saveSaved(phone, last4);
+        saveSaved(phone, ref);
         paintSavedBar(true);
         if (!list.length) {
-          myoError('لا توجد طلبات مطابقة. راجع رقم المحفظة وآخر ٤ أرقام من آيدي اللاعب.');
+          myoError('لا توجد طلبات مطابقة. راجع رقم المحفظة وآخر ٤ حروف أو أرقام من اللي كتبته في الطلب.');
           if (host) hide(host);
           return;
         }
