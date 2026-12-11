@@ -501,6 +501,7 @@
   /* ---------- تعليمات الدفع ---------- */
   function showPanel(order) {
     hide($('pay-form-card'));
+    hide($('pay-paid'));
     hide($('pay-offline'));
     hide($('track-card'));
     show($('pay-panel'));
@@ -540,32 +541,104 @@
     }, 12000);
   }
 
+  /* ---------- خطوات حالة الطلب ---------- */
+  var STEPS = ['تم استلام الطلب', 'في انتظار التحويل', 'تم الدفع', 'جاري التنفيذ', 'تم التسليم'];
+
+  /* رسالة التسليم حسب نوع الخدمة */
+  function deliveryWords(order) {
+    var uc = Number((order && order.uc) || 0);
+    var n = String((order && order.name) || '').toLowerCase();
+    if (uc > 0 || /باقة|شدات/.test(n)) return { doing: 'جاري إرسال الشدات على الآيدي الذي كتبته', done: 'تم إرسال الشدات' };
+    if (/لايك|like/.test(n)) return { doing: 'جاري إرسال اللايكات', done: 'تم إرسال اللايكات' };
+    if (/متابع|follower/.test(n)) return { doing: 'جاري إرسال المتابعين', done: 'تم إرسال المتابعين' };
+    if (/مشاهد|view/.test(n)) return { doing: 'جاري إرسال المشاهدات', done: 'تم إرسال المشاهدات' };
+    if (/تعليق|comment/.test(n)) return { doing: 'جاري إرسال التعليقات', done: 'تم إرسال التعليقات' };
+    if (/مشترك|subscriber/.test(n)) return { doing: 'جاري إرسال المشتركين', done: 'تم إرسال المشتركين' };
+    return { doing: 'جاري تنفيذ طلبك', done: 'تم تنفيذ طلبك' };
+  }
+
+  function stepsHTML(order) {
+    var st = (order && order.status) || 'pending';
+    var cur = (st === 'paid' || st === 'executing') ? 3 : (st === 'delivered' ? 4 : 1);
+    var allDone = st === 'delivered';
+    var out = '<ol class="pay-steps__list">';
+    for (var i = 0; i < STEPS.length; i++) {
+      var done = allDone || i < cur;
+      var cls = 'pay-steps__item' + (done ? ' is-done' : (i === cur ? ' is-now' : ''));
+      out += '<li class="' + cls + '">' +
+        '<span class="pay-steps__dot">' + (done ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : String(i + 1)) + '</span>' +
+        '<span class="pay-steps__label">' + esc(STEPS[i]) + '</span></li>';
+    }
+    return out + '</ol>';
+  }
+
+  function paintSteps(id, order) {
+    var el = $(id);
+    if (!el) return;
+    var st = (order && order.status) || '';
+    if (st === 'expired' || st === 'cancelled') { hide(el); return; }
+    el.innerHTML = stepsHTML(order);
+    show(el);
+  }
+
+  /* ---------- كارت «تم الدفع» ---------- */
+  function showPaidCard(order) {
+    hide($('pay-form-card'));
+    hide($('pay-panel'));
+    hide($('track-card'));
+    hide($('pay-offline'));
+    var card = $('pay-paid');
+    if (!card) return;
+    var w = deliveryWords(order);
+    var delivered = order.status === 'delivered';
+    var sub = $('pay-paid-sub');
+    if (sub) sub.textContent = delivered ? w.done : w.doing;
+    paintSteps('paid-steps', order);
+    var rows = $('pay-paid-rows');
+    if (rows) {
+      var uc = Number(order.uc || 0);
+      var svc = (order.name ? esc(order.name) : '') + (uc > 0 ? (order.name ? ' — ' : '') + esc(uc) + ' UC' : '');
+      rows.innerHTML =
+        '<div class="pay-row"><span>الخدمة</span><span class="rtl">' + (svc || '—') + '</span></div>' +
+        '<div class="pay-row"><span>المبلغ</span><span><b>' + fmtMoney(order.amount) + ' ' + CURRENCY + '</b></span></div>' +
+        '<div class="pay-row"><span>كود الطلب</span><span class="ltr">' + esc(order.id) + '</span></div>';
+    }
+    var next = $('pay-paid-next');
+    if (next) {
+      next.textContent = delivered
+        ? 'تم تسليم طلبك. شكرًا لثقتك.'
+        : 'الخطوة التالية: تنفيذ الطلب ثم التسليم. سنتواصل معك على تليجرام عند التسليم.';
+    }
+    show(card);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function applyStatus(order, isTrack) {
+    setStoredStatus(order.id, order.status);
+    var st = order.status;
+
+    if (st === 'paid' || st === 'executing' || st === 'delivered') {
+      if (st === 'delivered' && state.timer) clearInterval(state.timer);
+      if (st === 'paid') notifyPaid(order);
+      try { sessionStorage.removeItem('besoo_order'); } catch (e) {}
+      showPaidCard(order);
+      return;
+    }
+
+    paintSteps(isTrack ? 'track-steps' : 'pay-steps', order);
     var statusBox = isTrack ? $('track-status') : $('pay-status');
     var statusText = isTrack ? $('track-status-text') : $('pay-status-text');
-    setStoredStatus(order.id, order.status);
     if (!statusBox) return;
 
-    if (order.status === 'paid') {
-      if (state.timer) clearInterval(state.timer);
-      statusBox.className = 'pay-status pay-status--ok pay-status--paid';
-      statusText.innerHTML =
-        '<span class="pay-paid__title"><svg aria-hidden="true"><use href="#i-check"/></svg> تم تأكيد دفعك</span>' +
-        '<span class="pay-paid__row">الباقة: <b>' + esc(order.uc) + ' UC' + (order.name ? ' — ' + esc(order.name) : '') + '</b></span>' +
-        '<span class="pay-paid__row">المبلغ: <b>' + fmtMoney(order.amount) + ' ' + CURRENCY + '</b></span>' +
-        '<span class="pay-paid__row">كود الطلب: <b class="ltr">' + esc(order.id) + '</b></span>' +
-        '<span class="pay-paid__note">الشحن جاي على الآيدي اللي كتبته. الحالة محفوظة في «طلباتي» على نفس الجهاز.</span>';
-      notifyPaid(order);
-      try { sessionStorage.removeItem('besoo_order'); } catch (e) {}
-    } else if (order.status === 'expired') {
+    if (st === 'expired') {
       if (state.timer) clearInterval(state.timer);
       statusBox.className = 'pay-status pay-status--bad';
       statusText.textContent = 'انتهت مدة الطلب. أنشئ طلبًا جديدًا أو تواصل معنا على تليجرام إذا كنت قد حوّلت بالفعل.';
-    } else if (order.status === 'cancelled') {
+    } else if (st === 'cancelled') {
       if (state.timer) clearInterval(state.timer);
       statusBox.className = 'pay-status pay-status--bad';
       statusText.textContent = 'تم إلغاء الطلب. تواصل معنا على تليجرام إذا كنت تحتاج توضيحًا.';
-    } else if (order.status === 'review') {
+    } else if (st === 'review') {
       statusBox.className = 'pay-status pay-status--wait';
       statusText.textContent = 'وصل التحويل ويحتاج مراجعة يدوية. الصفحة تتابع الحالة تلقائيًا وستتحدث هنا فور تأكيد الطلب. تواصل معنا على تليجرام إذا كان الأمر عاجلًا.';
     } else {
@@ -621,6 +694,7 @@
   /* كود مش موجود: رسالة واضحة بدل بانر «الدفع غير مفعّل» */
   function showTrackMissing(id) {
     hide($('pay-form-card'));
+    hide($('pay-paid'));
     hide($('pay-panel'));
     hide($('pay-offline'));
     hide($('track-payto-wrap'));

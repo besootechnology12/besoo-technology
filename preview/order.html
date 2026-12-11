@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
-<link rel="stylesheet" href="assets/css/pay.css?v=20261211k">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211v">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261211m">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211w">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -155,6 +155,8 @@
           <div class="pay-row"><span>كود الطلب</span><span class="ltr" id="row-id">—</span></div>
         </div>
 
+        <div class="pay-steps" id="pay-steps" hidden></div>
+
         <div class="pay-status pay-status--wait" id="pay-status">
           <span class="pay-dot"></span>
           <span id="pay-status-text">في انتظار التحويل… اترك الصفحة مفتوحة، يتم تحديث الحالة تلقائيًا.</span>
@@ -175,6 +177,7 @@
       <!-- متابعة طلب -->
       <div class="pay-card" id="track-card" hidden>
         <div class="pay-step"><span class="pay-step__n"><svg style="width:13px;height:13px;fill:currentColor" aria-hidden="true"><use href="#i-check"/></svg></span> حالة الطلب</div>
+        <div class="pay-steps" id="track-steps" hidden></div>
         <div class="pay-rows" id="track-rows"></div>
         <div id="track-payto-wrap" hidden>
           <div class="pay-row"><span>حوّل على</span><span class="ltr"><b id="track-payto">—</b></span></div>
@@ -185,6 +188,17 @@
           <a class="btn btn--tg" id="track-tg" href="#" target="_blank" rel="noopener"><svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg> تواصل معنا على تليجرام</a>
           <a class="btn btn--ghost" href="index.html">العودة إلى الباقات</a>
         </div>
+      <!-- تم الدفع -->
+      <div class="pay-card pay-paid" id="pay-paid" hidden>
+        <div class="pay-paid__mark"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
+        <h2 class="pay-paid__title">تم تأكيد الدفع</h2>
+        <p class="pay-paid__sub" id="pay-paid-sub">—</p>
+        <div class="pay-steps" id="paid-steps"></div>
+        <div class="pay-rows" id="pay-paid-rows"></div>
+        <p class="pay-paid__next" id="pay-paid-next">—</p>
+        <a class="btn btn--primary btn--block" href="orders.html">طلباتي</a>
+      </div>
+
       </div>
 
     </div>
@@ -212,7 +226,7 @@
 </footer>
 
 <script src="assets/js/config.js?v=20261211s"></script>
-<script src="assets/js/pay.js?v=20261211y"></script>
+<script src="assets/js/pay.js?v=20261211z"></script>
 <div class="fab-stack" aria-label="تواصل سريع">
   <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
     <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>

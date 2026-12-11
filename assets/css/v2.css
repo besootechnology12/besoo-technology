@@ -614,18 +614,8 @@ h3{font-size:1.05rem;font-weight:800}
   .myo-row{grid-template-columns:1fr}
 }
 
-.myo-saved{
-  display:flex;align-items:center;gap:10px;justify-content:space-between;
-  padding:9px 12px;border-radius:12px;margin-bottom:10px;
-  border:1px solid rgba(255,214,10,.28);background:rgba(255,214,10,.07);
-}
-.myo-saved > span{font-size:.78rem;font-weight:700;color:#EDEDF5}
-.myo-forget{
-  font-family:inherit;font-size:.74rem;font-weight:800;color:var(--muted);
-  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;
-  padding:5px 12px;cursor:pointer;
-}
-.myo-forget:active{transform:translateY(1px)}
+.myo-reset-row{display:flex;justify-content:flex-start;margin:0 0 12px}
+.myo-reset-row .btn{width:auto}
 
 /* أيقونات خدمات السوشيال داخل كارت الخدمة */
 .v2-game__icon{

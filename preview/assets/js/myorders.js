@@ -25,15 +25,28 @@
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     } catch (e) { return ''; }
   }
-  function statusLabel(st) {
-    if (st === 'paid') return 'تم الدفع';
+  /* رسالة التسليم حسب نوع الخدمة */
+  function deliveryWords(o) {
+    var uc = Number((o && o.uc) || 0);
+    var n = String((o && o.name) || '').toLowerCase();
+    if (uc > 0 || /باقة|شدات/.test(n)) return { doing: 'جاري إرسال الشدات', done: 'تم إرسال الشدات' };
+    if (/لايك|like/.test(n)) return { doing: 'جاري إرسال اللايكات', done: 'تم إرسال اللايكات' };
+    if (/متابع|follower/.test(n)) return { doing: 'جاري إرسال المتابعين', done: 'تم إرسال المتابعين' };
+    if (/مشاهد|view/.test(n)) return { doing: 'جاري إرسال المشاهدات', done: 'تم إرسال المشاهدات' };
+    if (/تعليق|comment/.test(n)) return { doing: 'جاري إرسال التعليقات', done: 'تم إرسال التعليقات' };
+    if (/مشترك|subscriber/.test(n)) return { doing: 'جاري إرسال المشتركين', done: 'تم إرسال المشتركين' };
+    return { doing: 'جاري تنفيذ طلبك', done: 'تم تنفيذ طلبك' };
+  }
+  function statusLabel(st, o) {
+    if (st === 'delivered') return deliveryWords(o).done;
+    if (st === 'paid' || st === 'executing') return deliveryWords(o).doing;
     if (st === 'review') return 'قيد المراجعة';
     if (st === 'expired') return 'انتهى';
     if (st === 'cancelled') return 'ملغي';
     return 'في انتظار التحويل';
   }
   function statusClass(st) {
-    if (st === 'paid') return 'pay-badge pay-badge--ok';
+    if (st === 'paid' || st === 'delivered' || st === 'executing') return 'pay-badge pay-badge--ok';
     if (st === 'expired' || st === 'cancelled') return 'pay-badge pay-badge--bad';
     return 'pay-badge pay-badge--wait';
   }
@@ -57,7 +70,7 @@
         '</span>' +
       '</div>' +
       '<div class="pay-order-item__side">' +
-        '<span class="' + statusClass(o.status) + '">' + esc(statusLabel(o.status)) + '</span>' +
+        '<span class="' + statusClass(o.status) + '">' + esc(statusLabel(o.status, o)) + '</span>' +
         '<span class="btn btn--ghost btn--sm">التفاصيل</span>' +
       '</div>' +
     '</a>';
@@ -74,9 +87,6 @@
   function saveSaved(phone) {
     try { localStorage.setItem(SAVED_KEY, JSON.stringify({ phone: phone, at: Date.now() })); } catch (e) {}
   }
-  function clearSaved() {
-    try { localStorage.removeItem(SAVED_KEY); } catch (e) {}
-  }
 
   function myoError(msg) {
     var e = $('myo-error');
@@ -84,9 +94,9 @@
     e.textContent = msg || '';
     e.hidden = !msg;
   }
-  function paintSavedBar(on) {
-    var bar = $('myo-saved');
-    if (bar) bar.hidden = !on;
+  function paintReset(on) {
+    var row = $('myo-reset-row');
+    if (row) row.hidden = !on;
   }
 
   /* ---------- طلبات هذا الجهاز (لو الجهاز عنده طلبات محفوظة) ---------- */
@@ -142,7 +152,7 @@
         }
         var list = d.orders || [];
         saveSaved(phone);
-        paintSavedBar(true);
+        paintReset(true);
         if (!list.length) {
           hide(host);
           if (empty) {
@@ -164,16 +174,15 @@
   var phoneInput = $('myo-phone');
   if (phoneInput) phoneInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') lookup(false); });
 
-  var forget = $('myo-forget');
-  if (forget) {
-    forget.addEventListener('click', function () {
-      clearSaved();
-      paintSavedBar(false);
+  var reset = $('myo-reset');
+  if (reset) {
+    reset.addEventListener('click', function () {
       myoError('');
       var host = $('myo-results');
       var empty = $('myo-empty');
       if (host) { hide(host); host.innerHTML = ''; }
       hide(empty);
+      paintReset(false);
       if (phoneInput) { phoneInput.value = ''; phoneInput.focus(); }
     });
   }
@@ -186,7 +195,7 @@
     if (!phoneInput) return;
     if (saved) {
       phoneInput.value = saved.phone;
-      paintSavedBar(true);
+      paintReset(true);
       lookup(true);
       return;
     }
