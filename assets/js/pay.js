@@ -398,7 +398,7 @@
       var href = 'order.html?id=' + encodeURIComponent(o.id);
       return '<a class="pay-order-item" href="' + href + '">' +
         '<div class="pay-order-item__meta">' +
-          '<span class="pay-order-item__pack">' + esc(o.uc) + ' UC' + (o.name ? ' — ' + esc(o.name) : '') + '</span>' +
+          '<span class="pay-order-item__pack">' + esc(packLabel(o)) + '</span>' +
           '<span class="pay-order-item__sub">' + esc(o.id) + ' · ' + esc(shortDate(o.createdAt)) + '</span>' +
         '</div>' +
         '<div class="pay-order-item__side">' +
@@ -717,10 +717,15 @@
     e.hidden = !msg;
   }
 
+  function packLabel(o) {
+    if (o && o.uc && Number(o.uc) > 0) return o.uc + ' UC' + (o.name ? ' — ' + o.name : '');
+    return (o && o.name) || 'طلب';
+  }
+
   function orderItem(o) {
     return '<a class="pay-order-item" href="order.html?id=' + encodeURIComponent(o.id) + '">' +
       '<div class="pay-order-item__meta">' +
-        '<span class="pay-order-item__pack">' + esc(o.uc) + ' UC' + (o.name ? ' — ' + esc(o.name) : '') + '</span>' +
+        '<span class="pay-order-item__pack">' + esc(packLabel(o)) + '</span>' +
         '<span class="pay-order-item__sub">' + esc(o.id) + ' · ' + esc(shortDate(o.createdAt)) + '</span>' +
       '</div>' +
       '<div class="pay-order-item__side">' +
