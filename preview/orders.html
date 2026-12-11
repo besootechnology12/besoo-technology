@@ -21,20 +21,27 @@
 
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="index.html">
-      <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="42" height="42">
-      <span class="brand__text"><b>بيسو تكنولوجي</b><small>ORDERS</small></span>
+    <a class="brand" href="index.html" aria-label="بيسو تكنولوجي — الصفحة الرئيسية">
+      <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="34" height="34" decoding="async">
+      <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
     </a>
-    <button class="btn btn--ghost btn--sm header-cta" id="logout-btn" type="button" hidden>اقفل</button>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <a href="index.html#services">الخدمات</a>
+      <a href="index.html#packs">الباقات</a>
+      <a href="index.html#how">كيف تطلب</a>
+      <a href="index.html#faq">الأسئلة</a>
+    </nav>
+    <a class="btn btn--ghost btn--sm" data-my-orders href="order.html#my-orders" hidden>طلباتي</a>
     <div class="hsearch" id="hsearch">
       <button class="hsearch__btn" type="button" id="hsearch-toggle" aria-label="بحث في المتجر" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
       </button>
       <div class="hsearch__panel" id="hsearch-panel" hidden>
-        <input class="hsearch__input" id="hsearch-input" type="search" placeholder="ابحث عن لعبة أو باقة" autocomplete="off" aria-label="ابحث في المتجر">
+        <input class="hsearch__input" id="hsearch-input" type="search" placeholder="ابحث عن باقة أو خدمة" autocomplete="off" aria-label="ابحث في المتجر">
         <div class="hsearch__results" id="hsearch-results" hidden></div>
       </div>
     </div>
+    <a class="btn btn--primary btn--sm header-cta" href="game.html?game=pubg">اطلب الآن</a>
   </div>
 </header>
 
