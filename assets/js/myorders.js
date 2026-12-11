@@ -9,6 +9,8 @@
   var SAVED_KEY = 'besoo_my_lookup_v1';
   var LOCAL_KEY = 'besoo_orders_v1';
 
+  var lastPhone = '';
+
   var $ = function (id) { return document.getElementById(id); };
   var y = $('year'); if (y) y.textContent = new Date().getFullYear();
 
@@ -152,6 +154,7 @@
         }
         var list = d.orders || [];
         saveSaved(phone);
+        lastPhone = phone;
         paintReset(true);
         if (!list.length) {
           hide(host);
@@ -183,11 +186,21 @@
       if (host) { hide(host); host.innerHTML = ''; }
       hide(empty);
       paintReset(false);
+      lastPhone = '';
       if (phoneInput) { phoneInput.value = ''; phoneInput.focus(); }
     });
   }
 
   paintLocal();
+
+  /* تحديث تلقائي: أي تغيير من لوحة الأدمن يبان من غير ما العميل يعمل حاجة */
+  setInterval(function () {
+    if (document.hidden || !lastPhone) return;
+    lookup(true);
+  }, 30000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && lastPhone) lookup(true);
+  });
 
   /* زيارة جديدة: نعرض طلباته لوحده لو الجهاز فاكره */
   (function () {

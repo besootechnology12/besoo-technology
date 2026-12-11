@@ -10,7 +10,7 @@
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211m">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211w">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211x">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -56,7 +56,7 @@
     <div class="wrap">
       <div class="pay-card admin-gate">
         <div class="pay-step"><span class="pay-step__n">🔒</span> دخول</div>
-        <p class="pay-hint" style="margin-top:0">اكتب كلمة سر لوحة الطلبات (ADMIN_KEY التي ضبطتها في السيرفر).</p>
+        <p class="pay-hint" style="margin-top:0">اكتب كلمة سر لوحة الطلبات. القراءة والتعديل على السيرفر يحتاجان الكلمة دي.</p>
         <div class="pay-field-wrap" style="margin-top:14px">
           <input class="field pay-input" id="admin-key" type="password" autocomplete="current-password" placeholder="كلمة السر">
         </div>
@@ -70,43 +70,29 @@
   <section class="section section--tight" id="board-section" hidden>
     <div class="wrap">
 
-      <div class="pay-banner pay-banner--err" id="mismatch-banner" hidden>
-        <p><b>أسعار الموقع لا تطابق أسعار السيرفر.</b></p>
-        <p id="mismatch-text"></p>
-        <p>سيدفع العميل المبلغ الموجود في السيرفر، لذلك يجب أن يتطابق الاثنان.</p>
-      </div>
-
       <div class="admin-bar">
         <div class="admin-stats" id="stats"></div>
-        <div>
+        <div class="admin-tools">
           <button class="mini-btn" id="refresh-btn" type="button">تحديث</button>
-          <button class="mini-btn" id="copy-payto-btn" type="button">نسخ رقم المحفظة</button>
+          <button class="mini-btn" id="logout-btn" type="button">خروج</button>
         </div>
       </div>
 
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>الوقت</th>
-              <th>الباقة</th>
-              <th>المبلغ</th>
-              <th>آيدي اللاعب</th>
-              <th>رقم العميل</th>
-              <th>الحالة</th>
-              <th>التحويل</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="orders-body"></tbody>
-        </table>
-        <div class="empty-state" id="orders-empty" hidden>لا توجد طلبات بعد.</div>
+      <div class="adm-filters">
+        <input class="field pay-input" id="adm-q" type="search" placeholder="ابحث برقم المحفظة أو كود الطلب" autocomplete="off" aria-label="بحث">
+        <select class="field pay-input" id="adm-status" aria-label="فلتر الحالة">
+          <option value="">كل الحالات</option>
+          <option value="pending">في انتظار التحويل</option>
+          <option value="paid">تم الدفع</option>
+          <option value="executing">جاري التنفيذ</option>
+          <option value="delivered">تم التسليم</option>
+          <option value="cancelled">ملغي</option>
+          <option value="expired">منتهي</option>
+        </select>
       </div>
 
-      <h2 style="font-size:1.05rem;margin:28px 0 12px">آخر الرسائل الواردة إلى السيرفر</h2>
-      <p class="pay-hint" style="margin:0 0 12px">إذا لم يتأكد تحويل تلقائيًا، فستعرف السبب هنا: مرسل غير معروف، أو رسالة غير مفهومة، أو مبلغ غير مطابق.</p>
-      <div class="smslog" id="smslog"></div>
-      <div class="empty-state" id="smslog-empty" hidden>لا توجد رسائل مسجلة.</div>
+      <div class="adm-list" id="adm-list"></div>
+      <div class="empty-state" id="orders-empty" hidden>لا توجد طلبات مطابقة.</div>
 
     </div>
   </section>
@@ -133,7 +119,7 @@
 </footer>
 
 <script src="assets/js/config.js?v=20261211s"></script>
-<script src="assets/js/orders.js?v=20261211k"></script>
+<script src="assets/js/orders.js?v=20261211m"></script>
 <div class="fab-stack" aria-label="تواصل سريع">
   <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
     <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>
