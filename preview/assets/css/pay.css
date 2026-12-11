@@ -234,3 +234,25 @@
 /* باقة غير متاحة: أبلغني عند التوفر */
 .pay-pack__soon{margin-top:8px;display:inline-block;font-size:.72rem;font-weight:800;color:#ffd21e;text-decoration:none;border:1px solid rgba(255,210,30,.45);border-radius:999px;padding:5px 10px}
 .pay-pack__soon:hover{background:rgba(255,210,30,.12)}
+
+/* خطوات حالة الطلب */
+.pay-steps{margin:0 0 16px}
+.pay-steps__list{list-style:none;margin:0;padding:0}
+.pay-steps__item{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:.85rem;color:var(--muted);line-height:1.5}
+.pay-steps__item + .pay-steps__item{border-top:1px dashed rgba(255,255,255,.07)}
+.pay-steps__dot{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;border:1px solid var(--line-2);color:var(--muted);flex:0 0 auto}
+.pay-steps__dot svg{width:12px;height:12px;fill:currentColor}
+.pay-steps__item.is-done{color:#8CF0B4}
+.pay-steps__item.is-done .pay-steps__dot{background:rgba(37,211,102,.14);border-color:rgba(37,211,102,.45);color:#8CF0B4}
+.pay-steps__item.is-now{color:#FFE97A;font-weight:800}
+.pay-steps__item.is-now .pay-steps__dot{background:rgba(255,214,10,.14);border-color:rgba(255,214,10,.5);color:#FFD60A}
+
+/* كارت «تم الدفع» */
+.pay-paid{text-align:center}
+.pay-paid__mark{width:64px;height:64px;margin:2px auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(37,211,102,.14);border:1px solid rgba(37,211,102,.45);color:#4ade80}
+.pay-paid__mark svg{width:30px;height:30px;fill:currentColor}
+.pay-paid__title{margin:0 0 8px;font-size:1.3rem;font-weight:900;color:#fff}
+.pay-paid__sub{margin:0 0 18px;font-size:.9rem;color:#8CF0B4;font-weight:700;line-height:1.7}
+.pay-paid .pay-steps{text-align:right;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02)}
+.pay-paid .pay-rows{margin-bottom:14px;text-align:right}
+.pay-paid__next{margin:0 0 16px;font-size:.84rem;color:var(--muted);line-height:1.7}

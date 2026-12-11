@@ -672,3 +672,67 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 }
 .pill--executing{background:rgba(90,160,255,.16);color:#9CC4FF}
 .pill--delivered{background:rgba(37,211,102,.16);color:#8CF0B4}
+
+/* =========================================================
+   لمسة الدخول — تصميم بس (مفيش أي نص جديد)
+   ========================================================= */
+.site-header{
+  backdrop-filter:saturate(140%) blur(14px);
+  -webkit-backdrop-filter:saturate(140%) blur(14px);
+  background-image:linear-gradient(180deg,rgba(12,12,19,.94),rgba(7,7,10,.86));
+}
+.header-cta{box-shadow:0 12px 26px -16px rgba(255,214,10,.9)}
+
+.v2-hero{overflow:hidden;padding:36px 0 18px}
+@media (min-width:900px){.v2-hero{padding:78px 0 44px}}
+.v2-hero::before{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  inset-inline-end:-120px;top:-190px;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(255,214,10,.20),rgba(255,184,0,.06) 45%,transparent 68%);
+  filter:blur(6px);
+}
+.v2-hero::after{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  inset-inline-start:-140px;bottom:-240px;width:460px;height:460px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(96,160,255,.14),transparent 66%);
+}
+.v2-hero .wrap{position:relative;z-index:1}
+.v2-hero h1{max-width:19em;line-height:1.3;text-wrap:balance;text-shadow:0 20px 46px rgba(0,0,0,.55)}
+.v2-hero__lead{max-width:40em;margin:0 0 26px;color:#C9C9D5}
+.v2-hero__cta{gap:12px;margin-bottom:0}
+.v2-hero__cta .btn{padding:15px 26px;border-radius:14px;font-size:1rem;font-weight:900}
+.v2-hero__cta .btn--primary{box-shadow:0 18px 36px -16px rgba(255,214,10,.95)}
+.v2-hero__cta .btn--ghost{padding:15px 24px}
+@media (max-width:519px){
+  .v2-hero__cta .btn{width:100%;padding:15px 18px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .v2-hero h1,.v2-hero__lead,.v2-hero__cta{animation:heroIn .6s cubic-bezier(.22,.72,.2,1) both}
+  .v2-hero__lead{animation-delay:.07s}
+  .v2-hero__cta{animation-delay:.14s}
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* كروت الخدمات */
+.v2-game{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.v2-game__art{border-radius:12px;background:radial-gradient(68% 68% at 50% 42%,rgba(255,255,255,.07),transparent 72%)}
+.v2-game--live:hover{transform:translateY(-3px);border-color:rgba(255,214,10,.6);box-shadow:0 30px 56px -34px rgba(255,214,10,.55)}
+.v2-game--soon:hover{transform:translateY(-2px);border-color:var(--line-2)}
+@media (max-width:759px){
+  .v2-game__cta{
+    display:inline-flex;align-items:center;justify-content:center;margin-top:6px;
+    padding:9px 16px;border-radius:10px;
+    border:1px solid rgba(255,214,10,.42);background:rgba(255,214,10,.10);
+  }
+  .v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+}
+
+/* عمق بسيط للكروت */
+.step,.trust__item{box-shadow:0 22px 44px -34px rgba(0,0,0,.9)}
+.step__num,.trust__icon{box-shadow:0 10px 24px -16px rgba(255,214,10,.8)}
+
+/* إيقاع أقسام أنضف على الشاشات الكبيرة */
+@media (min-width:900px){
+  .v2-section{padding:74px 0}
+  .v2-head{margin-bottom:30px}
+}
