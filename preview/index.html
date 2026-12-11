@@ -78,7 +78,6 @@
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
       <a href="#services">الخدمات</a>
-      <a href="#packs">الباقات</a>
       <a href="#how">كيف تطلب</a>
       <a href="#faq">الأسئلة</a>
     </nav>
@@ -165,19 +164,6 @@
     </div>
   </section>
 
-  <section class="v2-section" id="packs" style="padding-top:26px">
-    <div class="wrap">
-      <div class="v2-head v2-head--row reveal">
-        <div>
-          <span class="eyebrow">الباقات</span>
-          <h2>الباقات المتاحة الآن</h2>
-          <p>الخدمات التي لها باقات ثابتة يظهر سعرها على الموقع. والخدمات التي ليس لها باقات منشورة بعد تُطلب بالتواصل المباشر، ونخبرك بالسعر قبل أي دفع.</p>
-        </div>
-        <a class="v2-head__more" href="game.html?game=pubg">كل الباقات ←</a>
-      </div>
-      <div class="v2-price-grid reveal" id="home-packs"></div>
-    </div>
-  </section>
 
 
   <section class="v2-section" id="how" style="padding-top:0">
@@ -347,31 +333,6 @@
 
 <script src="assets/js/config.js?v=20261211s" defer></script>
 <script src="assets/js/site.js?v=20261209g" defer></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  var C = window.BESOO || {};
-  var svc = (C.services || [])[0];
-  var host = document.getElementById('home-packs');
-  if (!svc || !host) return;
-  var cur = C.currency || 'ج.م';
-  var unit = svc.unit || 'UC';
-  var packs = (svc.packs || []).filter(function (p) {
-    return typeof p.price === 'number' && isFinite(p.price) && p.price > 0;
-  });
-  if (!packs.length) { host.parentNode.style.display = 'none'; return; }
-  var min = Math.min.apply(null, packs.map(function (p) { return p.price; }));
-  var mp = document.getElementById('min-price');
-  if (mp) mp.textContent = min.toLocaleString('en-US') + ' ' + cur;
-  host.innerHTML = packs.map(function (p) {
-    return '<a class="v2-price" href="order.html?uc=' + p.uc + '">' +
-      '<span class="v2-price__uc"><b>' + p.uc + '</b> ' + unit + '</span>' +
-      '<span class="v2-price__name">' + (p.name || '') + '</span>' +
-      '<span class="v2-price__val">' + p.price.toLocaleString('en-US') + ' <small>' + cur + '</small></span>' +
-      '<span class="v2-price__go">اطلب</span>' +
-    '</a>';
-  }).join('');
-});
-</script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
