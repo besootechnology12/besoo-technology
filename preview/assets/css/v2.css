@@ -626,3 +626,14 @@ h3{font-size:1.05rem;font-weight:800}
   padding:5px 12px;cursor:pointer;
 }
 .myo-forget:active{transform:translateY(1px)}
+
+/* أيقونات خدمات السوشيال داخل كارت الخدمة */
+.v2-game__icon{
+  position:absolute;inset:0;margin:auto;width:44%;height:44%;fill:#fff;
+  filter:drop-shadow(0 12px 26px rgba(0,0,0,.6));
+}
+/* أربع خدمات في صف واحد على الشاشات الكبيرة */
+@media (min-width:1000px){
+  .v2-game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .v2-game__cta{padding:9px 12px;font-size:.76rem}
+}
