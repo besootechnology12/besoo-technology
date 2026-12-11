@@ -649,3 +649,11 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 /* هيرو بعمود واحد بعد ما شلنا كارت طرق الدفع */
 .v2-hero__grid.v2-hero__grid--single{grid-template-columns:1fr}
 .v2-hero__grid.v2-hero__grid--single > div{max-width:860px}
+
+/* صفحة طلباتي المستقلة */
+.myo-card{margin-bottom:26px}
+.myo-empty{
+  margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:.86rem;font-weight:700;
+  color:#EDEDF5;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);
+}
+.myo-id{opacity:.55}

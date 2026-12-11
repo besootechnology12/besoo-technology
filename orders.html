@@ -3,25 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الطلبات | بيسو تكنولوجي</title>
-<meta name="robots" content="noindex,nofollow">
+<title>طلباتي | بيسو تكنولوجي</title>
+<meta name="description" content="اعرض طلباتك في بيسو تكنولوجي من أي جهاز برقم المحفظة وآخر ٤ حروف أو أرقام من اللي كتبته في الطلب.">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#07070A">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/img/logo-192.webp" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211k">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211t">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211u">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.6c.2-1-.6-1.6-1.5-1.2L2.7 9.9c-1 .4-1 1.8.1 2.1l4.5 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.5-2.9 4.6 3.4c.8.6 2 .2 2.2-.8l1.6-14.2zM8.6 12.8l9.9-6.2c.3-.2.6.2.3.4l-8.3 7.5-.3 3.1-1.6-4.8z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4zm-1.2 15.2-3.5-3.5 1.4-1.4 2.1 2.1 5-5 1.4 1.4-6.4 6.4z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 15-4-4 1.4-1.4L11 14.2l4.6-4.6L17 11l-6 6z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
 </svg>
 
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html" aria-label="بيسو تكنولوجي — الصفحة الرئيسية">
-      <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="34" height="34" decoding="async">
+      <img class="brand__mark" src="assets/img/logo-104.webp" alt="لوجو بيسو تكنولوجي" width="34" height="34" decoding="async">
       <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
@@ -34,7 +41,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
       </button>
       <div class="hsearch__panel" id="hsearch-panel" hidden>
-        <input class="hsearch__input" id="hsearch-input" type="search" placeholder="ابحث عن باقة أو خدمة" autocomplete="off" aria-label="ابحث في المتجر">
+        <input class="hsearch__input" id="hsearch-input" type="search" placeholder="ابحث عن خدمة" autocomplete="off" aria-label="ابحث في المتجر">
         <div class="hsearch__results" id="hsearch-results" hidden></div>
       </div>
     </div>
@@ -43,110 +50,88 @@
 </header>
 
 <main>
+  <div class="wrap">
+    <section class="page-hero">
+      <h1>طلباتي</h1>
+      <p>كل طلباتك في مكان واحد، من أي جهاز.</p>
+    </section>
 
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>الطلبات</h1>
-      <p>كل الطلبات الواردة من الموقع وحالتها.</p>
+    <div class="pay-card myo-card">
+      <div class="myo-saved" id="myo-saved" hidden>
+        <span>بنعرض طلباتك تلقائيًا</span>
+        <button type="button" class="myo-forget" id="myo-forget">مش أنا</button>
+      </div>
+
+      <p class="pay-hint">اعرض طلباتك من أي جهاز: اكتب رقم المحفظة الذي استخدمته في الطلب، وآخر ٤ حروف أو أرقام من اللي كتبته في الطلب (آيدي اللاعب، أو اسم المستخدم أو الرابط في خدمات المتابعين واللايكات، أو كود الطلب).</p>
+
+      <div class="myo-row">
+        <label class="myo-field">
+          <span>رقم المحفظة</span>
+          <input class="field pay-input" id="myo-phone" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel" maxlength="11" placeholder="01012345678">
+        </label>
+        <label class="myo-field">
+          <span>آخر ٤ حروف أو أرقام من الطلب</span>
+          <input class="field pay-input" id="myo-last4" type="text" inputmode="text" dir="ltr" autocomplete="off" maxlength="8" placeholder="5678">
+        </label>
+      </div>
+
+      <p class="pay-error" id="myo-error" hidden></p>
+      <button class="btn btn--primary btn--block" id="myo-btn" type="button">اعرض طلباتي</button>
+      <p class="pay-hint">عندك كود الطلب؟ <a href="track.html">اعرض حالة الطلب بالكود</a>.</p>
+
+      <p class="myo-empty" id="myo-empty" hidden></p>
+      <div class="pay-orders" id="myo-results" hidden></div>
+
+      <h3 class="myo-sub" id="myo-local-title" hidden>طلبات هذا الجهاز</h3>
+      <div class="pay-orders" id="my-orders-list" hidden></div>
     </div>
-  </section>
-
-  <!-- بوابة الدخول -->
-  <section class="section section--tight" id="gate-section">
-    <div class="wrap">
-      <div class="pay-card admin-gate">
-        <div class="pay-step"><span class="pay-step__n">🔒</span> دخول</div>
-        <p class="pay-hint" style="margin-top:0">اكتب كلمة سر لوحة الطلبات (ADMIN_KEY التي ضبطتها في السيرفر).</p>
-        <div class="pay-field-wrap" style="margin-top:14px">
-          <input class="field pay-input" id="admin-key" type="password" autocomplete="current-password" placeholder="كلمة السر">
-        </div>
-        <p class="pay-error" id="gate-error" hidden></p>
-        <button class="btn btn--primary btn--block" id="gate-btn" type="button">دخول</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- اللوحة -->
-  <section class="section section--tight" id="board-section" hidden>
-    <div class="wrap">
-
-      <div class="pay-banner pay-banner--err" id="mismatch-banner" hidden>
-        <p><b>أسعار الموقع لا تطابق أسعار السيرفر.</b></p>
-        <p id="mismatch-text"></p>
-        <p>سيدفع العميل المبلغ الموجود في السيرفر، لذلك يجب أن يتطابق الاثنان.</p>
-      </div>
-
-      <div class="admin-bar">
-        <div class="admin-stats" id="stats"></div>
-        <div>
-          <button class="mini-btn" id="refresh-btn" type="button">تحديث</button>
-          <button class="mini-btn" id="copy-payto-btn" type="button">نسخ رقم المحفظة</button>
-        </div>
-      </div>
-
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>الوقت</th>
-              <th>الباقة</th>
-              <th>المبلغ</th>
-              <th>آيدي اللاعب</th>
-              <th>رقم العميل</th>
-              <th>الحالة</th>
-              <th>التحويل</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="orders-body"></tbody>
-        </table>
-        <div class="empty-state" id="orders-empty" hidden>لا توجد طلبات بعد.</div>
-      </div>
-
-      <h2 style="font-size:1.05rem;margin:28px 0 12px">آخر الرسائل الواردة إلى السيرفر</h2>
-      <p class="pay-hint" style="margin:0 0 12px">إذا لم يتأكد تحويل تلقائيًا، فستعرف السبب هنا: مرسل غير معروف، أو رسالة غير مفهومة، أو مبلغ غير مطابق.</p>
-      <div class="smslog" id="smslog"></div>
-      <div class="empty-state" id="smslog-empty" hidden>لا توجد رسائل مسجلة.</div>
-
-    </div>
-  </section>
-
+  </div>
 </main>
 
-<div class="wrap">
-  <div class="v2-myorders-row">
-    <a class="v2-myorders-link" href="order.html#my-orders">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>
-      <span><b>طلباتي</b><small>اعرض طلباتك من أي جهاز</small></span>
-      <svg class="v2-myorders-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
-  </div>
-</div>
-
-<footer class="site-footer" style="margin-top:24px">
+<footer class="site-footer">
   <div class="wrap">
-    <div class="footer-bottom" style="border:0;padding:0">
-      <p>© <span id="year">2026</span> بيسو تكنولوجي.</p>
-      <p><span id="server-info"></span></p>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="assets/img/logo-104.webp" alt="لوجو بيسو تكنولوجي" width="42" height="42" loading="lazy">
+          <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
+        </a>
+      </div>
+      <div class="footer-col">
+        <h4>المتجر</h4>
+        <ul>
+          <li><a href="index.html#services">الخدمات</a></li>
+          <li><a href="index.html#how">كيف تطلب</a></li>
+          <li><a href="track.html">تتبع طلبك</a></li>
+          <li><a href="faq.html">الأسئلة الشائعة</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>تابعنا</h4>
+        <ul>
+          <li><a href="https://youtube.com/@besootechnology12" data-link="youtube">يوتيوب</a></li>
+          <li><a href="https://t.me/besootechnology12" data-link="channel">قناة تليجرام</a></li>
+          <li><a href="https://t.me/BesooSocial" data-link="support">تواصل مباشر: @BesooSocial</a></li>
+        </ul>
+      </div>
     </div>
+    <div class="footer-bottom">
+      <p>© <span id="year">2026</span> بيسو تكنولوجي. كل الحقوق محفوظة.</p>
+    </div>
+    <p class="disclaimer">كل الأسماء والعلامات التجارية المذكورة ملك أصحابها.</p>
   </div>
 </footer>
 
 <script src="assets/js/config.js?v=20261211s"></script>
-<script src="assets/js/orders.js?v=20261211k"></script>
-<div class="fab-stack" aria-label="تواصل سريع">
-  <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
-    <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>
-  </a>
-</div>
-
+<script src="assets/js/site.js?v=20261209g" defer></script>
+<script src="assets/js/myorders.js?v=20261211a" defer></script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
   <a href="search.html" data-tab data-search><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>بحث</a>
   <a class="v2-bottomnav__cta" href="index.html#services" aria-label="اطلب الآن"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>اطلب</a>
   <a href="index.html#services" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.2H6.4A4.4 4.4 0 0 0 2 10.6v3.6a4.2 4.2 0 0 0 4.2 4.2c1.2 0 2.3-.5 3.1-1.4l1-1.1h3.4l1 1.1c.8.9 1.9 1.4 3.1 1.4A4.2 4.2 0 0 0 22 14.2v-3.6a4.4 4.4 0 0 0-4.4-4.4zM9 13.4H7.6v1.4a1 1 0 0 1-2 0v-1.4H4.2a1 1 0 0 1 0-2h1.4V10a1 1 0 0 1 2 0v1.4H9a1 1 0 0 1 0 2zm7.6.4a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm2.4-2.8a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>الخدمات</a>
-  <a href="order.html#my-orders" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
+  <a href="orders.html" data-tab class="is-active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
 </nav>
 
 <script src="assets/js/v2.js?v=1" defer></script>

@@ -14,7 +14,7 @@
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211k">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211t">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211u">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -137,37 +137,6 @@
         </form>
       </div>
 
-      <!-- طلبات هذا الجهاز -->
-      <div class="pay-card" id="my-orders">
-        <h2 class="pay-orders__title">طلباتي</h2>
-
-        <div class="myo-lookup">
-          <div class="myo-saved" id="myo-saved" hidden>
-            <span>بنعرض طلباتك تلقائيًا</span>
-            <button type="button" class="myo-forget" id="myo-forget">مش أنا</button>
-          </div>
-          <p class="pay-hint">اعرض طلباتك من أي جهاز: اكتب رقم المحفظة الذي استخدمته في الطلب، وآخر ٤ حروف أو أرقام من اللي كتبته في الطلب (آيدي اللاعب، أو اسم المستخدم أو الرابط في خدمات المتابعين واللايكات، أو كود الطلب).</p>
-          <div class="myo-row">
-            <label class="myo-field">
-              <span>رقم المحفظة</span>
-              <input class="field pay-input" id="myo-phone" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel" maxlength="11" placeholder="01012345678">
-            </label>
-            <label class="myo-field">
-              <span>آخر ٤ حروف أو أرقام من الطلب</span>
-              <input class="field pay-input" id="myo-last4" type="text" inputmode="text" dir="ltr" autocomplete="off" maxlength="8" placeholder="5678">
-            </label>
-          </div>
-          <p class="pay-error" id="myo-error" hidden></p>
-          <button class="btn btn--primary btn--block" id="myo-btn" type="button">اعرض طلباتي</button>
-          <p class="pay-hint">عندك كود الطلب؟ <a href="track.html">اعرض حالة الطلب بالكود</a>.</p>
-        </div>
-
-        <div class="pay-orders" id="myo-results" hidden></div>
-
-        <h3 class="myo-sub" id="myo-local-title" hidden>طلبات هذا الجهاز</h3>
-        <div class="pay-orders" id="my-orders-list" hidden></div>
-      </div>
-
       <!-- تعليمات الدفع -->
       <div class="pay-card" id="pay-panel" hidden>
         <div class="pay-amount">
@@ -229,7 +198,7 @@
 
 <div class="wrap">
   <div class="v2-myorders-row">
-    <a class="v2-myorders-link" href="order.html#my-orders">
+    <a class="v2-myorders-link" href="orders.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>
       <span><b>طلباتي</b><small>اعرض طلباتك من أي جهاز</small></span>
       <svg class="v2-myorders-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -247,7 +216,7 @@
 </footer>
 
 <script src="assets/js/config.js?v=20261211s"></script>
-<script src="assets/js/pay.js?v=20261211w"></script>
+<script src="assets/js/pay.js?v=20261211x"></script>
 <div class="fab-stack" aria-label="تواصل سريع">
   <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
     <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>
@@ -260,7 +229,7 @@
   <a href="search.html" data-tab data-search><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>بحث</a>
   <a class="v2-bottomnav__cta" href="index.html#services" aria-label="اطلب الآن"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>اطلب</a>
   <a href="index.html#services" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.2H6.4A4.4 4.4 0 0 0 2 10.6v3.6a4.2 4.2 0 0 0 4.2 4.2c1.2 0 2.3-.5 3.1-1.4l1-1.1h3.4l1 1.1c.8.9 1.9 1.4 3.1 1.4A4.2 4.2 0 0 0 22 14.2v-3.6a4.4 4.4 0 0 0-4.4-4.4zM9 13.4H7.6v1.4a1 1 0 0 1-2 0v-1.4H4.2a1 1 0 0 1 0-2h1.4V10a1 1 0 0 1 2 0v1.4H9a1 1 0 0 1 0 2zm7.6.4a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm2.4-2.8a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>الخدمات</a>
-  <a href="order.html#my-orders" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
+  <a href="orders.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
 </nav>
 
 <script src="assets/js/v2.js?v=1" defer></script>
