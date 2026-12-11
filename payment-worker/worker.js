@@ -11,6 +11,8 @@
  * ============================================================
  */
 
+/* ملاحظة: النسخة المنشورة فعلاً على Cloudflare أحدث من الملف ده (v1.6.1).
+   متعملش نشر من الملف ده قبل ما تتأكد إنه محدَّث، وإلا هترجع ميزات ناقصة. */
 const VERSION = '1.0.0';
 
 const ORDER_TTL_MINUTES = 60;          // مدة صلاحية الطلب قبل الدفع
@@ -546,7 +548,7 @@ async function handleCreateOrder(env, request) {
       `المبلغ: <b>${money(order.amountCents)} ج.م</b>`,
       `آيدي اللاعب: <code>${esc(order.playerId)}</code>`,
       `رقم العميل: <code>${esc(order.phone)}</code>`,
-      `كود الطلب: <code>${esc(order.id)}</code>`,
+      `رقم الطلب: <code>${esc(order.id)}</code>`,
       '',
       '⏳ مستني تحويل فودافون كاش — هيتأكد لوحده أول ما الرسالة توصل.',
     ].join('\n')
@@ -626,7 +628,7 @@ async function markPaid(env, order, parsed, rawBody, extraNote) {
       `آيدي اللاعب: <code>${esc(order.playerId)}</code>`,
       `اللي حوّل: <code>${esc(parsed.senderPhone)}</code>${parsed.senderName ? ' — ' + esc(parsed.senderName) : ''}`,
       parsed.reference ? `رقم العملية: <code>${esc(parsed.reference)}</code>` : '',
-      `كود الطلب: <code>${esc(order.id)}</code>`,
+      `رقم الطلب: <code>${esc(order.id)}</code>`,
       '',
       '📦 الشحن لسه بإيدك على ميدسباي.',
       extraNote ? `⚠️ ${esc(extraNote)}` : '',
@@ -861,7 +863,7 @@ async function handleAdminSet(env, request) {
         '✅ <b>تأكيد دفع يدوي</b>',
         `الباقة: ${esc(order.uc)} UC — ${money(order.amountCents)} ج.م`,
         `آيدي اللاعب: <code>${esc(order.playerId)}</code>`,
-        `كود الطلب: <code>${esc(order.id)}</code>`,
+        `رقم الطلب: <code>${esc(order.id)}</code>`,
         '📦 اشحن على ميدسباي.',
       ].join('\n')
     );
