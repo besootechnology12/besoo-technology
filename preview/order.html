@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اطلب الباقة وادفع بفودافون كاش | بيسو تكنولوجي</title>
-<meta name="description" content="اختار باقة شدات ببجي موبايل، اكتب آيدي اللاعب ورقم فودافون كاش، وحوّل المبلغ. الطلب بيتأكد أوتوماتيك أول ما التحويل يوصل.">
+<title>اطلب الباقة | بيسو تكنولوجي</title>
+<meta name="description" content="اختار الباقة، اكتب آيدي اللاعب ورقم المحفظة، وحوّل المبلغ. يتأكد الطلب تلقائيًا فور وصول التحويل.">
 <meta name="theme-color" content="#07070A">
 <meta name="robots" content="noindex">
 <meta name="robots" content="noindex">
@@ -14,7 +14,7 @@
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211k">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211r">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211s">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -50,14 +50,7 @@
   </div>
 </header>
 
-<div class="wrap">
-  <div class="v2-paybar" aria-label="طرق الدفع">
-    <span class="v2-paybar__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg> فودافون كاش</span>
-    <span class="v2-paybar__item is-soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4H4V6h16v2z"/></svg> فيزا <i class="v2-paybar__soon">قريبًا</i></span>
-    <span class="v2-paybar__item is-soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4H4V6h16v2z"/></svg> ماستركارد <i class="v2-paybar__soon">قريبًا</i></span>
-    <span class="v2-paybar__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.6l4 2.4-.8 1.4-5.2-3V7h2z"/></svg> تأكيد تلقائي</span>
-  </div>
-</div>
+
 
 
 <main>
@@ -68,8 +61,8 @@
         <svg aria-hidden="true" style="width:14px;height:14px;fill:currentColor;transform:rotate(180deg)"><use href="#i-bolt"/></svg>
         العودة إلى الصفحة الرئيسية
       </a>
-      <h1>اطلب الباقة وادفع بفودافون كاش</h1>
-      <p>اختر الباقة، واكتب آيدي اللاعب ورقم فودافون كاش الذي ستحوّل منه، ثم حوّل المبلغ. وفور وصول التحويل إلى محفظتنا يتم تعليم الطلب مدفوعًا تلقائيًا.</p>
+      <h1>اطلب الباقة</h1>
+      <p>اختر الباقة، واكتب آيدي اللاعب ورقم المحفظة الذي ستحوّل منه، ثم حوّل المبلغ. وفور وصول التحويل إلى محفظتنا يتم تعليم الطلب مدفوعًا تلقائيًا.</p>
     </div>
   </section>
 
@@ -111,10 +104,10 @@
             <p class="pay-field-err" id="playerId-err" hidden></p>
           </div>
 
-          <div class="pay-step"><span class="pay-step__n">3</span> رقم فودافون كاش الذي ستحوّل منه</div>
+          <div class="pay-step"><span class="pay-step__n">3</span> رقم المحفظة الذي ستحوّل منه</div>
           <div class="pay-field-wrap">
-            <label class="pay-label" for="customerPhone">رقم فودافون كاش الذي ستحوّل منه
-              <small>اكتب رقم فودافون كاش الذي ستحوّل منه، ليطابق التحويل طلبك تلقائيًا. وإذا حوّلت من رقم آخر، يحتاج الطلب إلى مراجعة يدوية.</small>
+            <label class="pay-label" for="customerPhone">رقم المحفظة الذي ستحوّل منه
+              <small>اكتب رقم المحفظة الذي ستحوّل منه، ليطابق التحويل طلبك تلقائيًا. وإذا حوّلت من رقم آخر، يحتاج الطلب إلى مراجعة يدوية.</small>
             </label>
             <input class="field pay-input" id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="مثال: 01012345678" maxlength="16" aria-describedby="customerPhone-err">
             <p class="pay-field-err" id="customerPhone-err" hidden></p>
@@ -181,7 +174,7 @@
         <div class="pay-amount">
           <p class="pay-amount__label">حوّل هذا المبلغ بالضبط</p>
           <p class="pay-amount__value" id="pay-amount">0.00 <small>ج.م</small></p>
-          <p class="pay-amount__to">على رقم فودافون كاش: <b id="pay-to">—</b></p>
+          <p class="pay-amount__to">حوّل على الرقم ده: <b id="pay-to">—</b></p>
           <button class="pay-copy" id="copy-payto" type="button">
             <svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم
           </button>
@@ -200,7 +193,7 @@
         </div>
 
         <p class="pay-note">
-          حوّل المبلغ بالضبط. وإذا حوّلت مبلغًا مختلفًا أو من رقم غير الرقم الذي كتبته، فقد يحتاج الطلب إلى مراجعة يدوية. من تطبيق «أنا فودافون» ← فودافون كاش ← تحويل أموال، أو اطلب <span dir="ltr">*9#</span> واختر تحويل أموال.
+          حوّل المبلغ بالضبط، ومن نفس الرقم الذي كتبته في الطلب. وإذا حوّلت مبلغًا مختلفًا أو من رقم آخر، فقد يحتاج الطلب إلى مراجعة يدوية، ونتواصل معك على تليجرام.
         </p>
 
         <button class="pay-copy" id="track-link" type="button" style="margin-top:2px">
@@ -254,8 +247,8 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261211n"></script>
-<script src="assets/js/pay.js?v=20261211q"></script>
+<script src="assets/js/config.js?v=20261211s"></script>
+<script src="assets/js/pay.js?v=20261211s"></script>
 <div class="fab-stack" aria-label="تواصل سريع">
   <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
     <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>

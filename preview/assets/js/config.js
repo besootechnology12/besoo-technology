@@ -92,7 +92,7 @@ window.BESOO = {
       ]
     }
   ],
-  /* الدفع الأونلاين (فودافون كاش) — apiBase فاضي = الدفع مقفول والطلب بيرجع لتليجرام */
+  /* الدفع الأونلاين — apiBase فاضي = الدفع مقفول والطلب بيرجع لتليجرام */
   payment: {
     apiBase: 'https://besoo-payments.besootechnology.workers.dev',              /* رابط الـ Worker بعد النشر، مثال: https://besoo-payments.<account>.workers.dev */
     /* رابط سيرفر استرجاع الطلبات (worker مستقل، قراءة فقط).

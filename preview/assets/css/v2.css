@@ -645,3 +645,7 @@ a.v2-game__cta{
   white-space:nowrap;text-decoration:none;
 }
 a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+
+/* هيرو بعمود واحد بعد ما شلنا كارت طرق الدفع */
+.v2-hero__grid.v2-hero__grid--single{grid-template-columns:1fr}
+.v2-hero__grid.v2-hero__grid--single > div{max-width:860px}
