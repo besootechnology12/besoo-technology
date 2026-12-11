@@ -814,7 +814,7 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 }
 
 /* عنوان صفحة الأسئلة الشائعة: سطر واحد مرتب على الموبايل */
-.faq-title{font-size:clamp(1.15rem,3.4vw,2rem);line-height:1.35;letter-spacing:0}
+.page-hero h1.faq-title{font-size:clamp(1.15rem,3.4vw,2rem);line-height:1.35;letter-spacing:0}
 @media (max-width:519px){
-  .faq-title{font-size:clamp(.95rem,4.5vw,1.25rem);white-space:nowrap}
+  .page-hero h1.faq-title{font-size:clamp(.95rem,4.5vw,1.25rem);white-space:nowrap}
 }
