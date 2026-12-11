@@ -1,0 +1,49 @@
+name: Deploy orders lookup worker
+
+# بينشر سيرفر استرجاع الطلبات (قراءة فقط) على Cloudflare.
+# محتاج سيكريتين في الريبو: CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID.
+# لو مش موجودين، الشغل بيعدّي من غير نشر (مش بيفشل).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'payment-worker/orders-api.js'
+      - 'payment-worker/wrangler.orders.toml'
+      - '.github/workflows/deploy-orders-worker.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Test the worker logic
+        run: node payment-worker/orders-api.test.mjs
+
+      - name: Deploy to Cloudflare
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
+            echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set - skipping deploy."
+            echo "See payment-worker/README-ORDERS-API.md for the manual steps."
+            exit 0
+          fi
+          NS_ID=$(curl -s -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/storage/kv/namespaces?per_page=100" \
+            | jq -r '[.result[] | select(.title | test("besoo"; "i"))] | .[0].id // empty')
+          if [ -z "$NS_ID" ]; then
+            echo "No KV namespace matching 'besoo' - stopping."
+            exit 1
+          fi
+          echo "KV namespace: $NS_ID"
+          cd payment-worker
+          sed -i "s|PUT_SAME_KV_NAMESPACE_ID_AS_besoo-payments|$NS_ID|" wrangler.orders.toml
+          npx --yes wrangler@3 deploy -c wrangler.orders.toml
