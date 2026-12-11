@@ -747,3 +747,7 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 .adm-push__text b{font-size:.9rem;font-weight:900}
 .adm-push__text span{font-size:.78rem;color:var(--muted);line-height:1.6}
 .adm-push__actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* تلوين الكلمات المهمة في نصوص الشرح */
+.hl{color:var(--yellow);font-weight:800}
+.hl--warn{color:#FFB4B4}
