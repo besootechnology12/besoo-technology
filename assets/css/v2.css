@@ -604,7 +604,7 @@ h3{font-size:1.05rem;font-weight:800}
 
 /* ================= استعادة الطلبات (صفحة الطلب) ================= */
 .myo-lookup{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-.myo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
+.myo-row{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0 12px}
 .myo-field{display:flex;flex-direction:column;gap:6px}
 .myo-field > span{font-size:.76rem;font-weight:700;color:var(--muted)}
 .myo-field input{width:100%}

@@ -511,10 +511,6 @@
     $('row-player').textContent = order.playerId || '—';
     $('row-phone').textContent = order.phone || '—';
     $('row-id').textContent = order.id || '—';
-    var trackLink = $('track-link');
-    if (trackLink && order.id) {
-      trackLink.dataset.url = location.origin + location.pathname + '?id=' + encodeURIComponent(order.id);
-    }
 
     var statusBox = $('pay-status');
     var statusText = $('pay-status-text');
@@ -680,22 +676,6 @@
         try { document.execCommand('copy'); done(); } catch (e) {}
         document.body.removeChild(ta);
       }
-    });
-  }
-
-  /* ---------- نسخ رابط المتابعة ---------- */
-  var trackLink = $('track-link');
-  if (trackLink) {
-    trackLink.addEventListener('click', function () {
-      var url = trackLink.dataset.url || '';
-      if (!url) return;
-      var done = function () {
-        trackLink.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> اتنسخ رابط المتابعة';
-        setTimeout(function () {
-          trackLink.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg> انسخ رابط متابعة الطلب';
-        }, 1800);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () {});
     });
   }
 

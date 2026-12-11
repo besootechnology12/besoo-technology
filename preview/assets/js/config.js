@@ -97,7 +97,7 @@ window.BESOO = {
     apiBase: 'https://besoo-payments.besootechnology.workers.dev',              /* رابط الـ Worker بعد النشر، مثال: https://besoo-payments.<account>.workers.dev */
     /* رابط سيرفر استرجاع الطلبات (worker مستقل، قراءة فقط).
        سيبها فاضية وهيستخدم apiBase، ولو السيرفر مش منشور بتظهر رسالة
-       «غير متاحة الآن» وتفضل الاستعادة بكود الطلب شغالة. */
+       «غير متاحة الآن» وتفضل صفحة طلباتي محتاجة السيرفر. */
     ordersApi: 'https://besoo-orders.besootechnology.workers.dev',
     ordersPage: 'orders.html'
   }

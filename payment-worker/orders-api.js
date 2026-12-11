@@ -2,28 +2,28 @@
  * ============================================================
  *  بيسو تكنولوجي — سيرفر استرجاع الطلبات (Cloudflare Worker مستقل)
  *  ------------------------------------------------------------
- *  الغرض: العميل يعرض طلباته من أي جهاز، من غير ما حد يقدر يشوف
- *  طلبات حد تاني بتخمين رقم.
+ *  الغرض: العميل يعرض طلباته من أي جهاز برقم المحفظة الذي استخدمه
+ *  في الطلب. مفيش تتبع بكود طلب، ومفيش عامل تحقق تاني.
  *
  *  - قراءة فقط: بيقرأ من نفس مخزن الطلبات (KV binding اسمه ORDERS)
  *    اللي بيستخدمه worker الدفع. مفيش أي كتابة في الطلبات.
- *  - التحقق المطلوب قبل عرض أي بيانات:
- *        رقم المحفظة  +  آخر ٤ أرقام من آيدي اللاعب
- *    أو: كود الطلب  +  آخر ٤ أرقام من آيدي اللاعب.
- *  - الرد فيه بيانات الطلب الأساسية بس (الباقة، المبلغ، الحالة،
- *    التواريخ). مفيش آيدي كامل، ومفيش رقم محفظة، ومفيش أي بيانات
- *    تخص عميل تاني.
- *  - حد للمحاولات لكل IP ولكل رقم، عشان التخمين يبقى بلا فايدة.
+ *  - التحقق: رقم محفظة مصري صحيح بس (11 رقم يبدأ بـ 010/011/012/015).
+ *    أي رقم تاني بيترفض بـ 400 من غير أي بحث في المخزن.
+ *  - الرد فيه اسم الخدمة والمبلغ والتاريخ والحالة، وكود الطلب اللي
+ *    بيستخدمه زرار «التفاصيل» بس. مفيش آيدي لاعب، ومفيش رقم محفظة،
+ *    ومفيش أي بيانات تخص عميل تاني.
+ *  - حد للمحاولات: 30 في الساعة لكل IP، و60 في الساعة لكل رقم.
  * ============================================================
  */
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 const RL_WINDOW_MIN = 60;      // نافذة حد المحاولات (دقيقة)
-const RL_MAX_PER_IP = 120;     // أقصى محاولات من نفس الـ IP في النافذة
+const RL_MAX_PER_IP = 30;      // أقصى محاولات من نفس الـ IP في النافذة
 const RL_MAX_PER_PHONE = 60;   // أقصى محاولات لنفس الرقم في النافذة (كل فتح للصفحة محاولة)
 const MAX_SCAN = 3000;         // أقصى عدد طلبات يتم فحصها في المرة
 const SCAN_PAGE = 1000;        // حجم صفحة KV list
+const MAX_RESULTS = 50;        // أقصى عدد طلبات في الرد
 
 /* ============================================================
    1) أدوات عامة
@@ -61,43 +61,9 @@ function cors(env, request) {
 
 const digits = (s) => String(s == null ? '' : s).replace(/[^0-9]/g, '');
 
-/** توحيد أي قيمة كتبها العميل (آيدي أرقام، يوزرنيم، لينك) قبل المقارنة */
-const normRef = (v) =>
-  String(v == null ? '' : v)
-    .toLowerCase()
-    .replace(/[@\s\-_.:\/]+/g, '');
-
-/** آخر ٤ حروف/أرقام من القيمة */
-const tail4 = (v) => {
-  const t = normRef(v);
-  return t.length >= 4 ? t.slice(-4) : '';
-};
-
-/** الحقول اللي ممكن يكون فيها تعريف الطلب في أي خدمة */
-const REF_FIELDS = ['playerId', 'target', 'handle', 'username', 'account', 'link', 'playerName'];
-
-function orderMatchesRef(o, ref) {
-  if (!ref) return false;
-  for (const f of REF_FIELDS) {
-    if (tail4(o[f]) === ref) return true;
-  }
-  return false;
-}
-
-/** 010/011/012/015 + 8 أرقام، ويقبل صيغة 20... */
-function normalizePhone(v) {
-  let d = digits(v);
-  if (/^20[0-9]{10}$/.test(d)) d = '0' + d.slice(2);
-  if (/^01[0125][0-9]{8}$/.test(d)) return d;
-  return null;
-}
-
-function money(cents) {
-  return Number(cents / 100).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
+/** رقم المحفظة لازم 11 رقم بالضبط ويبدأ بـ 010 أو 011 أو 012 أو 015 */
+const PHONE_RE = /^01[0125][0-9]{8}$/;
+const phoneOk = (v) => PHONE_RE.test(digits(v));
 
 /* ============================================================
    2) حد المحاولات
@@ -136,10 +102,10 @@ async function scanOrders(env, match, now) {
         continue;
       }
       if (match(o)) found.push(publicView(o, now));
-      if (found.length >= 50) break;
+      if (found.length >= MAX_RESULTS) break;
     }
     cursor = page.list_complete ? null : page.cursor;
-  } while (cursor && scanned < MAX_SCAN && found.length < 50);
+  } while (cursor && scanned < MAX_SCAN && found.length < MAX_RESULTS);
   found.sort((a, b) => b.createdAt - a.createdAt);
   return found;
 }
@@ -149,17 +115,14 @@ function statusOf(o, now) {
   return o.status;
 }
 
-/** اللي بيتعرض للعميل — من غير آيدي كامل ولا رقم محفظة */
+/** اللي بيتعرض للعميل: اسم الخدمة، المبلغ، التاريخ، الحالة، وكود الطلب */
 function publicView(o, now) {
   return {
     id: o.id,
-    uc: o.uc,
     name: o.name || '',
     amount: o.amountCents / 100,
-    amountText: money(o.amountCents),
     status: statusOf(o, now),
     createdAt: o.createdAt,
-    paidAt: o.paidAt || null,
   };
 }
 
@@ -169,11 +132,10 @@ function publicView(o, now) {
 
 async function handleMyOrders(env, request, url) {
   const h = cors(env, request);
-  const phone = normalizePhone(url.searchParams.get('phone'));
-  const raw = url.searchParams.get('ref') || url.searchParams.get('last4') || '';
-  const ref = normRef(raw).slice(-4);
+  const phone = digits(url.searchParams.get('phone'));
 
-  if (!phone || ref.length !== 4) {
+  /* رقم مش 11 رقم أو مش بالصيغة المصرية: رفض مباشر من غير بحث */
+  if (!PHONE_RE.test(phone)) {
     return jsonOut({ ok: false, error: 'bad_input' }, 400, h);
   }
 
@@ -187,60 +149,9 @@ async function handleMyOrders(env, request, url) {
     return jsonOut({ ok: false, error: 'too_many' }, 429, h);
   }
 
-  const orders = await scanOrders(
-    env,
-    (o) => o && o.phone === phone && orderMatchesRef(o, ref),
-    now
-  );
-
-  /* لو اللي كتبه كود طلب كامل، نرجّعه كمان لو الرقم مطابق */
-  if (!orders.length) {
-    const code = String(raw).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (/^[a-z0-9]{8,40}$/.test(code)) {
-      const one = await env.ORDERS.get(`order:${code}`);
-      if (one) {
-        try {
-          const o = JSON.parse(one);
-          if (o && o.phone === phone) orders.push(publicView(o, now));
-        } catch (e) {}
-      }
-    }
-  }
+  const orders = await scanOrders(env, (o) => o && o.phone === phone, now);
 
   return jsonOut({ ok: true, count: orders.length, orders }, 200, h);
-}
-
-async function handleMyOrder(env, request, url) {
-  const h = cors(env, request);
-  const id = String(url.searchParams.get('id') || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-  const ref = normRef(url.searchParams.get('ref') || url.searchParams.get('last4') || '').slice(-4);
-
-  if (!/^[a-z0-9]{8,40}$/.test(id) || ref.length !== 4) {
-    return jsonOut({ ok: false, error: 'bad_input' }, 400, h);
-  }
-
-  const now = Date.now();
-  const b = bucket(now);
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const okIp = await bump(env, `rl:ip:${ip}:${b}`, RL_MAX_PER_IP);
-  if (!okIp) return jsonOut({ ok: false, error: 'too_many' }, 429, h);
-
-  const raw = await env.ORDERS.get(`order:${id}`);
-  if (!raw) return jsonOut({ ok: false, error: 'not_found' }, 404, h);
-
-  let o;
-  try {
-    o = JSON.parse(raw);
-  } catch (e) {
-    return jsonOut({ ok: false, error: 'not_found' }, 404, h);
-  }
-  if (!orderMatchesRef(o, ref)) {
-    return jsonOut({ ok: false, error: 'not_found' }, 404, h);
-  }
-  return jsonOut({ ok: true, order: publicView(o, now) }, 200, h);
 }
 
 /* ============================================================
@@ -274,7 +185,6 @@ export default {
         );
       }
       if (path === '/api/my-orders') return handleMyOrders(env, request, url);
-      if (path === '/api/my-order') return handleMyOrder(env, request, url);
       return jsonOut({ ok: false, error: 'not_found' }, 404, cors(env, request));
     } catch (e) {
       return jsonOut(
@@ -286,4 +196,4 @@ export default {
   },
 };
 
-export { normalizePhone, publicView, statusOf, orderMatchesRef, tail4 };
+export { phoneOk, publicView, statusOf };

@@ -1,7 +1,6 @@
 /* ===========================================================
    بيسو تكنولوجي — صفحة «طلباتي»
-   بتيجي الطلبات من سيرفر الاسترجاع برقم المحفظة + آخر ٤
-   حروف/أرقام من اللي كتبه العميل في الطلب.
+   بتيجي الطلبات من سيرفر الاسترجاع برقم المحفظة بس (كل الخدمات).
    =========================================================== */
 (function () {
   var C = window.BESOO || {};
@@ -55,7 +54,6 @@
         '<span class="pay-order-item__sub">' +
           (amount ? esc(amount) + ' · ' : '') +
           esc(shortDate(o.createdAt)) +
-          '<span class="myo-id"> · ' + esc(String(o.id || '').slice(0, 10)) + '</span>' +
         '</span>' +
       '</div>' +
       '<div class="pay-order-item__side">' +
@@ -69,15 +67,12 @@
   function readSaved() {
     try {
       var o = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
-      if (o && o.phone) {
-        var ref = o.ref || o.last4 || '';
-        if (ref) return { phone: o.phone, ref: ref, at: o.at };
-      }
+      if (o && o.phone) return { phone: String(o.phone), at: o.at };
     } catch (e) {}
     return null;
   }
-  function saveSaved(phone, ref) {
-    try { localStorage.setItem(SAVED_KEY, JSON.stringify({ phone: phone, ref: ref, at: Date.now() })); } catch (e) {}
+  function saveSaved(phone) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify({ phone: phone, at: Date.now() })); } catch (e) {}
   }
   function clearSaved() {
     try { localStorage.removeItem(SAVED_KEY); } catch (e) {}
@@ -107,41 +102,32 @@
     if (title) show(title);
   }
 
-  /* ---------- البحث ---------- */
+  /* ---------- البحث برقم المحفظة ---------- */
   function lookup(auto) {
     var phoneEl = $('myo-phone');
-    var refEl = $('myo-last4');
     var btn = $('myo-btn');
     var host = $('myo-results');
     var empty = $('myo-empty');
-    if (!phoneEl || !refEl) return;
+    if (!phoneEl) return;
 
     var phone = String(phoneEl.value || '').replace(/[^0-9]/g, '');
-    var ref = String(refEl.value || '').toLowerCase().replace(/[@\s\-_.:\/]+/g, '').slice(-4);
     myoError('');
     hide(empty);
 
     if (!/^01[0125][0-9]{8}$/.test(phone)) {
       if (!auto) {
-        myoError('اكتب رقم المحفظة صح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.');
+        myoError('اكتب رقم المحفظة كامل: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.');
         phoneEl.focus();
       }
       return;
     }
-    if (ref.length !== 4) {
-      if (!auto) {
-        myoError('اكتب آخر ٤ حروف أو أرقام من اللي كتبته في الطلب (آيدي اللاعب، أو اسم المستخدم، أو كود الطلب).');
-        refEl.focus();
-      }
-      return;
-    }
     if (!OAPI) {
-      myoError('استرجاع الطلبات غير متاح الآن. استخدم كود الطلب من صفحة تتبع الطلب.');
+      myoError('استرجاع الطلبات غير متاح الآن. جرّب بعد شوية.');
       return;
     }
 
     if (btn) { btn.disabled = true; btn.textContent = 'جاري البحث…'; }
-    fetch(OAPI + '/api/my-orders?phone=' + encodeURIComponent(phone) + '&ref=' + encodeURIComponent(ref))
+    fetch(OAPI + '/api/my-orders?phone=' + encodeURIComponent(phone))
       .then(function (r) { return r.json().then(function (d) { return { code: r.status, data: d }; }); })
       .then(function (res) {
         var d = res.data || {};
@@ -150,17 +136,17 @@
           return;
         }
         if (!d.ok) {
-          if (!auto) myoError('استرجاع الطلبات غير متاح الآن. استخدم كود الطلب من صفحة تتبع الطلب.');
+          if (!auto) myoError('استرجاع الطلبات غير متاح الآن. جرّب بعد شوية.');
           hide(host);
           return;
         }
         var list = d.orders || [];
-        saveSaved(phone, ref);
+        saveSaved(phone);
         paintSavedBar(true);
         if (!list.length) {
           hide(host);
           if (empty) {
-            empty.textContent = 'لا توجد طلبات مطابقة للبيانات دي. راجع رقم المحفظة وآخر ٤ حروف أو أرقام من اللي كتبته في الطلب.';
+            empty.textContent = 'لا توجد طلبات على هذا الرقم. راجع رقم المحفظة الذي استخدمته في الطلب.';
             show(empty);
           }
           return;
@@ -175,10 +161,8 @@
 
   var btn = $('myo-btn');
   if (btn) btn.addEventListener('click', function () { lookup(false); });
-  ['myo-phone', 'myo-last4'].forEach(function (id) {
-    var el = $(id);
-    if (el) el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') lookup(false); });
-  });
+  var phoneInput = $('myo-phone');
+  if (phoneInput) phoneInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') lookup(false); });
 
   var forget = $('myo-forget');
   if (forget) {
@@ -190,9 +174,7 @@
       var empty = $('myo-empty');
       if (host) { hide(host); host.innerHTML = ''; }
       hide(empty);
-      if ($('myo-phone')) $('myo-phone').value = '';
-      if ($('myo-last4')) $('myo-last4').value = '';
-      if ($('myo-phone')) $('myo-phone').focus();
+      if (phoneInput) { phoneInput.value = ''; phoneInput.focus(); }
     });
   }
 
@@ -201,17 +183,15 @@
   /* زيارة جديدة: نعرض طلباته لوحده لو الجهاز فاكره */
   (function () {
     var saved = readSaved();
-    var phoneEl = $('myo-phone');
-    if (!phoneEl) return;
+    if (!phoneInput) return;
     if (saved) {
-      phoneEl.value = saved.phone;
-      if ($('myo-last4')) $('myo-last4').value = saved.ref;
+      phoneInput.value = saved.phone;
       paintSavedBar(true);
       lookup(true);
       return;
     }
     setTimeout(function () {
-      try { phoneEl.focus({ preventScroll: true }); } catch (e) { phoneEl.focus(); }
+      try { phoneInput.focus({ preventScroll: true }); } catch (e) { phoneInput.focus(); }
     }, 250);
   })();
 })();

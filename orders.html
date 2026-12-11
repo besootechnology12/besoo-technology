@@ -13,7 +13,7 @@
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211k">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211u">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211v">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -62,22 +62,17 @@
         <button type="button" class="myo-forget" id="myo-forget">مش أنا</button>
       </div>
 
-      <p class="pay-hint">اعرض طلباتك من أي جهاز: اكتب رقم المحفظة الذي استخدمته في الطلب، وآخر ٤ حروف أو أرقام من اللي كتبته في الطلب (آيدي اللاعب، أو اسم المستخدم أو الرابط في خدمات المتابعين واللايكات، أو كود الطلب).</p>
+      <p class="pay-hint">اعرض طلباتك من أي جهاز: اكتب رقم المحفظة الذي استخدمته في الطلب.</p>
 
       <div class="myo-row">
         <label class="myo-field">
           <span>رقم المحفظة</span>
           <input class="field pay-input" id="myo-phone" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel" maxlength="11" placeholder="01012345678">
         </label>
-        <label class="myo-field">
-          <span>آخر ٤ حروف أو أرقام من الطلب</span>
-          <input class="field pay-input" id="myo-last4" type="text" inputmode="text" dir="ltr" autocomplete="off" maxlength="8" placeholder="5678">
-        </label>
       </div>
 
       <p class="pay-error" id="myo-error" hidden></p>
       <button class="btn btn--primary btn--block" id="myo-btn" type="button">اعرض طلباتي</button>
-      <p class="pay-hint">عندك كود الطلب؟ <a href="track.html">اعرض حالة الطلب بالكود</a>.</p>
 
       <p class="myo-empty" id="myo-empty" hidden></p>
       <div class="pay-orders" id="myo-results" hidden></div>
@@ -102,7 +97,6 @@
         <ul>
           <li><a href="index.html#services">الخدمات</a></li>
           <li><a href="index.html#how">كيف تطلب</a></li>
-          <li><a href="track.html">تتبع طلبك</a></li>
           <li><a href="faq.html">الأسئلة الشائعة</a></li>
         </ul>
       </div>
@@ -124,7 +118,7 @@
 
 <script src="assets/js/config.js?v=20261211s"></script>
 <script src="assets/js/site.js?v=20261209g" defer></script>
-<script src="assets/js/myorders.js?v=20261211b" defer></script>
+<script src="assets/js/myorders.js?v=20261211c" defer></script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
