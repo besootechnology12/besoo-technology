@@ -120,7 +120,7 @@
       '</div>' +
       '<div class="adm-rows">' +
         '<div class="adm-row"><span>رقم المحفظة</span><b class="mono">' + esc(o.phone || '—') + '</b></div>' +
-        '<div class="adm-row"><span>كود الطلب</span><b class="mono">' + esc(o.id) + '</b>' +
+        '<div class="adm-row"><span>رقم الطلب</span><b class="mono">' + esc(o.id) + '</b>' +
           '<button type="button" class="mini-btn" data-copy="' + esc(o.id) + '">نسخ</button></div>' +
         '<div class="adm-row"><span>هدف الطلب</span><b class="mono">' + (target ? esc(target) : '—') + '</b>' +
           (target ? '<button type="button" class="mini-btn" data-copy="' + esc(target) + '">نسخ</button>' : '') + '</div>' +

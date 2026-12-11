@@ -99,7 +99,7 @@
     try {
       var body = 'الباقة: ' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') +
         ' · المبلغ: ' + fmtMoney(order.amount) + ' ' + CURRENCY +
-        ' · كود الطلب: ' + order.id;
+        ' · رقم الطلب: ' + order.id;
       new Notification('تم تأكيد دفعك', { body: body, tag: 'besoo-' + order.id, icon: 'assets/img/logo-192.png' });
     } catch (e) {}
   }
@@ -601,7 +601,7 @@
       rows.innerHTML =
         '<div class="pay-row"><span>الخدمة</span><span class="rtl">' + (svc || '—') + '</span></div>' +
         '<div class="pay-row"><span>المبلغ</span><span><b>' + fmtMoney(order.amount) + ' ' + CURRENCY + '</b></span></div>' +
-        '<div class="pay-row"><span>كود الطلب</span><span class="ltr">' + esc(order.id) + '</span></div>';
+        '<div class="pay-row"><span>رقم الطلب</span><span class="ltr">' + esc(order.id) + '</span></div>';
     }
     var next = $('pay-paid-next');
     if (next) {
@@ -669,7 +669,7 @@
     rows.innerHTML =
       '<div class="pay-row"><span>الباقة</span><span>' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') + '</span></div>' +
       '<div class="pay-row"><span>المبلغ</span><span>' + fmtMoney(order.amount) + ' ' + CURRENCY + '</span></div>' +
-      '<div class="pay-row"><span>كود الطلب</span><span>' + order.id + '</span></div>';
+      '<div class="pay-row"><span>رقم الطلب</span><span>' + order.id + '</span></div>';
 
     applyStatus(order, true);
     if (order.status === 'pending' || order.status === 'review') startPolling(order.id);
@@ -700,7 +700,7 @@
     hide($('track-payto-wrap'));
     show($('track-card'));
     var rows = $('track-rows');
-    if (rows) rows.innerHTML = '<div class="pay-row"><span>كود الطلب</span><span class="ltr">' + esc(id) + '</span></div>';
+    if (rows) rows.innerHTML = '<div class="pay-row"><span>رقم الطلب</span><span class="ltr">' + esc(id) + '</span></div>';
     var box = $('track-status');
     if (box) box.className = 'pay-status pay-status--bad';
     var txt = $('track-status-text');
