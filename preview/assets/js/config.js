@@ -98,7 +98,7 @@ window.BESOO = {
     /* رابط سيرفر استرجاع الطلبات (worker مستقل، قراءة فقط).
        سيبها فاضية وهيستخدم apiBase، ولو السيرفر مش منشور بتظهر رسالة
        «غير متاحة الآن» وتفضل الاستعادة بكود الطلب شغالة. */
-    ordersApi: '',
+    ordersApi: 'https://besoo-orders.besootechnology.workers.dev',
     ordersPage: 'orders.html'
   }
 
