@@ -637,3 +637,11 @@ h3{font-size:1.05rem;font-weight:800}
   .v2-game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .v2-game__cta{padding:9px 12px;font-size:.76rem}
 }
+
+/* زرار الطلب داخل كارت خدمة السوشيال يبان زرار على الموبايل */
+a.v2-game__cta{
+  margin-top:6px;padding:8px 14px;border-radius:11px;
+  border:1px solid rgba(255,214,10,.42);background:rgba(255,214,10,.10);
+  white-space:nowrap;text-decoration:none;
+}
+a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
