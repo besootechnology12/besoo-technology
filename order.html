@@ -13,7 +13,7 @@
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211m">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211z3">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211z5">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -84,7 +84,7 @@
             <a class="btn btn--primary btn--sm" id="open-order-link" href="#">تابع حالة الطلب</a>
           </div>
           <div id="pack-step">
-            <div class="pay-step"><span class="pay-step__n">1</span> اختر الباقة</div>
+            <div class="pay-step">اختر الباقة</div>
             <div class="pay-packs" id="packs"></div>
           </div>
 
@@ -93,7 +93,7 @@
             <b id="pay-picked-val">—</b>
           </div>
 
-          <div class="pay-step"><span class="pay-step__n">2</span> آيدي اللاعب (Player ID)</div>
+          <div class="pay-step"><span class="pay-step__n">1</span> آيدي اللاعب (Player ID)</div>
           <div class="pay-field-wrap">
             <label class="pay-label" for="playerId">آيدي حساب ببجي موبايل
               <small>تجد الآيدي داخل اللعبة في صفحة البروفايل أسفل الاسم. اكتب <b class="hl">الأرقام فقط</b>.</small>
@@ -102,11 +102,9 @@
             <p class="pay-field-err" id="playerId-err" hidden></p>
           </div>
 
-          <div class="pay-step pay-step--key"><span class="pay-step__n">3</span> رقم المحفظة الذي ستحوّل منه</div>
           <div class="pay-field-wrap">
-            <label class="pay-label" for="customerPhone">رقم المحفظة الذي ستحوّل منه
-              <small>اكتب رقم المحفظة الذي ستحوّل منه، ليطابق التحويل طلبك تلقائيًا. وإذا حوّلت من رقم آخر، ينتقل الطلب إلى <b class="hl">مراجعة يدوية</b>.</small>
-            </label>
+            <label class="pay-step pay-step--key" for="customerPhone"><span class="pay-step__n">2</span> رقم المحفظة الذي ستحوّل منه</label>
+            <small class="pay-label__note">اكتب رقم المحفظة الذي ستحوّل منه، ليطابق التحويل طلبك تلقائيًا. وإذا حوّلت من رقم آخر، ينتقل الطلب إلى <b class="hl">مراجعة يدوية</b>.</small>
             <input class="field pay-input" id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="مثال: 01012345678" maxlength="16" aria-describedby="customerPhone-err">
             <p class="pay-field-err" id="customerPhone-err" hidden></p>
           </div>

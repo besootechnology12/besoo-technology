@@ -777,3 +777,9 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 .tg-spot__body small{font-size:.78rem;color:#FFE9A3;font-weight:800}
 .tg-spot__cta{margin-inline-start:auto;background:var(--yellow);color:#0A0A0C;font-weight:900;font-size:.86rem;padding:11px 18px;border-radius:12px;white-space:nowrap}
 @media (max-width:520px){.tg-spot__cta{width:100%;text-align:center;margin-inline-start:0}}
+
+/* وضوح نصوص صفحة الطلب */
+.pay-label{font-size:.92rem;font-weight:800;color:#fff}
+.pay-label__note{display:block;font-size:.83rem;font-weight:600;color:#C9C9D5;line-height:1.75;margin:-6px 0 9px}
+.pay-step{font-size:1rem;font-weight:900;color:#fff}
+.pay-step--key{font-size:1.1rem}
