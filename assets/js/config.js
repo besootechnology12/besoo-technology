@@ -99,7 +99,9 @@ window.BESOO = {
        سيبها فاضية وهيستخدم apiBase، ولو السيرفر مش منشور بتظهر رسالة
        «غير متاحة الآن» وتفضل صفحة طلباتي محتاجة السيرفر. */
     ordersApi: 'https://besoo-orders.besootechnology.workers.dev',
-    ordersPage: 'orders.html'
+    ordersPage: 'orders.html',
+    /* مفتاح VAPID العام لإشعارات الموقع (الخاص محفوظ كسر على سيرفر الطلبات) */
+    vapidPublicKey: 'BOCY_g_fApav-383-CnuSOB4XAqGPzngJPoJyZ2fW-Y3QZsIoeLZVcAzUMJRd05CbTz145v41kYjZ6f1tYpieLA'
   }
 
 };

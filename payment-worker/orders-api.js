@@ -17,7 +17,7 @@
  * ============================================================
  */
 
-const VERSION = '1.3.1';
+const VERSION = '1.4.0';
 
 const RL_WINDOW_MIN = 60;      // نافذة حد المحاولات (دقيقة)
 const RL_MAX_PER_IP = 30;      // أقصى محاولات من نفس الـ IP في النافذة
@@ -300,11 +300,223 @@ async function handleAdminSet(env, request) {
   return jsonOut({ ok: true, order: adminView(order, now) }, 200, h);
 }
 
+
+/* ============================================================
+   5b) إشعارات الموقع (Web Push + VAPID)
+   ============================================================ */
+
+const b64uEncode = (buf) => {
+  const bytes = new Uint8Array(buf);
+  let str = '';
+  for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const b64uDecode = (s) => {
+  const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+  const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + pad);
+  const out = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+  return out;
+};
+const concatBytes = (...arrs) => {
+  const len = arrs.reduce((n, a) => n + a.length, 0);
+  const out = new Uint8Array(len);
+  let o = 0;
+  for (const a of arrs) { out.set(a, o); o += a.length; }
+  return out;
+};
+const utf8 = (s) => new TextEncoder().encode(s);
+
+async function hkdf(salt, ikm, info, bits) {
+  const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  const out = await crypto.subtle.deriveBits(
+    { name: 'HKDF', hash: 'SHA-256', salt, info },
+    key,
+    bits
+  );
+  return new Uint8Array(out);
+}
+
+/** تشفير الرسالة حسب RFC 8291 (aes128gcm) */
+async function encryptPush(p256dhB64, authB64, payloadStr) {
+  const uaPublic = b64uDecode(p256dhB64);
+  const authSecret = b64uDecode(authB64);
+  const asKeys = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', asKeys.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const ecdh = new Uint8Array(
+    await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, asKeys.privateKey, 256)
+  );
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hkdf(authSecret, ecdh, concatBytes(utf8('WebPush: info'), new Uint8Array([0]), uaPublic, asPublic), 256);
+  const cek = await hkdf(salt, prk, concatBytes(utf8('Content-Encoding: aes128gcm'), new Uint8Array([0])), 128);
+  const nonce = await hkdf(salt, prk, concatBytes(utf8('Content-Encoding: nonce'), new Uint8Array([0])), 96);
+  const aesKey = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const plaintext = concatBytes(utf8(payloadStr), new Uint8Array([2]));
+  const cipher = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, aesKey, plaintext)
+  );
+  const rs = new Uint8Array([0, 0, 16, 0]); // 4096
+  return concatBytes(salt, rs, new Uint8Array([asPublic.length]), asPublic, cipher);
+}
+
+async function vapidHeaders(env, endpoint) {
+  const jwk = JSON.parse(String(env.VAPID_PRIVATE_JWK || '{}'));
+  const pub = String(env.VAPID_PUBLIC_KEY || '');
+  if (!jwk.d || !pub) return null;
+  const key = await crypto.subtle.importKey(
+    'jwk',
+    { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, d: jwk.d },
+    { name: 'ECDSA', namedCurve: 'P-256' },
+    false,
+    ['sign']
+  );
+  const header = b64uEncode(utf8(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = b64uEncode(
+    utf8(
+      JSON.stringify({
+        aud: new URL(endpoint).origin,
+        exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+        sub: 'https://besootechnology12.github.io/besoo-technology/',
+      })
+    )
+  );
+  const unsigned = header + '.' + claims;
+  const sig = new Uint8Array(
+    await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf8(unsigned))
+  );
+  return {
+    Authorization: 'vapid t=' + unsigned + '.' + b64uEncode(sig) + ', k=' + pub,
+    TTL: '86400',
+    'Content-Encoding': 'aes128gcm',
+    'Content-Type': 'application/octet-stream',
+    Urgency: 'high',
+  };
+}
+
+async function sendPush(env, sub, payload) {
+  const headers = await vapidHeaders(env, sub.endpoint);
+  if (!headers) return { ok: false, error: 'no_vapid' };
+  let body;
+  try {
+    body = await encryptPush(sub.keys.p256dh, sub.keys.auth, JSON.stringify(payload));
+  } catch (e) {
+    return { ok: false, error: 'encrypt' };
+  }
+  const res = await fetch(sub.endpoint, { method: 'POST', headers, body });
+  return { ok: res.ok, status: res.status };
+}
+
+async function listSubs(env) {
+  const out = [];
+  let cursor = null;
+  do {
+    const page = await env.ORDERS.list({ prefix: 'push:sub:', limit: 200, cursor });
+    for (const k of page.keys) {
+      const raw = await env.ORDERS.get(k.name);
+      if (!raw) continue;
+      try {
+        out.push({ key: k.name, ...JSON.parse(raw) });
+      } catch (e) {}
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return out;
+}
+
+async function broadcast(env, payload) {
+  const subs = await listSubs(env);
+  let sent = 0;
+  for (const s of subs) {
+    const r = await sendPush(env, s, payload);
+    if (r.ok) sent++;
+    else if (r.status === 404 || r.status === 410) await env.ORDERS.delete(s.key);
+  }
+  return { total: subs.length, sent };
+}
+
+async function handlePushSubscribe(env, request) {
+  const h = cors(env, request);
+  if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonOut({ ok: false, error: 'bad_request' }, 400, h);
+  }
+  const sub = body && body.subscription ? body.subscription : body;
+  const endpoint = String((sub && sub.endpoint) || '');
+  const p256dh = String((sub && sub.keys && sub.keys.p256dh) || '');
+  const auth = String((sub && sub.keys && sub.keys.auth) || '');
+  if (!/^https:\/\//.test(endpoint) || !p256dh || !auth) {
+    return jsonOut({ ok: false, error: 'bad_subscription' }, 400, h);
+  }
+  const id = b64uEncode(utf8(endpoint)).slice(-80);
+  await env.ORDERS.put(
+    'push:sub:' + id,
+    JSON.stringify({ endpoint, keys: { p256dh, auth }, at: Date.now() })
+  );
+  const subs = await listSubs(env);
+  return jsonOut({ ok: true, count: subs.length }, 200, h);
+}
+
+async function handlePushStatus(env, request) {
+  const h = cors(env, request);
+  if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+  const subs = await listSubs(env);
+  const vapid = Boolean(env.VAPID_PRIVATE_JWK && env.VAPID_PUBLIC_KEY);
+  return jsonOut({ ok: true, count: subs.length, vapid }, 200, h);
+}
+
+async function handlePushTest(env, request) {
+  const h = cors(env, request);
+  if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+  const r = await broadcast(env, {
+    title: 'إشعار تجريبي',
+    body: 'الإشعارات شغالة على الجهاز ده.',
+    url: '/besoo-technology/admin.html',
+    tag: 'besoo-test',
+  });
+  return jsonOut({ ok: true, ...r }, 200, h);
+}
+
+/** كل دقيقة: أي طلب جديد يوصل إشعار */
+async function pushNewOrders(env, now) {
+  const lastRaw = await env.ORDERS.get('push:last');
+  const last = Number(lastRaw || 0);
+  if (!last) {
+    await env.ORDERS.put('push:last', String(now));
+    return { skipped: true };
+  }
+  const fresh = await scanOrders(env, (o) => o && Number(o.createdAt) > last, now, {
+    maxScan: 2000,
+    maxResults: 10,
+    map: (o) => ({ id: o.id, name: o.name || '', amount: o.amountCents / 100, createdAt: o.createdAt }),
+  });
+  if (!fresh.length) return { sent: 0 };
+  let newest = last;
+  for (const o of fresh) {
+    if (o.createdAt > newest) newest = o.createdAt;
+    await broadcast(env, {
+      title: 'طلب جديد',
+      body: (o.name || 'طلب') + ' — ' + Number(o.amount).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ج.م',
+      url: '/besoo-technology/admin.html',
+      tag: 'order-' + o.id,
+    });
+  }
+  await env.ORDERS.put('push:last', String(newest));
+  return { sent: fresh.length };
+}
+
 /* ============================================================
    6) الراوتر
    ============================================================ */
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(pushNewOrders(env, Date.now()));
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -324,6 +536,7 @@ export default {
             kv: Boolean(env.ORDERS),
             adminKeySet: Boolean(env.ADMIN_KEY),
             adminVerify: Boolean(env.ADMIN_VERIFY_URL),
+            push: Boolean(env.VAPID_PRIVATE_JWK && env.VAPID_PUBLIC_KEY),
           },
           200,
           cors(env, request)
@@ -337,6 +550,18 @@ export default {
       if (path === '/api/admin/order') {
         if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
         return handleAdminSet(env, request);
+      }
+      if (path === '/api/push/subscribe') {
+        if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handlePushSubscribe(env, request);
+      }
+      if (path === '/api/push/status') {
+        if (method !== 'GET') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handlePushStatus(env, request);
+      }
+      if (path === '/api/push/test') {
+        if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handlePushTest(env, request);
       }
       if (path === '/api/my-orders') {
         if (method !== 'GET') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));

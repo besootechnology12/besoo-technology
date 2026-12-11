@@ -224,4 +224,56 @@
   } catch (e) {}
 
   if (!API) leave('إعدادات السيرفر ناقصة (payment.ordersApi في config.js).');
+
+  /* ---------- إشعارات الموقع ---------- */
+  var VAPID = String(P.vapidPublicKey || '');
+  function pushNote(msg) { var el = $('push-note'); if (el) el.textContent = msg; }
+  function urlB64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - base64String.length % 4) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(base64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  function enablePush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      pushNote('المتصفح ده مش بيدعم الإشعارات. جرّب كروم على الموبايل.');
+      return;
+    }
+    if (!VAPID) { pushNote('مفتاح الإشعارات مش متظبط.'); return; }
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { pushNote('الإشعارات مرفوضة. فعّلها من إعدادات المتصفح.'); return; }
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub) return sub;
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(VAPID) });
+        });
+      }).then(function (sub) {
+        return fetch(API + '/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-admin-key': key },
+          body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.ok) pushNote('الإشعارات شغالة على الجهاز ده.');
+          else pushNote('تعذّر تسجيل الإشعارات.');
+        });
+      });
+    }).catch(function () { pushNote('تعذّر تشغيل الإشعارات.'); });
+  }
+  var pushBtn = $('push-enable');
+  if (pushBtn) pushBtn.addEventListener('click', enablePush);
+  var testBtn = $('push-test');
+  if (testBtn) testBtn.addEventListener('click', function () {
+    fetch(API + '/api/push/test', { method: 'POST', headers: { 'x-admin-key': key } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        pushNote(d && d.ok ? ('تم إرسال إشعار تجريبي (' + d.sent + '/' + d.total + ').') : 'تعذّر إرسال الإشعار.');
+      })
+      .catch(function () { pushNote('تعذّر الوصول للسيرفر.'); });
+  });
+
 })();

@@ -7,11 +7,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#07070A">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211m">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211y">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211z">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -79,6 +80,17 @@
         </div>
       </div>
 
+      <div class="adm-push">
+        <div class="adm-push__text">
+          <b>إشعارات الطلبات</b>
+          <span id="push-note">شغّل الإشعارات عشان يوصلك تنبيه على الموبايل مع كل طلب جديد.</span>
+        </div>
+        <div class="adm-push__actions">
+          <button class="btn btn--primary btn--sm" id="push-enable" type="button">شغّل الإشعارات</button>
+          <button class="mini-btn" id="push-test" type="button">إشعار تجريبي</button>
+        </div>
+      </div>
+
       <div class="adm-filters">
         <input class="field pay-input" id="adm-q" type="search" placeholder="ابحث برقم المحفظة أو رقم الطلب" autocomplete="off" aria-label="بحث">
         <select class="field pay-input" id="adm-status" aria-label="فلتر الحالة">
@@ -119,8 +131,8 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261211s"></script>
-<script src="assets/js/orders.js?v=20261211n"></script>
+<script src="assets/js/config.js?v=20261211t"></script>
+<script src="assets/js/orders.js?v=20261211o"></script>
 <div class="fab-stack" aria-label="تواصل سريع">
   <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
     <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>

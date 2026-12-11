@@ -736,3 +736,14 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
   .v2-section{padding:74px 0}
   .v2-head{margin-bottom:30px}
 }
+
+/* إشعارات الطلبات في لوحة الأدمن */
+.adm-push{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(150deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+}
+.adm-push__text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.adm-push__text b{font-size:.9rem;font-weight:900}
+.adm-push__text span{font-size:.78rem;color:var(--muted);line-height:1.6}
+.adm-push__actions{display:flex;gap:8px;flex-wrap:wrap}
