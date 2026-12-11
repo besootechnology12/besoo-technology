@@ -383,13 +383,14 @@ h3{font-size:1.05rem;font-weight:800}
 .footer-col a{font-size:.82rem;color:var(--muted);text-decoration:none}
 .footer-col a:hover{color:var(--yellow)}
 .footer-bottom{
-  display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;text-align:center;
   margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
   font-size:.75rem;color:var(--muted);
 }
+.footer-bottom p{margin:0}
 .footer-bottom a{color:var(--muted);text-decoration:none}
 .footer-bottom a:hover{color:var(--yellow)}
-.disclaimer{font-size:.7rem;color:#6E6E7E;margin:10px 0 0}
+.disclaimer{font-size:.7rem;color:#6E6E7E;margin:10px auto 0;text-align:center}
 
 /* صفحة الدفع: تحسينات بسيطة بدون لمس الوظائف */
 .pay-card{border-radius:var(--radius);padding:20px 16px;background:linear-gradient(170deg,var(--surface-2),#0C0C12)}
