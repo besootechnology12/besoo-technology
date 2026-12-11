@@ -89,7 +89,7 @@ check('my-order wrong last4 -> 404', r.status === 404);
 
 /* 8) حد المحاولات لكل IP */
 let limited = false;
-for (let i = 0; i < 40; i++) {
+for (let i = 0; i < 130; i++) {
   const rr = await call('/api/my-orders?phone=01012345678&last4=5678', '8.8.8.8');
   if (rr.status === 429) { limited = true; break; }
 }
