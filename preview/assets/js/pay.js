@@ -851,12 +851,22 @@
 
   /* الزيارة اللي بعد أول بحث ناجح: نعرض طلباته لوحده */
   (function autoLookup() {
+    var phoneEl = $('myo-phone');
+    if (!phoneEl) return;
     var saved = readSaved();
-    if (!saved || !$('myo-phone')) return;
-    $('myo-phone').value = saved.phone;
-    if ($('myo-last4')) $('myo-last4').value = saved.last4;
-    paintSavedBar(true);
-    lookupOrders(true);
+    if (saved) {
+      phoneEl.value = saved.phone;
+      if ($('myo-last4')) $('myo-last4').value = saved.last4;
+      paintSavedBar(true);
+      lookupOrders(true);
+      return;
+    }
+    /* أول زيارة أو بعد «مش أنا»: نجهّز الخانات ونركّز على رقم المحفظة */
+    if (location.hash === '#my-orders') {
+      setTimeout(function () {
+        try { phoneEl.focus({ preventScroll: true }); } catch (e) { phoneEl.focus(); }
+      }, 250);
+    }
   })();
 
   paintOrders();
