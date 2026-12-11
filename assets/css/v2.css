@@ -585,8 +585,11 @@ h3{font-size:1.05rem;font-weight:800}
 .v2-bottomnav__cta svg{width:21px;height:21px;fill:#0A0A0C}
 @media (min-width:701px){.v2-bottomnav{display:none}}
 @media (max-width:700px){
-  body{padding-bottom:70px}
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
   .fab-stack{inset-block-end:82px}
+  /* آخر الفوتر يبقى فوق الشريط السفلي الثابت بمسافة مريحة */
+  .site-footer{padding-bottom:26px}
+  .disclaimer{margin-bottom:0}
 }
 
 /* ================= لينك «طلباتي» قبل الفوتر ================= */
