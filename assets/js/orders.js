@@ -155,7 +155,7 @@
         return r.json();
       })
       .then(function (d) {
-        if (!d || !d.ok) { alert('تعذّر تحديث الحالة. جرّب تاني.'); load(); return; }
+        if (!d || !d.ok) { alert('تعذّر تحديث الحالة. حاول مرة أخرى.'); load(); return; }
         for (var i = 0; i < orders.length; i++) {
           if (orders[i].id === id) {
             orders[i].status = d.order.status;
@@ -175,7 +175,7 @@
     var val = btn.getAttribute('data-copy') || '';
     var done = function () {
       var old = btn.textContent;
-      btn.textContent = 'اتنسخ';
+      btn.textContent = 'تم النسخ';
       setTimeout(function () { btn.textContent = old; }, 1500);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -241,10 +241,10 @@
   }
   function enablePush() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-      pushNote('المتصفح ده مش بيدعم الإشعارات. جرّب كروم على الموبايل.');
+      pushNote('هذا المتصفح لا يدعم الإشعارات. استخدم متصفح كروم على الهاتف.');
       return;
     }
-    if (!VAPID) { pushNote('مفتاح الإشعارات مش متظبط.'); return; }
+    if (!VAPID) { pushNote('مفتاح الإشعارات غير مهيّأ.'); return; }
     Notification.requestPermission().then(function (perm) {
       if (perm !== 'granted') { pushNote('الإشعارات مرفوضة. فعّلها من إعدادات المتصفح.'); return; }
       return navigator.serviceWorker.ready.then(function (reg) {
@@ -258,7 +258,7 @@
           headers: { 'content-type': 'application/json', 'x-admin-key': key },
           body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub })
         }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.ok) pushNote('الإشعارات شغالة على الجهاز ده.');
+          if (d && d.ok) pushNote('الإشعارات تعمل على هذا الجهاز.');
           else pushNote('تعذّر تسجيل الإشعارات.');
         });
       });

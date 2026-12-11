@@ -134,7 +134,7 @@
       return;
     }
     if (!OAPI) {
-      myoError('استرجاع الطلبات غير متاح الآن. جرّب بعد شوية.');
+      myoError('استرجاع الطلبات غير متاح الآن. حاول بعد قليل.');
       return;
     }
 
@@ -144,11 +144,11 @@
       .then(function (res) {
         var d = res.data || {};
         if (res.code === 429) {
-          myoError('محاولات كثيرة في وقت قصير. جرّب بعد شوية.');
+          myoError('محاولات كثيرة في وقت قصير. حاول بعد قليل.');
           return;
         }
         if (!d.ok) {
-          if (!auto) myoError('استرجاع الطلبات غير متاح الآن. جرّب بعد شوية.');
+          if (!auto) myoError('استرجاع الطلبات غير متاح الآن. حاول بعد قليل.');
           hide(host);
           return;
         }
@@ -166,7 +166,7 @@
         }
         if (host) { host.innerHTML = list.map(itemRow).join(''); show(host); }
       })
-      .catch(function () { myoError('تعذّر الوصول للسيرفر. جرّب تاني.'); })
+      .catch(function () { myoError('تعذّر الوصول للسيرفر. حاول مرة أخرى.'); })
       .then(function () {
         if (btn) { btn.disabled = false; btn.textContent = 'اعرض طلباتي'; }
       });

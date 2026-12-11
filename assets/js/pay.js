@@ -714,7 +714,7 @@
       var txt = $('pay-to').textContent.trim();
       if (!txt || txt === '—') return;
       var done = function () {
-        copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> اتنسخ';
+        copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> تم النسخ';
         setTimeout(function () {
           copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم';
         }, 1800);
@@ -737,7 +737,7 @@
       var txt = (($('track-payto') || {}).textContent || '').trim();
       if (!txt || txt === '—') return;
       var done = function () {
-        copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> اتنسخ';
+        copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> تم النسخ';
         setTimeout(function () {
           copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم';
         }, 1800);

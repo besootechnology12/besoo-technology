@@ -182,7 +182,7 @@
         '</a>';
       }).join('');
       if (!hits.length) {
-        rows = '<p class="hsearch__empty">لا توجد نتيجة مطابقة. جرّب كلمة أخرى أو راسلنا على تليجرام.</p>';
+        rows = '<p class="hsearch__empty">لا توجد نتيجة مطابقة. حاول بكلمة أخرى أو راسلنا على تليجرام.</p>';
       } else {
         rows += '<a class="hsearch__all" href="search.html?q=' + encodeURIComponent(q.trim()) + '">عرض كل النتائج</a>';
       }

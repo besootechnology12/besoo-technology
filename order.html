@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اطلب الباقة | بيسو تكنولوجي</title>
-<meta name="description" content="اختار الباقة، اكتب آيدي اللاعب ورقم المحفظة، وحوّل المبلغ. يتأكد الطلب تلقائيًا فور وصول التحويل.">
+<meta name="description" content="اختر الباقة، واكتب آيدي اللاعب ورقم المحفظة، وحوّل المبلغ. يتأكد الطلب تلقائيًا فور وصول التحويل.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07070A">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -80,11 +80,11 @@
       <div class="pay-card" id="pay-form-card" hidden>
         <form id="order-form" novalidate>
           <div class="pay-banner pay-banner--open" id="open-order-banner" hidden>
-            <p><b>عندك طلب مفتوح.</b> <span id="open-order-text"></span></p>
+            <p><b>لديك طلب مفتوح.</b> <span id="open-order-text"></span></p>
             <a class="btn btn--primary btn--sm" id="open-order-link" href="#">تابع حالة الطلب</a>
           </div>
           <div id="pack-step">
-            <div class="pay-step"><span class="pay-step__n">1</span> اختار الباقة</div>
+            <div class="pay-step"><span class="pay-step__n">1</span> اختر الباقة</div>
             <div class="pay-packs" id="packs"></div>
           </div>
 
@@ -96,7 +96,7 @@
           <div class="pay-step"><span class="pay-step__n">2</span> آيدي اللاعب (Player ID)</div>
           <div class="pay-field-wrap">
             <label class="pay-label" for="playerId">آيدي حساب ببجي موبايل
-              <small>من داخل اللعبة: البروفايل ← تحت الاسم في رقم طويل. اكتب الأرقام بس.</small>
+              <small>من داخل اللعبة: البروفايل ← تحت الاسم في رقم طويل. اكتب الأرقام فقط.</small>
             </label>
             <input class="field pay-input" id="playerId" name="playerId" type="text" inputmode="numeric" autocomplete="off" placeholder="512345678" maxlength="15" aria-describedby="playerId-err">
             <p class="pay-field-err" id="playerId-err" hidden></p>
@@ -121,7 +121,7 @@
               <div class="pay-row"><span>آيدي اللاعب</span><span class="ltr" id="cf-player">—</span></div>
               <div class="pay-row"><span>ستحوّل من</span><span class="ltr" id="cf-phone">—</span></div>
             </div>
-            <p class="pay-confirm__note">ستحوّل من <b id="cf-phone-inline">01xxxxxxxxx</b> — لو الرقم أو الآيدي غير صحيح، ارجع وعدّله قبل التأكيد.</p>
+            <p class="pay-confirm__note">ستحوّل من <b id="cf-phone-inline">01xxxxxxxxx</b> — إذا كان الرقم أو الآيدي غير صحيح، ارجع وعدّله قبل التأكيد.</p>
             <div class="pay-actions">
               <button class="btn btn--ghost" id="cf-back" type="button">تعديل البيانات</button>
               <button class="btn btn--primary" id="cf-go" type="button">تأكيد الطلب نهائيًا</button>
@@ -141,7 +141,7 @@
         <div class="pay-amount">
           <p class="pay-amount__label">حوّل هذا المبلغ بالضبط</p>
           <p class="pay-amount__value" id="pay-amount">0.00 <small>ج.م</small></p>
-          <p class="pay-amount__to">حوّل على الرقم ده: <b id="pay-to">—</b></p>
+          <p class="pay-amount__to">حوّل على هذا الرقم: <b id="pay-to">—</b></p>
           <button class="pay-copy" id="copy-payto" type="button">
             <svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم
           </button>
@@ -225,7 +225,7 @@
 </footer>
 
 <script src="assets/js/config.js?v=20261211t"></script>
-<script src="assets/js/pay.js?v=20261211za"></script>
+<script src="assets/js/pay.js?v=20261211zb"></script>
 <div class="fab-stack" aria-label="تواصل سريع">
   <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
     <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>
