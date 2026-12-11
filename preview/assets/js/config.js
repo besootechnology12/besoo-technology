@@ -95,6 +95,10 @@ window.BESOO = {
   /* الدفع الأونلاين (فودافون كاش) — apiBase فاضي = الدفع مقفول والطلب بيرجع لتليجرام */
   payment: {
     apiBase: 'https://besoo-payments.besootechnology.workers.dev',              /* رابط الـ Worker بعد النشر، مثال: https://besoo-payments.<account>.workers.dev */
+    /* رابط سيرفر استرجاع الطلبات (worker مستقل، قراءة فقط).
+       سيبها فاضية وهيستخدم apiBase، ولو السيرفر مش منشور بتظهر رسالة
+       «غير متاحة الآن» وتفضل الاستعادة بكود الطلب شغالة. */
+    ordersApi: '',
     ordersPage: 'orders.html'
   }
 

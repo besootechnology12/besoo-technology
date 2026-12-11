@@ -12,8 +12,8 @@
 <link rel="icon" href="assets/img/logo-192.webp" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261209g">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211j">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211k">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -42,7 +42,6 @@
       <a href="index.html#how">كيف تطلب</a>
       <a href="index.html#faq">الأسئلة</a>
     </nav>
-    <a class="btn btn--ghost btn--sm" data-my-orders href="order.html#my-orders" hidden>طلباتي</a>
     <div class="hsearch" id="hsearch">
       <button class="hsearch__btn" type="button" id="hsearch-toggle" aria-label="بحث في المتجر" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
@@ -52,7 +51,7 @@
         <div class="hsearch__results" id="hsearch-results" hidden></div>
       </div>
     </div>
-    <a class="btn btn--primary btn--sm header-cta" href="game.html?game=pubg">اطلب الآن</a>
+    <a class="btn btn--primary btn--sm header-cta" href="index.html#games">اطلب الآن</a>
   </div>
 </header>
 
@@ -89,12 +88,22 @@
 </main>
 
 
+<div class="wrap">
+  <div class="v2-myorders-row">
+    <a class="v2-myorders-link" href="order.html#my-orders">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>
+      <span><b>طلباتي</b><small>اعرض طلباتك من أي جهاز</small></span>
+      <svg class="v2-myorders-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</div>
+
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="index.html">
-          <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="42" height="42">
+          <img class="brand__mark" src="assets/img/logo-192.webp" alt="لوجو بيسو تكنولوجي" width="42" height="42" loading="lazy">
           <span class="brand__text"><b>بيسو تكنولوجي</b><small>BESOO TECHNOLOGY</small></span>
         </a>
       </div>
@@ -132,14 +141,14 @@
   </a>
 </div>
 
-<script src="assets/js/config.js?v=20261209g"></script>
+<script src="assets/js/config.js?v=20261211k"></script>
 <script src="assets/js/site.js?v=20261209g"></script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
   <a href="search.html" data-tab data-search><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>بحث</a>
-  <a class="v2-bottomnav__cta" href="game.html?game=pubg" aria-label="اطلب الآن"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>اطلب</a>
-  <a href="game.html?game=pubg" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.2H6.4A4.4 4.4 0 0 0 2 10.6v3.6a4.2 4.2 0 0 0 4.2 4.2c1.2 0 2.3-.5 3.1-1.4l1-1.1h3.4l1 1.1c.8.9 1.9 1.4 3.1 1.4A4.2 4.2 0 0 0 22 14.2v-3.6a4.4 4.4 0 0 0-4.4-4.4zM9 13.4H7.6v1.4a1 1 0 0 1-2 0v-1.4H4.2a1 1 0 0 1 0-2h1.4V10a1 1 0 0 1 2 0v1.4H9a1 1 0 0 1 0 2zm7.6.4a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm2.4-2.8a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>الألعاب</a>
+  <a class="v2-bottomnav__cta" href="index.html#games" aria-label="اطلب الآن"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>اطلب</a>
+  <a href="index.html#games" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.2H6.4A4.4 4.4 0 0 0 2 10.6v3.6a4.2 4.2 0 0 0 4.2 4.2c1.2 0 2.3-.5 3.1-1.4l1-1.1h3.4l1 1.1c.8.9 1.9 1.4 3.1 1.4A4.2 4.2 0 0 0 22 14.2v-3.6a4.4 4.4 0 0 0-4.4-4.4zM9 13.4H7.6v1.4a1 1 0 0 1-2 0v-1.4H4.2a1 1 0 0 1 0-2h1.4V10a1 1 0 0 1 2 0v1.4H9a1 1 0 0 1 0 2zm7.6.4a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm2.4-2.8a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>الألعاب</a>
   <a href="order.html#my-orders" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
 </nav>
 

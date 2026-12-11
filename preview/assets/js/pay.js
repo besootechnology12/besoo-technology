@@ -8,6 +8,7 @@
   var L = C.links || {};
   var CURRENCY = C.currency || 'ج.م';
   var API = String(P.apiBase || '').replace(/\/+$/, '');
+  var OAPI = String(P.ordersApi || P.apiBase || '').replace(/\/+$/, '');
 
   var $ = function (id) { return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
@@ -359,16 +360,22 @@
     var link = $('my-orders-link');
     var card = $('my-orders');
     var banner = $('open-order-banner');
+    var localList = $('my-orders-list');
+    var localTitle = $('myo-local-title');
+
+    if (card) show(card);
 
     if (!list.length) {
       if (link) link.hidden = true;
-      if (card) hide(card);
       if (banner) hide(banner);
+      if (localList) hide(localList);
+      if (localTitle) hide(localTitle);
       return;
     }
 
     if (link) link.hidden = false;
-    if (card) show(card);
+    if (localList) show(localList);
+    if (localTitle) show(localTitle);
 
     var open = list.filter(isOpen)[0];
     if (link) {
@@ -701,6 +708,97 @@
   if (cfBack) cfBack.addEventListener('click', function () { hideConfirm(); refreshForm(); });
   var cfGo = $('cf-go');
   if (cfGo) cfGo.addEventListener('click', sendOrder);
+
+  /* ---------- استعادة الطلبات من السيرفر ---------- */
+  function myoError(msg) {
+    var e = $('myo-error');
+    if (!e) return;
+    e.textContent = msg || '';
+    e.hidden = !msg;
+  }
+
+  function orderItem(o) {
+    return '<a class="pay-order-item" href="order.html?id=' + encodeURIComponent(o.id) + '">' +
+      '<div class="pay-order-item__meta">' +
+        '<span class="pay-order-item__pack">' + esc(o.uc) + ' UC' + (o.name ? ' — ' + esc(o.name) : '') + '</span>' +
+        '<span class="pay-order-item__sub">' + esc(o.id) + ' · ' + esc(shortDate(o.createdAt)) + '</span>' +
+      '</div>' +
+      '<div class="pay-order-item__side">' +
+        '<span class="' + statusClass(o.status) + '">' + esc(statusLabel(o.status)) + '</span>' +
+        '<span class="btn btn--ghost btn--sm">التفاصيل</span>' +
+      '</div>' +
+    '</a>';
+  }
+
+  function lookupOrders() {
+    var phoneEl = $('myo-phone');
+    var last4El = $('myo-last4');
+    var btn = $('myo-btn');
+    var host = $('myo-results');
+    if (!phoneEl || !last4El) return;
+
+    var phone = String(phoneEl.value || '').replace(/[^0-9]/g, '');
+    var last4 = String(last4El.value || '').replace(/[^0-9]/g, '');
+    myoError('');
+
+    if (!/^01[0125][0-9]{8}$/.test(phone)) {
+      myoError('اكتب رقم المحفظة صح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.');
+      phoneEl.focus();
+      return;
+    }
+    if (last4.length !== 4) {
+      myoError('اكتب آخر ٤ أرقام من آيدي اللاعب.');
+      last4El.focus();
+      return;
+    }
+    if (!OAPI) {
+      myoError('استعادة الطلبات من السيرفر غير متاحة الآن. استخدم كود الطلب من صفحة تتبع الطلب.');
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري البحث…'; }
+    fetch(OAPI + '/api/my-orders?phone=' + encodeURIComponent(phone) + '&last4=' + encodeURIComponent(last4))
+      .then(function (r) {
+        return r.json().then(function (d) { return { code: r.status, data: d }; });
+      })
+      .then(function (res) {
+        var d = res.data || {};
+        if (res.code === 429) {
+          myoError('محاولات كثيرة في وقت قصير. جرّب بعد شوية.');
+          return;
+        }
+        if (!d.ok) {
+          myoError('استعادة الطلبات من السيرفر غير متاحة الآن. استخدم كود الطلب من صفحة تتبع الطلب.');
+          if (host) hide(host);
+          return;
+        }
+        var list = d.orders || [];
+        if (!list.length) {
+          myoError('لا توجد طلبات مطابقة. راجع رقم المحفظة وآخر ٤ أرقام من آيدي اللاعب.');
+          if (host) hide(host);
+          return;
+        }
+        if (host) {
+          host.innerHTML = list.map(orderItem).join('');
+          show(host);
+        }
+      })
+      .catch(function () {
+        myoError('تعذّر الوصول إلى السيرفر. جرّب مرة أخرى.');
+      })
+      .then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'اعرض طلباتي'; }
+      });
+  }
+
+  var myoBtn = $('myo-btn');
+  if (myoBtn) myoBtn.addEventListener('click', lookupOrders);
+  var myoLast4 = $('myo-last4');
+  if (myoLast4) {
+    myoLast4.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') lookupOrders();
+    });
+  }
 
   paintOrders();
 

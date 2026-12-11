@@ -1,0 +1,13 @@
+# اسم الـ Worker (سيرفر استرجاع الطلبات — قراءة فقط)
+name = "besoo-orders"
+main = "orders-api.js"
+compatibility_date = "2026-12-01"
+
+# نفس مخزن الطلبات بتاع worker الدفع (KV: besoo-orders)
+# من لوحة Cloudflare: Storage & Databases ← KV ← besoo-orders ← خد الـ ID
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "PUT_SAME_KV_NAMESPACE_ID_AS_besoo-payments"
+
+[vars]
+ALLOWED_ORIGINS = "https://besootechnology12.github.io"
