@@ -14,7 +14,7 @@
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=20261211k">
 <link rel="stylesheet" href="assets/css/pay.css?v=20261211k">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261211m">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261211p">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -150,6 +150,10 @@
         <h2 class="pay-orders__title">طلباتي</h2>
 
         <div class="myo-lookup">
+          <div class="myo-saved" id="myo-saved" hidden>
+            <span>بنعرض طلباتك تلقائيًا</span>
+            <button type="button" class="myo-forget" id="myo-forget">مش أنا</button>
+          </div>
           <p class="pay-hint">اعرض طلباتك من أي جهاز: اكتب رقم المحفظة الذي استخدمته في الطلب، وآخر ٤ أرقام من آيدي اللاعب.</p>
           <div class="myo-row">
             <label class="myo-field">
@@ -251,7 +255,7 @@
 </footer>
 
 <script src="assets/js/config.js?v=20261211n"></script>
-<script src="assets/js/pay.js?v=20261211k"></script>
+<script src="assets/js/pay.js?v=20261211p"></script>
 <div class="fab-stack" aria-label="تواصل سريع">
   <a class="fab fab--tg" href="https://t.me/BesooSocial" data-link="telegram" aria-label="تواصل على تليجرام">
     <svg aria-hidden="true"><use href="#i-tg"/></svg><span class="fab__label">تليجرام</span>

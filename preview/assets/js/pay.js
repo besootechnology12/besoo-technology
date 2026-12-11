@@ -730,7 +730,29 @@
     '</a>';
   }
 
-  function lookupOrders() {
+  var SAVED_KEY = 'besoo_my_lookup_v1';
+
+  function readSaved() {
+    try {
+      var o = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
+      if (o && o.phone && o.last4) return o;
+    } catch (e) {}
+    return null;
+  }
+  function saveSaved(phone, last4) {
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify({ phone: phone, last4: last4, at: Date.now() }));
+    } catch (e) {}
+  }
+  function clearSaved() {
+    try { localStorage.removeItem(SAVED_KEY); } catch (e) {}
+  }
+  function paintSavedBar(on) {
+    var bar = $('myo-saved');
+    if (bar) bar.hidden = !on;
+  }
+
+  function lookupOrders(auto) {
     var phoneEl = $('myo-phone');
     var last4El = $('myo-last4');
     var btn = $('myo-btn');
@@ -742,13 +764,17 @@
     myoError('');
 
     if (!/^01[0125][0-9]{8}$/.test(phone)) {
-      myoError('اكتب رقم المحفظة صح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.');
-      phoneEl.focus();
+      if (!auto) {
+        myoError('اكتب رقم المحفظة صح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.');
+        phoneEl.focus();
+      }
       return;
     }
     if (last4.length !== 4) {
-      myoError('اكتب آخر ٤ أرقام من آيدي اللاعب.');
-      last4El.focus();
+      if (!auto) {
+        myoError('اكتب آخر ٤ أرقام من آيدي اللاعب.');
+        last4El.focus();
+      }
       return;
     }
     if (!OAPI) {
@@ -768,16 +794,19 @@
           return;
         }
         if (!d.ok) {
-          myoError('استعادة الطلبات من السيرفر غير متاحة الآن. استخدم كود الطلب من صفحة تتبع الطلب.');
+          if (!auto) myoError('استعادة الطلبات من السيرفر غير متاحة الآن. استخدم كود الطلب من صفحة تتبع الطلب.');
           if (host) hide(host);
           return;
         }
         var list = d.orders || [];
+        saveSaved(phone, last4);
+        paintSavedBar(true);
         if (!list.length) {
           myoError('لا توجد طلبات مطابقة. راجع رقم المحفظة وآخر ٤ أرقام من آيدي اللاعب.');
           if (host) hide(host);
           return;
         }
+        myoError('');
         if (host) {
           host.innerHTML = list.map(orderItem).join('');
           show(host);
@@ -792,13 +821,43 @@
   }
 
   var myoBtn = $('myo-btn');
-  if (myoBtn) myoBtn.addEventListener('click', lookupOrders);
+  if (myoBtn) myoBtn.addEventListener('click', function () { lookupOrders(false); });
   var myoLast4 = $('myo-last4');
   if (myoLast4) {
     myoLast4.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter') lookupOrders();
+      if (ev.key === 'Enter') lookupOrders(false);
     });
   }
+  var myoPhone = $('myo-phone');
+  if (myoPhone) {
+    myoPhone.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') lookupOrders(false);
+    });
+  }
+
+  var myoForget = $('myo-forget');
+  if (myoForget) {
+    myoForget.addEventListener('click', function () {
+      clearSaved();
+      paintSavedBar(false);
+      myoError('');
+      var host = $('myo-results');
+      if (host) { hide(host); host.innerHTML = ''; }
+      if (myoPhone) myoPhone.value = '';
+      if (myoLast4) myoLast4.value = '';
+      if (myoPhone) myoPhone.focus();
+    });
+  }
+
+  /* الزيارة اللي بعد أول بحث ناجح: نعرض طلباته لوحده */
+  (function autoLookup() {
+    var saved = readSaved();
+    if (!saved || !$('myo-phone')) return;
+    $('myo-phone').value = saved.phone;
+    if ($('myo-last4')) $('myo-last4').value = saved.last4;
+    paintSavedBar(true);
+    lookupOrders(true);
+  })();
 
   paintOrders();
 
