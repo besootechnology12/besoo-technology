@@ -768,3 +768,30 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 .pay-label__note{display:block;font-size:.83rem;font-weight:600;color:#C9C9D5;line-height:1.75;margin:-6px 0 9px}
 .pay-step{font-size:1rem;font-weight:900;color:#fff}
 .pay-step--key{font-size:1.1rem}
+
+/* دخلة الموقع: طبقة هوية بيسو فوق الهيرو */
+.v2-hero{
+  background-image:
+    radial-gradient(120% 80% at 100% 0%,rgba(255,214,10,.10),transparent 58%),
+    radial-gradient(90% 70% at 0% 100%,rgba(90,160,255,.07),transparent 60%);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.v2-hero::before{
+  animation:glowDrift 16s ease-in-out infinite alternate;
+}
+@keyframes glowDrift{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(-36px,26px,0) scale(1.08)}
+}
+.v2-hero__grid{position:relative}
+.v2-hero h1{position:relative}
+.v2-hero h1::before{
+  content:"";display:block;width:56px;height:4px;border-radius:3px;
+  margin:0 0 16px;background:linear-gradient(90deg,var(--yellow),var(--yellow-2));
+  box-shadow:0 6px 18px -6px rgba(255,214,10,.9);
+}
+@media (max-width:519px){ .v2-hero h1::before{width:44px;height:3px;margin-bottom:14px} }
+@media (prefers-reduced-motion:reduce){
+  .v2-hero::before{animation:none}
+  .v2-hero h1,.v2-hero__lead,.v2-hero__cta{animation:none}
+}
