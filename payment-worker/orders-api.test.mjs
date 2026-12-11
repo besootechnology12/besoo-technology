@@ -197,5 +197,19 @@ check('GET admin/order -> 405', r.status === 405);
 r = await call('/api/my-order?id=aaaa1111bbbb2222cccc', '5.5.5.5');
 check('my-order endpoint removed -> 404', r.status === 404);
 
+
+/* 21) مسار التحقق من سيرفر الدفع (ADMIN_VERIFY_URL) */
+const env2 = { ...env, ADMIN_KEY: '', ADMIN_VERIFY_URL: 'https://pay.example' };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, opts) => {
+  const k = (opts && opts.headers && opts.headers['x-admin-key']) || '';
+  return new Response('{}', { status: k === 'real-key' ? 200 : 401 });
+};
+let r2 = await worker.fetch(new Request('https://x.workers.dev/api/admin/orders', { headers: { 'x-admin-key': 'real-key' } }), env2);
+check('verify url accepts the real admin key', r2.status === 200);
+r2 = await worker.fetch(new Request('https://x.workers.dev/api/admin/orders', { headers: { 'x-admin-key': 'bad-key' } }), env2);
+check('verify url rejects a wrong key', r2.status === 401);
+globalThis.fetch = realFetch;
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
