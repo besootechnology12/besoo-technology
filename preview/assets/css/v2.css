@@ -509,10 +509,11 @@ h3{font-size:1.05rem;font-weight:800}
   .v2-game__art{width:150px;flex:0 0 150px;aspect-ratio:1/1;border-radius:14px}
   .v2-game__art img{padding:12px}
   .v2-game--live .v2-game__art img{padding:0;border-radius:14px}
-  .v2-game__body{align-items:flex-start;gap:5px;min-width:0}
+  .v2-game__body{align-items:flex-start;gap:5px;min-width:0;flex:0 1 auto}
   .v2-game__name{font-size:1.02rem}
   .v2-game__sub{font-size:.82rem}
-  .v2-game__cta{font-size:.8rem;margin-top:4px}
+  .v2-game__cta{font-size:.86rem;margin-top:0;margin-inline-start:auto;padding:9px 16px;border-radius:11px;border:1px solid rgba(255,214,10,.42);background:rgba(255,214,10,.10)}
+  .v2-game__cta--soon{color:var(--muted);border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
   .v2-game__badge{top:12px;inset-inline-end:12px;inset-inline-start:auto}
 }
 
@@ -555,7 +556,7 @@ h3{font-size:1.05rem;font-weight:800}
   .v2-social__body{align-items:flex-start;gap:4px;min-width:0}
   .v2-social__body b{font-size:1.02rem}
   .v2-social__sub{font-size:.82rem}
-  .v2-social__cta{width:auto;margin-top:8px;padding:9px 16px;font-size:.8rem}
+  .v2-social__cta{width:auto;margin-top:0;margin-inline-start:auto;padding:10px 18px;font-size:.82rem}
   .v2-social__badge{top:12px;inset-inline-end:12px;inset-inline-start:auto}
 }
 
