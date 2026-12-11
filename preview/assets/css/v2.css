@@ -647,6 +647,8 @@ h3{font-size:1.05rem;font-weight:800}
 
 /* كروت الألعاب بصور مربعة (أيقونة اللعبة) تبان كبيرة وواضحة على كل المقاسات */
 .v2-game__art--icon{aspect-ratio:1/1;max-width:150px;margin-inline:auto}
+.v2-game__art--icon img,
+.v2-game--live .v2-game__art--icon img{padding:0}
 
 /* زرار الطلب داخل كارت خدمة السوشيال يبان زرار على الموبايل */
 a.v2-game__cta{
