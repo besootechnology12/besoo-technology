@@ -762,21 +762,6 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 .myo-field--key > span{font-size:.95rem;font-weight:900;color:var(--yellow)}
 .hl--lg{font-size:1.04rem;font-weight:900}
 
-/* تليجرام في مكان مميز */
-.tg-spot{
-  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-  margin:0 0 24px;padding:16px 18px;border-radius:18px;text-decoration:none;
-  border:1px solid rgba(255,214,10,.38);
-  background:linear-gradient(135deg,rgba(255,214,10,.14),rgba(255,214,10,.03));
-  box-shadow:0 24px 50px -34px rgba(255,214,10,.85);
-}
-.tg-spot__ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#2AABEE;flex:0 0 auto}
-.tg-spot__ic svg{width:24px;height:24px;fill:#fff}
-.tg-spot__body{display:flex;flex-direction:column;gap:2px;min-width:0}
-.tg-spot__body b{font-size:1rem;font-weight:900;color:#fff}
-.tg-spot__body small{font-size:.78rem;color:#FFE9A3;font-weight:800}
-.tg-spot__cta{margin-inline-start:auto;background:var(--yellow);color:#0A0A0C;font-weight:900;font-size:.86rem;padding:11px 18px;border-radius:12px;white-space:nowrap}
-@media (max-width:520px){.tg-spot__cta{width:100%;text-align:center;margin-inline-start:0}}
 
 /* وضوح نصوص صفحة الطلب */
 .pay-label{font-size:.92rem;font-weight:800;color:#fff}
