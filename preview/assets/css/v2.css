@@ -419,3 +419,85 @@ h3{font-size:1.05rem;font-weight:800}
   .reveal:not(.in){opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
   .reveal.in{opacity:1;transform:none}
 }
+
+/* ================= شريط طرق الدفع ================= */
+.v2-paybar{
+  display:flex;gap:7px;overflow-x:auto;
+  padding:9px 0 10px;border-bottom:1px solid var(--line);
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.v2-paybar::-webkit-scrollbar{display:none}
+.v2-paybar__item{
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  padding:7px 12px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(255,255,255,.03);
+  font-size:.74rem;font-weight:700;color:#D9D9E4;white-space:nowrap;
+}
+.v2-paybar__item svg{width:15px;height:15px;fill:var(--yellow);flex-shrink:0}
+.v2-paybar__item.is-soon{color:#9A9AAA;border-style:dashed;border-color:var(--line-2)}
+.v2-paybar__item.is-soon svg{fill:#9A9AAA}
+.v2-paybar__soon{
+  font-size:.58rem;font-weight:900;color:#0A0A0C;background:var(--yellow);
+  padding:1px 6px;border-radius:999px;
+}
+
+/* ================= تايلز الألعاب ================= */
+.v2-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media (min-width:760px){.v2-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.v2-tile{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  gap:6px;min-height:108px;padding:13px;border-radius:16px;
+  border:1px solid var(--line);text-decoration:none;overflow:hidden;
+  background:linear-gradient(150deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+}
+.v2-tile--live{
+  background:linear-gradient(150deg,rgba(255,214,10,.16),rgba(255,214,10,.02) 70%);
+  border-color:rgba(255,214,10,.42);
+}
+.v2-tile--live img{width:40px;height:40px;border-radius:11px;box-shadow:0 8px 18px -10px #000}
+.v2-tile b{font-size:.92rem;font-weight:900;color:#fff}
+.v2-tile span{font-size:.72rem;color:var(--muted);font-weight:600}
+.v2-tile--live span{color:#FFE9A3}
+.v2-tile--soon{justify-content:center;align-items:center;text-align:center;opacity:.85}
+.v2-tile--soon b{font-size:.86rem;color:#D7D7E2;font-weight:800}
+.v2-tile__soon{
+  position:absolute;top:9px;inset-inline-end:9px;
+  font-size:.58rem;font-weight:900;color:#0A0A0C;
+  background:var(--yellow);padding:2px 7px;border-radius:999px;
+}
+.v2-tile__art{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,255,255,.07);margin-bottom:2px;
+}
+.v2-tile__art svg{width:18px;height:18px;fill:#C9C9D6}
+
+/* ================= شريط التنقل السفلي (موبايل) ================= */
+.v2-bottomnav{
+  position:fixed;inset-inline:0;bottom:0;z-index:75;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+  background:rgba(7,7,10,.97);
+  border-top:1px solid var(--line-2);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.v2-bottomnav a{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:5px 2px;font-size:.6rem;font-weight:700;
+  color:#9A9AAA;text-decoration:none;
+}
+.v2-bottomnav a svg{width:20px;height:20px;fill:currentColor}
+.v2-bottomnav a.is-active{color:var(--yellow)}
+.v2-bottomnav__cta{margin-bottom:8px}
+.v2-bottomnav__cta span{
+  width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(180deg,#FFDD33,var(--yellow-2));
+  box-shadow:0 10px 22px -10px rgba(255,214,10,.95);
+}
+.v2-bottomnav__cta svg{width:21px;height:21px;fill:#0A0A0C}
+@media (min-width:701px){.v2-bottomnav{display:none}}
+@media (max-width:700px){
+  body{padding-bottom:70px}
+  .fab-stack{inset-block-end:82px}
+}
