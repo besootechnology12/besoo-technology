@@ -39,7 +39,6 @@
     return 'pay-badge pay-badge--wait';
   }
   function packLabel(o) {
-    if (o && o.uc && Number(o.uc) > 0) return o.uc + ' UC' + (o.name ? ' — ' + o.name : '');
     return (o && o.name) || 'طلب';
   }
   function money(o) {
@@ -70,7 +69,10 @@
   function readSaved() {
     try {
       var o = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
-      if (o && o.phone && o.ref) return o;
+      if (o && o.phone) {
+        var ref = o.ref || o.last4 || '';
+        if (ref) return { phone: o.phone, ref: ref, at: o.at };
+      }
     } catch (e) {}
     return null;
   }
