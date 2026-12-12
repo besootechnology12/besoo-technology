@@ -90,11 +90,12 @@
 
 <style>
 .search-page{display:grid;gap:8px;margin-bottom:24px}
-.search-page a{display:grid;gap:3px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;background:rgba(255,255,255,.03)}
-.search-page a:hover{border-color:rgba(255,210,30,.45)}
+.search-page>a{display:grid;gap:3px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;background:rgba(255,255,255,.03)}
+.search-page>a:hover{border-color:rgba(255,210,30,.45)}
 .search-page b{font-size:1rem;font-weight:800}
 .search-page span{font-size:.82rem;color:var(--muted)}
 .search-page .none{color:var(--muted);font-size:.92rem;line-height:1.7}
+.search-page .none a{color:var(--yellow);text-decoration:underline;text-underline-offset:3px}
 </style>
 
 <script>
