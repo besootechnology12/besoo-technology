@@ -79,7 +79,7 @@ const ALLOWED = ['id', 'name', 'amount', 'status', 'createdAt'];
 let r = await call('/api/health');
 let d = await r.json();
 check('health ok + kv bound', r.status === 200 && d.ok === true && d.kv === true, JSON.stringify(d));
-check('version is 1.3.1', d.version === '1.3.1', String(d.version));
+check('version is 1.5.0', d.version === '1.5.0', String(d.version));
 check('admin key is configured', d.adminKeySet === true);
 
 /* 2) رقم لوحده بيرجّع كل طلبات الرقم */
@@ -192,6 +192,42 @@ r = await worker.fetch(new Request('https://x.workers.dev/api/my-orders', { meth
 check('POST my-orders -> 405', r.status === 405);
 r = await call('/api/admin/order', '4.4.4.4', { 'x-admin-key': ADMIN_KEY });
 check('GET admin/order -> 405', r.status === 405);
+
+/* 22) حذف من لوحة الأدمن فقط */
+r = await post('/api/admin/delete', { id: 'aaaa1111bbbb2222cccc' }, { 'x-admin-key': ADMIN_KEY });
+d = await r.json();
+check('admin delete -> ok + hidden', r.status === 200 && d.ok === true && d.hidden === true, JSON.stringify(d).slice(0, 160));
+
+r = await call('/api/admin/orders', '4.4.4.9', { 'x-admin-key': ADMIN_KEY });
+d = await r.json();
+const hiddenRow = d.orders.find((o) => o.id === 'aaaa1111bbbb2222cccc');
+check('hidden order flagged in board payload', Boolean(hiddenRow && hiddenRow.hidden === true));
+check('board count excludes hidden order', d.count === d.orders.filter((o) => !o.hidden).length, 'count=' + d.count);
+check('board hidden counter is 1', d.hidden === 1, String(d.hidden));
+check('hidden order not counted in statuses', d.counts.paid === 1, JSON.stringify(d.counts));
+
+/* 23) العميل لسه شايف طلبه بعد الحذف من اللوحة */
+r = await call('/api/my-orders?phone=01012345678', '9.9.9.7');
+d = await r.json();
+check('customer still sees the hidden order', d.ok && d.orders.some((o) => o.id === 'aaaa1111bbbb2222cccc'), JSON.stringify(d).slice(0, 160));
+
+/* 24) الاسترجاع */
+r = await post('/api/admin/delete', { id: 'aaaa1111bbbb2222cccc', restore: true }, { 'x-admin-key': ADMIN_KEY });
+d = await r.json();
+check('restore -> hidden false', r.status === 200 && d.ok === true && d.hidden === false);
+r = await call('/api/admin/orders', '4.4.4.10', { 'x-admin-key': ADMIN_KEY });
+d = await r.json();
+check('restored order counted again', d.hidden === 0 && d.counts.paid === 2, JSON.stringify(d.counts));
+
+/* 25) الحذف محتاج المفتاح + آيدي صح */
+r = await post('/api/admin/delete', { id: 'aaaa1111bbbb2222cccc' });
+check('delete without key -> 401', r.status === 401);
+r = await post('/api/admin/delete', { id: 'bad id' }, { 'x-admin-key': ADMIN_KEY });
+check('delete with bad id -> 400', r.status === 400);
+r = await post('/api/admin/delete', { id: 'zzzz9999zzzz9999zzzz' }, { 'x-admin-key': ADMIN_KEY });
+check('delete unknown id -> 404', r.status === 404);
+r = await call('/api/admin/delete', '4.4.4.11', { 'x-admin-key': ADMIN_KEY });
+check('GET admin/delete -> 405', r.status === 405);
 
 /* 20) تتبع بكود الطلب اتشال خالص */
 r = await call('/api/my-order?id=aaaa1111bbbb2222cccc', '5.5.5.5');

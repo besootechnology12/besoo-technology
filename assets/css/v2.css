@@ -708,6 +708,14 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 .adm-row .mono{direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem}
 .adm-row .mini-btn{margin-inline-start:auto}
 .adm-card__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.adm-card__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adm-card--hidden{opacity:.55}
+.adm-del{color:#FF9B9B;border-color:rgba(255,90,90,.35)}
+.adm-del:hover{background:rgba(255,90,90,.14)}
+.adm-restore{color:var(--yellow);border-color:rgba(255,214,10,.4)}
+.adm-show-hidden{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:700;cursor:pointer}
+.adm-show-hidden input{width:16px;height:16px;accent-color:var(--yellow);cursor:pointer}
+.stat--muted b{color:#FF9B9B}
 .adm-status{
   font-family:inherit;font-size:.82rem;font-weight:800;color:var(--text);
   background:#14141A;border:1px solid var(--line-2);border-radius:11px;

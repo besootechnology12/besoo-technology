@@ -13,6 +13,8 @@
   var key = '';
   var orders = [];
   var timer = null;
+  var serverVersion = '';
+  var MIN_DELETE_VERSION = '1.5.0';
 
   var y = $('year'); if (y) y.textContent = new Date().getFullYear();
 
@@ -75,8 +77,9 @@
       })
       .then(function (d) {
         if (!d || !d.ok) return;
+        serverVersion = String(d.version || '');
         orders = d.orders || [];
-        paintStats(d.counts || {});
+        paintStats(d.counts || {}, Number(d.hidden) || 0);
         paint();
         var info = $('server-info');
         if (info) info.textContent = 'السيرفر v' + (d.version || '?') + ' · ' + orders.length + ' طلب';
@@ -87,7 +90,7 @@
       });
   }
 
-  function paintStats(c) {
+  function paintStats(c, hidden) {
     var el = $('stats');
     if (!el) return;
     el.innerHTML =
@@ -95,12 +98,19 @@
       '<div class="stat stat--ok">تم الدفع<b>' + (c.paid || 0) + '</b></div>' +
       '<div class="stat">جاري التنفيذ<b>' + (c.executing || 0) + '</b></div>' +
       '<div class="stat">تم التسليم<b>' + (c.delivered || 0) + '</b></div>' +
-      '<div class="stat">ملغي/منتهي<b>' + ((c.cancelled || 0) + (c.expired || 0)) + '</b></div>';
+      '<div class="stat">ملغي/منتهي<b>' + ((c.cancelled || 0) + (c.expired || 0)) + '</b></div>' +
+      (hidden > 0 ? '<div class="stat stat--muted">محذوفة<b>' + hidden + '</b></div>' : '');
+  }
+
+  function showHidden() {
+    var cb = $('adm-show-hidden');
+    return Boolean(cb && cb.checked);
   }
 
   function matches(o) {
     var q = String(($('adm-q') || {}).value || '').trim().toLowerCase().replace(/\s+/g, '');
     var st = String(($('adm-status') || {}).value || '');
+    if (o.hidden && !showHidden()) return false;
     if (st && o.status !== st) return false;
     if (!q) return true;
     return String(o.phone || '').indexOf(q) > -1 || String(o.id || '').toLowerCase().indexOf(q) > -1;
@@ -113,7 +123,10 @@
     var opts = ['pending', 'paid', 'executing', 'delivered', 'cancelled'].map(function (s) {
       return '<option value="' + s + '"' + (o.status === s ? ' selected' : '') + '>' + STATUS_LABEL[s] + '</option>';
     }).join('');
-    return '<article class="adm-card" data-id="' + esc(o.id) + '">' +
+    var act = o.hidden
+      ? '<button type="button" class="mini-btn adm-restore" data-restore="' + esc(o.id) + '">استرجاع</button>'
+      : '<button type="button" class="mini-btn adm-del" data-del="' + esc(o.id) + '">حذف</button>';
+    return '<article class="adm-card' + (o.hidden ? ' adm-card--hidden' : '') + '" data-id="' + esc(o.id) + '">' +
       '<div class="adm-card__top">' +
         '<div class="adm-card__title">' + pack + '</div>' +
         '<div class="adm-card__amount">' + fmtMoney(o.amount) + ' ج.م</div>' +
@@ -128,7 +141,10 @@
       '</div>' +
       '<div class="adm-card__foot">' +
         '<span class="pill pill--' + esc(o.status) + '">' + esc(label) + '</span>' +
-        '<select class="adm-status" data-id="' + esc(o.id) + '" aria-label="تغيير حالة الطلب">' + opts + '</select>' +
+        '<div class="adm-card__actions">' +
+          '<select class="adm-status" data-id="' + esc(o.id) + '" aria-label="تغيير حالة الطلب">' + opts + '</select>' +
+          act +
+        '</div>' +
       '</div>' +
     '</article>';
   }
@@ -168,8 +184,73 @@
       .catch(function () { alert('تعذّر الوصول إلى السيرفر.'); load(); });
   }
 
+  /* ---------- الحذف من اللوحة فقط ---------- */
+  function versionAtLeast(v, min) {
+    var a = String(v || '').split('.');
+    var b = String(min || '').split('.');
+    for (var i = 0; i < Math.max(a.length, b.length); i++) {
+      var x = Number(a[i] || 0);
+      var y = Number(b[i] || 0);
+      if (x > y) return true;
+      if (x < y) return false;
+    }
+    return true;
+  }
+
+  function setBusy(btn, busy, text) {
+    if (!btn) return;
+    if (busy) {
+      btn.setAttribute('data-old-text', btn.textContent);
+      btn.textContent = text || '...';
+      btn.disabled = true;
+    } else {
+      btn.textContent = btn.getAttribute('data-old-text') || 'حذف';
+      btn.disabled = false;
+    }
+  }
+
+  function adminDelete(id, restore, btn) {
+    if (!restore && !window.confirm('حذف الطلب ' + id + ' من لوحة الأدمن؟\nهيختفي من اللوحة، وهيفضل ظاهر للعميل في «طلباتي».')) return;
+    setBusy(btn, true, '...');
+    fetch(API + '/api/admin/delete', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-admin-key': key },
+      body: JSON.stringify(restore ? { id: id, restore: true } : { id: id })
+    })
+      .then(function (r) {
+        if (r.status === 401) { leave('كلمة السر غير صحيحة.'); return null; }
+        return r.json().catch(function () { return { ok: false, error: 'bad_response' }; });
+      })
+      .then(function (d) {
+        if (!d) return;
+        if (d.ok) {
+          for (var i = 0; i < orders.length; i++) {
+            if (orders[i].id === id) orders[i].hidden = Boolean(d.hidden);
+          }
+          paint();
+          load();
+          return;
+        }
+        setBusy(btn, false, restore ? 'استرجاع' : 'حذف');
+        if (d.error === 'not_found' && !versionAtLeast(serverVersion, MIN_DELETE_VERSION)) {
+          alert('الحذف محتاج تحديث سيرفر الطلبات (orders-api.js) على Cloudflare. الكود الجديد جاهز في المستودع.');
+          return;
+        }
+        if (d.error === 'not_found') { alert('الطلب مش موجود على السيرفر. هحدّث اللوحة.'); load(); return; }
+        alert('تعذّر تنفيذ الطلب. حاول مرة أخرى.');
+      })
+      .catch(function () {
+        setBusy(btn, false, restore ? 'استرجاع' : 'حذف');
+        alert('تعذّر الوصول إلى السيرفر.');
+      });
+  }
+
   /* ---------- الأحداث ---------- */
   document.addEventListener('click', function (ev) {
+    var del = ev.target.closest ? ev.target.closest('[data-del]') : null;
+    if (del) { adminDelete(del.getAttribute('data-del'), false, del); return; }
+    var res = ev.target.closest ? ev.target.closest('[data-restore]') : null;
+    if (res) { adminDelete(res.getAttribute('data-restore'), true, res); return; }
     var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
     if (!btn) return;
     var val = btn.getAttribute('data-copy') || '';
@@ -198,6 +279,8 @@
   if (q) q.addEventListener('input', paint);
   var st = $('adm-status');
   if (st) st.addEventListener('change', paint);
+  var showH = $('adm-show-hidden');
+  if (showH) showH.addEventListener('change', paint);
 
   var gate = $('gate-btn');
   if (gate) {

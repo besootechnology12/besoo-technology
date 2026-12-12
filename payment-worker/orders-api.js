@@ -10,14 +10,18 @@
  *    الرد فيه اسم الخدمة والمبلغ والتاريخ والحالة، وكود الطلب اللي
  *    بيستخدمه زرار «التفاصيل» بس.
  *  - لوحة الأدمن: /api/admin/orders (قراءة) و /api/admin/order
- *    (تغيير حالة) — الاتنين محتاجين هيدر x-admin-key مطابق للسر
- *    ADMIN_KEY. مفيش أي كتابة من غير المفتاح ده.
+ *    (تغيير حالة) و /api/admin/delete (حذف من اللوحة) — كلهم
+ *    محتاجين هيدر x-admin-key مطابق للسر ADMIN_KEY. مفيش أي كتابة
+ *    من غير المفتاح ده.
+ *  - الحذف من اللوحة بيخفي الطلب من لوحة الأدمن بس (adminHidden)،
+ *    والطلب بيفضل زي ما هو للعميل في «طلباتي». الاسترجاع بنفس
+ *    المسار مع { restore: true }.
  *  - حد للمحاولات: 30 طلب في الساعة لكل IP، و60 لكل رقم، وطلبات
  *    نفس الرقم من نفس الـ IP خلال 40 ثانية مش بتتحسب (تحديث تلقائي).
  * ============================================================
  */
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 
 const RL_WINDOW_MIN = 60;      // نافذة حد المحاولات (دقيقة)
 const RL_MAX_PER_IP = 30;      // أقصى محاولات من نفس الـ IP في النافذة
@@ -198,6 +202,7 @@ function adminView(o, now) {
     paidAt: o.paidAt || null,
     deliveredAt: o.deliveredAt || null,
     note: o.note || '',
+    hidden: Boolean(o.adminHidden),
   };
 }
 
@@ -249,12 +254,14 @@ async function handleAdminOrders(env, request) {
   });
 
   const counts = { pending: 0, paid: 0, executing: 0, delivered: 0, cancelled: 0, expired: 0, review: 0 };
+  let hidden = 0;
   orders.forEach((o) => {
+    if (o.hidden) { hidden += 1; return; }
     if (counts[o.status] == null) counts[o.status] = 0;
     counts[o.status] += 1;
   });
 
-  return jsonOut({ ok: true, count: orders.length, counts, orders }, 200, h);
+  return jsonOut({ ok: true, count: orders.length - hidden, hidden, counts, orders }, 200, h);
 }
 
 async function handleAdminSet(env, request) {
@@ -298,6 +305,50 @@ async function handleAdminSet(env, request) {
   await env.ORDERS.put(`order:${id}`, JSON.stringify(order));
 
   return jsonOut({ ok: true, order: adminView(order, now) }, 200, h);
+}
+
+/**
+ * حذف الطلب من لوحة الأدمن فقط.
+ * مبيتمسحش من التخزين: بيتحط عليه علامة adminHidden فيختفي من اللوحة،
+ * والعميل بيفضل شايفه في «طلباتي» زي ما هو.
+ * { restore: true } بترجّع الطلب للوحة.
+ */
+async function handleAdminDelete(env, request) {
+  const h = cors(env, request);
+  if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonOut({ ok: false, error: 'bad_request' }, 400, h);
+  }
+
+  const id = String(body.id || '').trim();
+  if (!/^[a-z0-9]{8,40}$/.test(id)) return jsonOut({ ok: false, error: 'bad_id' }, 400, h);
+
+  const raw = await env.ORDERS.get(`order:${id}`);
+  if (!raw) return jsonOut({ ok: false, error: 'not_found' }, 404, h);
+
+  let order;
+  try {
+    order = JSON.parse(raw);
+  } catch (e) {
+    return jsonOut({ ok: false, error: 'not_found' }, 404, h);
+  }
+
+  const restore = body.restore === true;
+  if (restore) {
+    delete order.adminHidden;
+    delete order.adminHiddenAt;
+  } else {
+    order.adminHidden = true;
+    order.adminHiddenAt = Date.now();
+  }
+
+  await env.ORDERS.put(`order:${id}`, JSON.stringify(order));
+
+  return jsonOut({ ok: true, id, hidden: !restore, order: adminView(order, Date.now()) }, 200, h);
 }
 
 
@@ -550,6 +601,10 @@ export default {
       if (path === '/api/admin/order') {
         if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
         return handleAdminSet(env, request);
+      }
+      if (path === '/api/admin/delete') {
+        if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handleAdminDelete(env, request);
       }
       if (path === '/api/push/subscribe') {
         if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
