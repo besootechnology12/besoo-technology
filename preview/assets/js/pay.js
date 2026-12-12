@@ -188,9 +188,8 @@
   }
 
   function alignPay() {
-    /* بنثبّت على شريط «الخطوة 2 من 3» الأول لو ظاهر، عشان العميل يشوف هو فين */
-    var strip = document.querySelector('.step-now');
-    var anchor = (strip && strip.offsetParent) ? strip : $('pay-picked');
+    /* بنثبّت على «الخدمة المختارة» عشان العميل يشوف هو فين */
+    var anchor = $('pay-picked');
     if (!anchor || anchor.hidden) anchor = $('pay-picked');
     if (!anchor || anchor.hidden) anchor = $('playerId');
     if (!anchor) return;
