@@ -904,3 +904,15 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 @media (max-width:520px){
   .header-inner::before{width:min(300px,88vw);height:110px}
 }
+/* مساحة أكبر شوية للهيدر عشان اللمسة تبان */
+.header-inner{padding:11px 16px}
+@media (min-width:640px){ .header-inner{padding:16px 24px} }
+/* توهج أقوى ورا الشعار والاسم */
+.header-inner::before{
+  width:min(430px,82vw);height:146px;
+  background:radial-gradient(50% 50% at 50% 50%, rgba(255,214,10,.26), rgba(255,214,10,.08) 46%, transparent 74%);
+  filter:blur(12px);
+}
+/* هالة صغيرة حوالين الشعار نفسه */
+.header-inner .brand{position:relative;z-index:1}
+.header-inner .brand__mark{filter:drop-shadow(0 0 12px rgba(255,214,10,.35))}
