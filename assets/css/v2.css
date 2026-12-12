@@ -72,6 +72,16 @@ h3{font-size:1.05rem;font-weight:800}
 @media (max-width:899px){.nav{display:none}}
 @media (min-width:900px){.header-cta{margin-inline-start:0;margin-inline-end:0}}
 
+/* هيدر: اللوجو والاسم في منتصف فوق، والبحث واللينكات على الجناب (مش في النص) */
+.header-inner{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;column-gap:10px;
+}
+.header-inner .nav{grid-column:1;grid-row:1;justify-self:start;margin-inline:0}
+.header-inner .brand{grid-column:2;grid-row:1;justify-self:center}
+.header-inner .hsearch{grid-column:3;grid-row:1;justify-self:end}
+
 /* ================= الأزرار ================= */
 .btn{
   border-radius:12px;font-weight:800;font-size:.94rem;
