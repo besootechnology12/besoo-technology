@@ -274,6 +274,35 @@
     paintLinks();
   }
 
+  /* ---------- 3) التمرير الناعم للروابط الداخلية (#) ---------- */
+  function initAnchorScroll() {
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target;
+      while (a && a !== document && !(a.tagName === 'A' && a.getAttribute('href'))) a = a.parentNode;
+      if (!a || a === document) return;
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '#' || href.length < 2) return;
+      var id = href.slice(1);
+      var target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      var hdr = document.querySelector('.site-header');
+      var off = (hdr ? hdr.getBoundingClientRect().height : 0) + 16;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var top = Math.round(target.getBoundingClientRect().top + y - off);
+      if (top < 0) top = 0;
+      if ('scrollBehavior' in document.documentElement.style) {
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      } else {
+        window.scrollTo(0, top);
+      }
+      if (history.replaceState) {
+        try { history.replaceState(null, '', '#' + id); } catch (err) {}
+      }
+    }, false);
+  }
+
   /* ---------- 4) السنة في الفوتر ---------- */
   function paintYear() {
     var y = document.getElementById('year');
@@ -330,6 +359,7 @@
     paintYear();
     initIntro();
     revealOnScroll();
+    initAnchorScroll();
     document.documentElement.classList.add('js-ready');
   }
 
