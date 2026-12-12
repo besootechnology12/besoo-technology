@@ -1,11 +1,11 @@
 /* بيسو تكنولوجي — service worker للإشعارات والتطبيق
-   نسخة الكاش: besoo-2026-12-12b
+   نسخة الكاش: besoo-2026-12-12e
    سياسة التحديث: صفحات HTML والجافاسكريبت والستايل = الشبكة أولاً (network-first)
    والصور والخطوط = الكاش أولاً مع تحديث في الخلفية. */
-var VERSION = 'besoo-2026-12-12b';
+var VERSION = 'besoo-2026-12-12e';
 var SHELL = [
-  'assets/img/logo-192.png',
-  'assets/img/favicon-32.png'
+  'assets/img/icon-192.png?v=20261212e',
+  'assets/img/favicon-32.png?v=20261212e'
 ];
 
 self.addEventListener('install', function (event) {
