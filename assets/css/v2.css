@@ -693,7 +693,7 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 
 /* لوحة الطلبات (أدمن) */
 .admin-tools{display:flex;gap:8px;flex-wrap:wrap}
-.adm-filters{display:grid;grid-template-columns:1fr 200px;gap:10px;margin:16px 0}
+.adm-filters{display:grid;grid-template-columns:1fr 200px auto;align-items:center;gap:10px;margin:16px 0}
 .adm-filters .pay-input{width:100%}
 @media (max-width:560px){ .adm-filters{grid-template-columns:1fr} }
 .adm-list{display:flex;flex-direction:column;gap:12px}
