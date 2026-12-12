@@ -28,17 +28,17 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#07070A">
-<link rel="icon" href="favicon.ico?v=20261212ze" sizes="any">
-<link rel="icon" href="assets/img/favicon.ico?v=20261212ze" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png?v=20261212ze">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261212ze">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=20261212ze">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261212ze">
+<link rel="icon" href="favicon.ico?v=20261212zf" sizes="any">
+<link rel="icon" href="assets/img/favicon.ico?v=20261212zf" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png?v=20261212zf">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261212zf">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=20261212zf">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261212zf">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261212ze">
-<link rel="stylesheet" href="assets/css/pay.css?v=20261212ze">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261212ze">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261212zf">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261212zf">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261212zf">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -116,8 +116,8 @@
 
           <div class="pay-step pay-step--key"><span class="pay-step__n">1</span> آيدي اللاعب (Player ID)</div>
           <div class="pay-field-wrap">
-            <label class="pay-label" for="playerId">آيدي حسابك في اللعبة
-              <small>تجد الآيدي داخل اللعبة في صفحة البروفايل أسفل الاسم. اكتب <b class="hl">الأرقام فقط</b>.</small>
+            <label class="pay-label" for="playerId">آيدي حسابك
+              <small>من صفحة البروفايل داخل اللعبة — أرقام فقط.</small>
             </label>
             <input class="field pay-input" id="playerId" name="playerId" type="text" inputmode="numeric" autocomplete="off" placeholder="512345678" maxlength="15" aria-describedby="playerId-err">
             <p class="pay-field-err" id="playerId-err" hidden></p>
@@ -125,7 +125,7 @@
 
           <div class="pay-field-wrap">
             <label class="pay-step pay-step--key" for="customerPhone"><span class="pay-step__n">2</span> رقم المحفظة الذي ستحوّل منه</label>
-            <small class="pay-label__note">اكتب رقم الكاش نفسه الذي ستحوّل منه، ليطابق التحويل طلبك تلقائيًا.</small>
+            <small class="pay-label__note">نفس الرقم الذي ستحوّل منه.</small>
             <input class="field pay-input" id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="مثال: 01012345678" maxlength="16" aria-describedby="customerPhone-err">
             <p class="pay-field-err" id="customerPhone-err" hidden></p>
           </div>
@@ -141,7 +141,7 @@
               <div class="pay-row"><span>آيدي اللاعب</span><span class="ltr" id="cf-player">—</span></div>
               <div class="pay-row"><span>ستحوّل من</span><span class="ltr" id="cf-phone">—</span></div>
             </div>
-            <p class="pay-confirm__note">راجع البيانات قبل الإرسال. لو فيه حاجة غلط، اضغط «تعديل» وارجع للفورم بنفس ما كتبته.</p>
+            <p class="pay-confirm__note">راجع بياناتك، وإن كان فيها خطأ اضغط «تعديل».</p>
             <div class="pay-actions">
               <button class="btn btn--ghost" id="cf-back" type="button">تعديل</button>
               <button class="btn btn--primary" id="cf-go" type="button">تأكيد الطلب</button>
@@ -152,7 +152,6 @@
             <svg class="btn__ic" aria-hidden="true"><use href="#i-bolt"/></svg>
             تأكيد الطلب
           </button>
-          <p class="pay-hint">لا يوجد دفع الآن — بعد التأكيد يظهر المبلغ والرقم.</p>
         </form>
       </div>
 
@@ -249,8 +248,8 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261212ze"></script>
-<script src="assets/js/pay.js?v=20261212ze"></script>
+<script src="assets/js/config.js?v=20261212zf"></script>
+<script src="assets/js/pay.js?v=20261212zf"></script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
@@ -260,7 +259,7 @@
   <a href="orders.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
 </nav>
 
-<script src="assets/js/v2.js?v=20261212ze" defer></script>
-<script src="assets/js/sw-boot.js?v=20261212ze"></script>
+<script src="assets/js/v2.js?v=20261212zf" defer></script>
+<script src="assets/js/sw-boot.js?v=20261212zf"></script>
 </body>
 </html>
