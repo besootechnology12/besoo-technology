@@ -70,7 +70,7 @@ window.BESOO = {
     {
       id: 'other-games',
       name: 'ألعاب أخرى',
-      tagline: 'شحن ألعاب وباقات داخل التطبيقات حسب الطلب',
+      tagline: 'شحن ألعاب وخدمات داخل التطبيقات حسب الطلب',
       logo: '',
       icon: 'i-gamepad',
       unit: '',

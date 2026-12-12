@@ -114,8 +114,40 @@
 .pay-amount__label{font-size:.8rem;color:var(--muted);font-weight:700;margin:0 0 4px}
 .pay-amount__value{font-size:2.2rem;font-weight:900;color:var(--yellow);line-height:1.1;margin:0}
 .pay-amount__value small{font-size:.9rem;font-weight:800;color:var(--text);margin-inline-start:4px}
-.pay-amount__to{font-size:.86rem;color:#D8D8DE;margin:8px 0 0}
-.pay-amount__to b{direction:ltr;display:inline-block;letter-spacing:1px;color:#fff}
+.pay-amount__label b{color:var(--yellow)}
+
+/* صندوق التحويل: الرقم هو البطل */
+.pay-to-box{
+  margin:14px 0 0;padding:14px 16px;border-radius:16px;
+  border:1px solid rgba(255,214,10,.34);
+  background:linear-gradient(160deg,rgba(255,214,10,.10),rgba(255,214,10,.02));
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+}
+.pay-to-box__cap{font-size:.78rem;font-weight:800;color:#E9E9F0;letter-spacing:.2px}
+.pay-to-box__num{
+  direction:ltr;unicode-bidi:isolate;
+  font-family:"Cairo",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:clamp(1.5rem,7vw,2rem);font-weight:900;color:#fff;
+  letter-spacing:.09em;line-height:1.15;
+  padding:6px 10px;border-radius:12px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.10);
+  word-break:keep-all;white-space:nowrap;
+}
+.pay-to-box .pay-copy{margin-top:2px}
+.pay-how{
+  list-style:none;counter-reset:how;margin:14px 0 0;padding:0;
+  display:grid;gap:8px;text-align:start;
+}
+.pay-how li{
+  counter-increment:how;position:relative;padding-inline-start:30px;
+  font-size:.84rem;color:var(--muted);line-height:1.6;
+}
+.pay-how li::before{
+  content:counter(how);position:absolute;inset-inline-start:0;top:1px;
+  width:21px;height:21px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:900;color:#0A0A0C;background:var(--yellow);
+}
 
 .pay-copy{
   display:inline-flex;align-items:center;gap:6px;

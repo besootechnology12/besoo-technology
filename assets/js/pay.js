@@ -97,7 +97,7 @@
     beep();
     if (!canNotify()) return;
     try {
-      var body = 'الباقة: ' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') +
+      var body = 'الخدمة: ' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') +
         ' · المبلغ: ' + fmtMoney(order.amount) + ' ' + CURRENCY +
         ' · رقم الطلب: ' + order.id;
       new Notification('تم تأكيد دفعك', { body: body, tag: 'besoo-' + order.id, icon: 'assets/img/logo-192.png' });
@@ -222,11 +222,34 @@
     }
   }
 
+  /* تصفير حالة الدفع والتحويل القديمة — بيتنادى لما الباقة تتغير */
+  function resetPayState() {
+    state.order = null;
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    try { sessionStorage.removeItem('besoo_order'); } catch (e) {}
+    hide($('pay-panel'));
+    hide($('pay-paid'));
+    hide($('track-card'));
+    var st = $('pay-status');
+    if (st) { st.className = 'pay-status pay-status--wait'; st.hidden = false; }
+    var stt = $('pay-status-text');
+    if (stt) stt.textContent = 'في انتظار التحويل… اترك الصفحة مفتوحة، يتم تحديث الحالة تلقائيًا.';
+    var steps = $('pay-steps');
+    if (steps) steps.innerHTML = '';
+    var rows = $('pay-rows');
+    if (rows) rows.innerHTML = '';
+    hideConfirm();
+    showError('');
+    show($('pay-form-card'));
+  }
+
   function selectPack(uc, silent) {
     var found = null;
     state.packs.forEach(function (p) { if (String(p.uc) === String(uc) && p.price > 0) found = p; });
     if (!found) return;
+    var changed = state.selected != null && String(state.selected) !== String(found.uc);
     state.selected = found.uc;
+    if (changed) resetPayState();
     var inputs = document.querySelectorAll('.pay-pack');
     Array.prototype.forEach.call(inputs, function (el) {
       var input = el.querySelector('input');
@@ -453,7 +476,7 @@
     ev.preventDefault();
     showError('');
 
-    if (!state.selected) return showError('اختر باقة أولًا.');
+    if (!state.selected) return showError('اختر خدمة أولًا.');
     var f = refreshForm();
     if (!f.pidOk || !f.phoneOk) return showError('راجع البيانات المكتوبة قبل تأكيد الطلب.');
     showConfirm(f);
@@ -499,6 +522,13 @@
   }
 
   /* ---------- تعليمات الدفع ---------- */
+  /* 01070670395 → 0107 067 0395 (للعرض بس؛ النسخ بيكون أرقام صافية) */
+  function fmtPayTo(v) {
+    var d = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    if (d.length !== 11) return String(v == null ? '' : v);
+    return d.slice(0, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7);
+  }
+
   function showPanel(order) {
     hide($('pay-form-card'));
     hide($('pay-paid'));
@@ -507,7 +537,7 @@
     show($('pay-panel'));
 
     $('pay-amount').innerHTML = fmtMoney(order.amount || order.amountText) + ' <small>' + CURRENCY + '</small>';
-    $('pay-to').textContent = order.payTo || state.payTo || '—';
+    $('pay-to').textContent = fmtPayTo(order.payTo || state.payTo || '—');
     $('row-pack').textContent = (order.name ? order.name + ' — ' : '') + order.uc + ' UC';
     $('row-player').textContent = order.playerId || '—';
     $('row-phone').textContent = order.phone || '—';
@@ -659,7 +689,7 @@
     var payTo = state.payTo;
     if (wrap && payTo && (order.status === 'pending' || order.status === 'review')) {
       var slot = $('track-payto');
-      if (slot) slot.textContent = payTo;
+      if (slot) slot.textContent = fmtPayTo(payTo);
       show(wrap);
     } else if (wrap) {
       hide(wrap);
@@ -667,7 +697,7 @@
 
     var rows = $('track-rows');
     rows.innerHTML =
-      '<div class="pay-row"><span>الباقة</span><span>' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') + '</span></div>' +
+      '<div class="pay-row"><span>الخدمة</span><span>' + order.uc + ' UC' + (order.name ? ' — ' + order.name : '') + '</span></div>' +
       '<div class="pay-row"><span>المبلغ</span><span>' + fmtMoney(order.amount) + ' ' + CURRENCY + '</span></div>' +
       '<div class="pay-row"><span>رقم الطلب</span><span>' + order.id + '</span></div>';
 
@@ -686,9 +716,9 @@
         if (!d || !d.ok || !d.payTo) return;
         state.payTo = d.payTo;
         var slot = $('pay-to');
-        if (slot && slot.textContent && slot.textContent !== '—') slot.textContent = d.payTo;
+        if (slot && slot.textContent && slot.textContent !== '—') slot.textContent = fmtPayTo(d.payTo);
         var tslot = $('track-payto');
-        if (tslot && tslot.textContent) tslot.textContent = d.payTo;
+        if (tslot && tslot.textContent) tslot.textContent = fmtPayTo(d.payTo);
       })
       .catch(function () {});
   }
@@ -722,20 +752,20 @@
     var box = $('track-status');
     if (box) box.className = 'pay-status pay-status--bad';
     var txt = $('track-status-text');
-    if (txt) txt.textContent = 'لا يوجد طلب بهذا الكود. تأكد من الرابط، أو ابدأ طلبًا جديدًا من صفحة الباقات.';
+    if (txt) txt.textContent = 'لا يوجد طلب بهذا الكود. تأكد من الرابط، أو ابدأ طلبًا جديدًا من صفحة الخدمات.';
   }
 
   /* ---------- نسخ رقم المحفظة ---------- */
   var copyBtn = $('copy-payto');
   if (copyBtn) {
     copyBtn.addEventListener('click', function () {
-      var txt = $('pay-to').textContent.trim();
-      if (!txt || txt === '—') return;
+      var txt = ($('pay-to').textContent || '').replace(/[^0-9]/g, '');
+      if (!txt) return;
       var done = function () {
-        copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> تم النسخ';
+        copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> تم النسخ ✓';
         setTimeout(function () {
           copyBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم';
-        }, 1800);
+        }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(done).catch(function () {});
@@ -752,13 +782,13 @@
   var copyTrack = $('copy-track-payto');
   if (copyTrack) {
     copyTrack.addEventListener('click', function () {
-      var txt = (($('track-payto') || {}).textContent || '').trim();
-      if (!txt || txt === '—') return;
+      var txt = (($('track-payto') || {}).textContent || '').replace(/[^0-9]/g, '');
+      if (!txt) return;
       var done = function () {
-        copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> تم النسخ';
+        copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> تم النسخ ✓';
         setTimeout(function () {
           copyTrack.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg> نسخ الرقم';
-        }, 1800);
+        }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(done).catch(function () {});
@@ -831,10 +861,16 @@
       }
       refreshStoredOrders();
 
-      // لو رجع للصفحة وعنده طلب لسه مستني
+      // لو رجع للصفحة وعنده طلب لسه مستني — بشرط إنه يكون نفس الباقة المطلوبة،
+      // عشان حالة الدفع القديمة ما تظهرش على باقة تانية
       try {
         var saved = JSON.parse(sessionStorage.getItem('besoo_order') || 'null');
-        if (saved && saved.id && Date.now() < saved.expiresAt) showPanel(saved);
+        var samePack = !wantUc || (saved && String(saved.uc) === String(wantUc));
+        if (saved && saved.id && Date.now() < saved.expiresAt && samePack) {
+          showPanel(saved);
+        } else if (saved && !samePack) {
+          sessionStorage.removeItem('besoo_order');
+        }
       } catch (e) {}
     })
     .catch(function () {

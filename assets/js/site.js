@@ -224,7 +224,7 @@
       var logo = g.logo
         ? '<img class="game-card__logo" src="' + g.logo + '" alt="' + g.name + '" width="116" height="116" loading="lazy" decoding="async">'
         : '<span class="game-card__logo game-card__logo--ph" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#' + (g.icon || 'i-bolt') + '"/></svg></span>';
-      var cta = (g.contactOnly || !(g.packs && g.packs.length)) ? 'تواصل معنا للطلب' : 'اعرض الباقات';
+      var cta = (g.contactOnly || !(g.packs && g.packs.length)) ? 'تواصل معنا للطلب' : 'اعرض الأسعار';
       return '<a class="game-card" href="game.html?game=' + g.id + '">' + logo +
         '<span class="game-card__name">' + g.name + '</span>' +
         (g.tagline ? '<span class="game-card__tag">' + g.tagline + '</span>' : '') +
@@ -249,7 +249,7 @@
     var hasPacks = g.packs && g.packs.length;
     if (!hasPacks) {
       host.innerHTML = '<div class="packs__empty">' +
-        '<p>هذه الخدمة تُطلب بالتواصل المباشر، ولا توجد لها باقات ثابتة منشورة بعد.</p>' +
+        '<p>هذه الخدمة تُطلب بالتواصل المباشر، ولا توجد لها أسعار ثابتة منشورة بعد.</p>' +
         '<a class="btn btn--support" href="https://t.me/BesooSocial" data-link="support">' +
         '<svg class="btn__ic" aria-hidden="true"><use href="#i-tg"/></svg> تواصل معنا للطلب</a></div>';
       paintLinks();
@@ -260,7 +260,7 @@
       var price = ok ? '<b>' + fmt(p.price) + '</b><small>' + currency + '</small>'
                      : '<span class="price-pending">غير متاحة الآن</span>';
       var cta = ok
-        ? '<a class="btn btn--primary btn--block" href="https://t.me/BesooSocial" data-link="pay-order" data-uc="' + p.uc + '">اطلب الباقة</a>'
+        ? '<a class="btn btn--primary btn--block" href="https://t.me/BesooSocial" data-link="pay-order" data-uc="' + p.uc + '">اطلب الخدمة</a>'
         : '<a class="btn btn--ghost btn--block" href="https://t.me/BesooSocial" data-link="support" data-notify-uc="' + p.uc + '">أبلغني عند التوفر</a>';
       return '<article class="pack' + (p.hot ? ' pack--hot' : '') + '">' +
         (p.hot ? '<span class="pack__badge">الأفضل مبيعًا</span>' : '') +
