@@ -330,6 +330,39 @@ rsms = await smsPost({ text: 'تم استلام مبلغ 55 جنيه من 010123
 dsms = await rsms.json();
 check('sms matches the pending 55 order', dsms.status === 'matched' && dsms.orderId === 'dddd3333eeee4444ffff', JSON.stringify(dsms));
 
+/* 36) سجل الرسايل القديم من سيرفر الدفع (smslog:) بيظهر في نفس القسم */
+await env.ORDERS.put('smslog:000000000000001:abcd', JSON.stringify({
+  verdict: 'no_matching_order', from: 'VF-CASH', at: now - 5000,
+  parsed: { ok: true, amountCents: 275000, senderPhone: '01299998888', reference: '777000111' },
+}));
+await env.ORDERS.put('smslog:000000000000002:efgh', JSON.stringify({
+  verdict: 'paid', orderId: 'ssss1111tttt2222uuuu', from: 'VF-CASH', at: now - 9000,
+  parsed: { ok: true, amountCents: 54900, senderPhone: '01277778888', reference: '111222333' },
+}));
+rsms = await call('/api/admin/sms', '4.5.6.1', { 'x-admin-key': ADMIN_KEY });
+dsms = await rsms.json();
+check('legacy smslog rows merged into admin list', dsms.messages.some((m) => m.id.indexOf('smslog:') === 0), String(dsms.count));
+check('legacy paid row shows as matched', dsms.messages.some((m) => m.id.indexOf('smslog:') === 0 && m.status === 'matched' && m.orderId === 'ssss1111tttt2222uuuu'));
+check('legacy row keeps amount + wallet', dsms.messages.some((m) => m.parsed && m.parsed.amount === 2750 && (m.parsed.wallets || []).indexOf('01299998888') !== -1));
+
+/* 37) ربط يدوي لسجل قديم */
+const legacyOrder = order('llll1111kkkk2222jjjj', '01299998888', '516677889', 3850, 2750, now - 20000, 'pending');
+await env.ORDERS.put(`order:${legacyOrder.id}`, JSON.stringify(legacyOrder));
+rsms = await post('/api/admin/sms/link', { smsId: 'smslog:000000000000001:abcd', orderId: legacyOrder.id }, { 'x-admin-key': ADMIN_KEY });
+dsms = await rsms.json();
+check('manual link on legacy row ok', rsms.status === 200 && dsms.ok && dsms.message.verdict === 'paid_manual', JSON.stringify(dsms).slice(0, 160));
+stored = JSON.parse(await env.ORDERS.get(`order:${legacyOrder.id}`));
+check('legacy manual link marks order paid', stored.status === 'paid');
+rsms = await call('/api/admin/sms', '4.5.6.2', { 'x-admin-key': ADMIN_KEY });
+dsms = await rsms.json();
+check('linked legacy row now shows matched', dsms.messages.some((m) => m.id === 'smslog:000000000000001:abcd' && m.status === 'matched' && m.matchMode === 'manual'));
+
+/* 38) التكرار عبر المسارين: رقم عملية اتسجل من سيرفر الدفع قبل كده */
+await env.ORDERS.put('ref:333444555', 'unmatched', { expirationTtl: 3600 });
+rsms = await smsPost({ text: 'تم تحويل مبلغ 55 جنيه من محفظة 01012345678 رقم العملية 333444555', from: 'VF-CASH' });
+dsms = await rsms.json();
+check('ref already seen on the payments worker -> duplicate', dsms.status === 'duplicate', JSON.stringify(dsms));
+
 /* 20) تتبع بكود الطلب اتشال خالص */
 r = await call('/api/my-order?id=aaaa1111bbbb2222cccc', '5.5.5.5');
 check('my-order endpoint removed -> 404', r.status === 404);

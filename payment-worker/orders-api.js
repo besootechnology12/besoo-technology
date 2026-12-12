@@ -747,6 +747,10 @@ async function handleSmsIngest(env, request, url) {
   /* تكرار: نفس النص، أو نفس رقم العملية */
   let dupOf = await env.ORDERS.get('smshash:' + hash);
   if (!dupOf && parsed.ref) dupOf = await env.ORDERS.get('smsref:' + parsed.ref);
+  if (!dupOf && parsed.ref) {
+    const legacy = await env.ORDERS.get('ref:' + parsed.ref);
+    if (legacy && /^[a-z0-9]{8,40}$/.test(legacy)) dupOf = legacy;
+  }
 
   const record = {
     id: smsId,
@@ -781,7 +785,10 @@ async function handleSmsIngest(env, request, url) {
 
   await env.ORDERS.put('sms:' + smsId, JSON.stringify(record));
   await env.ORDERS.put('smshash:' + hash, smsId);
-  if (parsed.ref) await env.ORDERS.put('smsref:' + parsed.ref, smsId);
+  if (parsed.ref) {
+    await env.ORDERS.put('smsref:' + parsed.ref, smsId);
+    await env.ORDERS.put('ref:' + parsed.ref, record.orderId || 'unmatched', { expirationTtl: 180 * 86400 });
+  }
 
   return jsonOut(
     {
@@ -818,10 +825,65 @@ async function listSms(env, limit) {
   return out;
 }
 
+/**
+ * سجل الرسايل اللي سيرفر الدفع (besoo-payments) بيكتبه تحت smslog:.
+ * بنعرضه في نفس القسم عشان أي رسالة وصلت من أي مسار تبان في مكان واحد.
+ */
+async function listLegacySms(env, limit) {
+  const keys = [];
+  let cursor = null;
+  do {
+    const page = await env.ORDERS.list({ prefix: 'smslog:', limit: SCAN_PAGE, cursor });
+    for (const k of page.keys) keys.push(k.name);
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor && keys.length < 5000);
+  keys.sort().reverse();
+  const out = [];
+  for (const name of keys.slice(0, limit)) {
+    const raw = await env.ORDERS.get(name);
+    if (!raw) continue;
+    let e;
+    try { e = JSON.parse(raw); } catch (err) { continue; }
+    const p = e.parsed || {};
+    const status =
+      e.verdict === 'paid' || e.verdict === 'paid_manual' ? 'matched'
+        : e.verdict === 'duplicate_reference' ? 'duplicate'
+          : 'unmatched';
+    let text = String(e.content || '');
+    if (!text && e.orderId) {
+      const oRaw = await env.ORDERS.get('order:' + e.orderId);
+      if (oRaw) {
+        try { text = String(((JSON.parse(oRaw) || {}).sms || {}).raw || ''); } catch (err) {}
+      }
+    }
+    out.push({
+      id: name,
+      raw: text,
+      from: e.from || '',
+      receivedAt: e.at || 0,
+      gotAt: e.at || 0,
+      parsed: {
+        amount: p.amountCents != null ? p.amountCents / 100 : null,
+        wallets: p.senderPhone ? [p.senderPhone] : [],
+        ref: p.reference || null,
+      },
+      status,
+      orderId: e.orderId || null,
+      matchMode: e.verdict === 'paid_manual' ? 'manual' : status === 'matched' ? 'auto' : null,
+      matchedAt: e.at || 0,
+      verdict: e.verdict || '',
+      source: 'payments',
+    });
+  }
+  return out;
+}
+
 async function handleAdminSms(env, request) {
   const h = cors(env, request);
   if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
-  const messages = await listSms(env, SMS_LIST_MAX);
+  const mine = await listSms(env, SMS_LIST_MAX);
+  const legacy = await listLegacySms(env, SMS_LIST_MAX);
+  const messages = mine.concat(legacy).sort((a, b) => b.receivedAt - a.receivedAt).slice(0, SMS_LIST_MAX);
   const counts = { matched: 0, unmatched: 0, duplicate: 0 };
   messages.forEach((m) => { counts[m.status] = (counts[m.status] || 0) + 1; });
   const payTo = await getPayTo(env);
@@ -837,10 +899,12 @@ async function handleAdminSmsLink(env, request) {
 
   const smsId = String(body.smsId || '').trim();
   const orderId = String(body.orderId || '').trim();
-  if (!/^[a-z0-9\-]{6,80}$/.test(smsId)) return jsonOut({ ok: false, error: 'bad_sms_id' }, 400, h);
+  if (!/^[a-z0-9:\-]{6,90}$/.test(smsId)) return jsonOut({ ok: false, error: 'bad_sms_id' }, 400, h);
   if (!/^[a-z0-9]{8,40}$/.test(orderId)) return jsonOut({ ok: false, error: 'bad_id' }, 400, h);
 
-  const smsRaw = await env.ORDERS.get('sms:' + smsId);
+  const isLegacy = smsId.indexOf('smslog:') === 0;
+  const smsKey = isLegacy ? smsId : 'sms:' + smsId;
+  const smsRaw = await env.ORDERS.get(smsKey);
   if (!smsRaw) return jsonOut({ ok: false, error: 'sms_not_found' }, 404, h);
   const orderRaw = await env.ORDERS.get('order:' + orderId);
   if (!orderRaw) return jsonOut({ ok: false, error: 'not_found' }, 404, h);
@@ -850,14 +914,23 @@ async function handleAdminSmsLink(env, request) {
   try { sms = JSON.parse(smsRaw); order = JSON.parse(orderRaw); } catch (e) { return jsonOut({ ok: false, error: 'not_found' }, 404, h); }
 
   const now = Date.now();
-  markPaid(order, now, sms.parsed && sms.parsed.ref, smsId);
+  const ref = (sms.parsed && sms.parsed.ref) || (isLegacy ? null : null);
+  markPaid(order, now, ref, smsId);
   await env.ORDERS.put('order:' + order.id, JSON.stringify(order));
+  if (ref) await env.ORDERS.put('ref:' + ref, order.id, { expirationTtl: 180 * 86400 });
 
-  sms.status = 'matched';
-  sms.orderId = order.id;
-  sms.matchMode = 'manual';
-  sms.matchedAt = now;
-  await env.ORDERS.put('sms:' + smsId, JSON.stringify(sms));
+  if (isLegacy) {
+    sms.verdict = 'paid_manual';
+    sms.orderId = order.id;
+    sms.at = sms.at || now;
+    await env.ORDERS.put(smsKey, JSON.stringify(sms), { expirationTtl: 30 * 86400 });
+  } else {
+    sms.status = 'matched';
+    sms.orderId = order.id;
+    sms.matchMode = 'manual';
+    sms.matchedAt = now;
+    await env.ORDERS.put(smsKey, JSON.stringify(sms));
+  }
 
   return jsonOut({ ok: true, message: sms, order: adminView(order, now) }, 200, h);
 }
