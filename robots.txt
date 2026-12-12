@@ -1,2 +1,7 @@
 User-agent: *
 Allow: /
+
+Disallow: /admin.html
+Disallow: /payment-worker/
+
+Sitemap: https://besootechnology12.github.io/besoo-technology/sitemap.xml
