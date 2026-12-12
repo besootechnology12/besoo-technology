@@ -1,14 +1,22 @@
 /* بيسو تكنولوجي — service worker للإشعارات والتطبيق
-   نسخة الكاش: besoo-2026-12-12k
-   سياسة التحديث: صفحات HTML والجافاسكريبت والستايل = الشبكة أولاً (network-first)
-   والصور والخطوط = الكاش أولاً مع تحديث في الخلفية. */
-var VERSION = 'besoo-2026-12-12k';
+   نسخة الكاش: besoo-2026-12-12m
+   سياسة التحديث:
+   - صفحات HTML والجافاسكريبت والستايل: الشبكة أولاً وبـ no-store، والكاش للطوارئ بس (لما النت يقطع).
+   - الصور والأيقونات والخطوط: الكاش أولاً مع تحديث في الخلفية، وكلها بباراميتر نسخة.
+   - أي نسخة جديدة بتاخد اسم كاش جديد، وتمسح القديم، وتاخد السيطرة على طول،
+     وتبعت للتابات المفتوحة رسالة تحديث عشان الصفحة تعمل تحديث لوحدها مرة واحدة. */
+var VERSION = 'besoo-2026-12-12m';
 var SHELL = [
-  'assets/img/icon-192.png?v=20261212k',
-  'assets/img/favicon-32.png?v=20261212k'
+  'assets/img/icon-192.png?v=20261212m',
+  'assets/img/favicon-32.png?v=20261212m',
+  'favicon.ico?v=20261212m'
 ];
 
+/* هل كان فيه نسخة قديمة شغالة؟ (لو أول تنصيب، مفيش داعي نعمل reload للصفحة) */
+var hadController = false;
+
 self.addEventListener('install', function (event) {
+  try { hadController = Boolean(self.registration && self.registration.active); } catch (e) {}
   self.skipWaiting();
   event.waitUntil(
     caches.open(VERSION).then(function (cache) {
@@ -27,20 +35,34 @@ self.addEventListener('activate', function (event) {
       }));
     }).then(function () {
       return self.clients.claim();
+    }).then(function () {
+      /* نبلّغ التابات المفتوحة إن فيه نسخة جديدة — بس لو دي ترقية مش أول تنصيب */
+      if (!hadController) return;
+      return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+        list.forEach(function (c) {
+          try { c.postMessage({ type: 'besoo:update', version: VERSION }); } catch (e) {}
+        });
+      });
     }).catch(function () {})
   );
 });
 
-/* إشعار بأن فيه نسخة جديدة مفتوحة في التابات */
-function tellClients() {
-  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-    list.forEach(function (c) { try { c.postMessage({ type: 'besoo-sw-ready', version: VERSION }); } catch (e) {} });
-  }).catch(function () {});
+/* طلبات الصفحات نفسها (تنقل بين الصفحات) */
+function isDocument(req, url) {
+  if (req.mode === 'navigate') return true;
+  if (req.destination === 'document') return true;
+  if (url.pathname.endsWith('/') || /\.html$/i.test(url.pathname)) return true;
+  var accept = req.headers.get('accept') || '';
+  return accept.indexOf('text/html') !== -1;
 }
 
-function isFreshFirst(url) {
-  if (url.pathname.endsWith('/')) return true;
-  return /\.(?:html|css|js)$/i.test(url.pathname);
+function isCode(url) {
+  return /\.(?:js|css|json|webmanifest)$/i.test(url.pathname);
+}
+
+/* بنخزن الأصول بس: صور وخطوط وأيقونات — مش الصفحات ولا الكود */
+function isAsset(url) {
+  return /\.(?:png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf)$/i.test(url.pathname);
 }
 
 function putInCache(req, res) {
@@ -58,30 +80,47 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  /* HTML / JS / CSS: نجيب من الشبكة الأول دايمًا، والكاش للطوارئ بس */
-  if (req.mode === 'navigate' || isFreshFirst(url)) {
+  /* 1) صفحات HTML: من الشبكة دايمًا بدون كاش، والكاش للطوارئ فقط */
+  if (isDocument(req, url)) {
     event.respondWith(
-      fetch(req, { cache: 'no-store' }).then(function (res) {
-        putInCache(req, res);
-        return res;
-      }).catch(function () {
+      fetch(req, { cache: 'no-store', credentials: 'same-origin' }).catch(function () {
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match('index.html') || Response.error();
+        });
+      })
+    );
+    return;
+  }
+
+  /* 2) JS/CSS/JSON: من الشبكة دايمًا بدون كاش */
+  if (isCode(url)) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' }).catch(function () {
         return caches.match(req).then(function (hit) { return hit || Response.error(); });
       })
     );
     return;
   }
 
-  /* الصور والخطوط: الكاش أسرع، مع تحديث في الخلفية */
-  event.respondWith(
-    caches.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        putInCache(req, res);
-        return res;
-      });
-      if (hit) { net.catch(function () {}); return hit; }
-      return net.catch(function () { return Response.error(); });
-    })
-  );
+  /* 3) الأصول (صور/خطوط/أيقونات): الكاش أسرع، مع تحديث في الخلفية */
+  if (isAsset(url)) {
+    event.respondWith(
+      caches.match(req).then(function (hit) {
+        var net = fetch(req).then(function (res) {
+          putInCache(req, res);
+          return res;
+        });
+        if (hit) { net.catch(function () {}); return hit; }
+        return net.catch(function () { return Response.error(); });
+      })
+    );
+    return;
+  }
+
+  /* 4) أي حاجة تانية: شبكة أولاً */
+  event.respondWith(fetch(req).catch(function () {
+    return caches.match(req).then(function (hit) { return hit || Response.error(); });
+  }));
 });
 
 self.addEventListener('message', function (event) {
@@ -124,5 +163,3 @@ self.addEventListener('notificationclick', function (event) {
     })
   );
 });
-
-tellClients();
