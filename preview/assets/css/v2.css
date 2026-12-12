@@ -723,6 +723,41 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 }
 .pill--executing{background:rgba(90,160,255,.16);color:#9CC4FF}
 .pill--delivered{background:rgba(37,211,102,.16);color:#8CF0B4}
+.pill--sms-matched{background:rgba(37,211,102,.16);color:#8CF0B4}
+.pill--sms-unmatched{background:rgba(255,90,90,.14);color:#FF9B9B}
+.pill--sms-duplicate{background:rgba(255,214,10,.14);color:#FFE97A}
+
+/* إعدادات لوحة الأدمن */
+.adm-settings{
+  display:grid;gap:10px;margin:16px 0;padding:14px 16px;
+  border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02);
+}
+.adm-settings__text b{display:block;font-size:.92rem;margin-bottom:4px}
+.adm-settings__text span{display:block;font-size:.8rem;color:var(--muted);line-height:1.6}
+.adm-settings__row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.adm-settings__row .pay-input{flex:1 1 190px;min-width:0;max-width:260px}
+
+/* رسايل فودافون كاش */
+.adm-sms{margin-top:26px}
+.adm-sms__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.adm-sms__head b{font-size:1rem;font-weight:900}
+.adm-sms__stats{font-size:.78rem;color:var(--muted)}
+.adm-sms__list{display:flex;flex-direction:column;gap:10px}
+.sms-row{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 14px}
+.sms-row--unmatched{border-color:rgba(255,90,90,.28)}
+.sms-row__top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sms-row__date{font-size:.76rem;color:var(--muted)}
+.sms-row__grid{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.82rem}
+.sms-row__grid span{color:var(--muted)}
+.sms-row__grid b{font-weight:800;overflow-wrap:anywhere}
+.sms-row__raw{margin:10px 0 0;font-size:.74rem;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.sms-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.sms-link__select{min-width:0;flex:1 1 200px;font-size:.8rem}
+.sms-note{font-size:.78rem;color:var(--muted)}
+@media (max-width:560px){
+  .sms-row__grid{grid-template-columns:1fr}
+  .sms-row__grid span{margin-top:4px}
+}
 
 /* =========================================================
    لمسة الدخول — تصميم بس (مفيش أي نص جديد)

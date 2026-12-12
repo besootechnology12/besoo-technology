@@ -16,12 +16,18 @@
  *  - الحذف من اللوحة بيخفي الطلب من لوحة الأدمن بس (adminHidden)،
  *    والطلب بيفضل زي ما هو للعميل في «طلباتي». الاسترجاع بنفس
  *    المسار مع { restore: true }.
+ *  - رسايل فودافون كاش: /api/sms/ingest (POST، محمي بمفتاح SMS_KEY)
+ *    بيستقبل نص الرسالة من تطبيق تحويل SMS، يفكها (مبلغ + محفظة +
+ *    رقم مرجعي)، ويطابقها مع طلب «قيد المراجعة» بنفس رقم المحفظة
+ *    ونفس المبلغ فيعلّمه مدفوع. كل رسالة بتتخزن خام مع حالتها
+ *    (matched / unmatched / duplicate)، والتكرار بيتفلتر برقم
+ *    المرجع وببصمة النص. الأدمن يقدر يربط رسالة يدوي.
  *  - حد للمحاولات: 30 طلب في الساعة لكل IP، و60 لكل رقم، وطلبات
  *    نفس الرقم من نفس الـ IP خلال 40 ثانية مش بتتحسب (تحديث تلقائي).
  * ============================================================
  */
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 
 const RL_WINDOW_MIN = 60;      // نافذة حد المحاولات (دقيقة)
 const RL_MAX_PER_IP = 30;      // أقصى محاولات من نفس الـ IP في النافذة
@@ -560,6 +566,331 @@ async function pushNewOrders(env, now) {
 }
 
 /* ============================================================
+   5c) رسايل فودافون كاش (SMS Forwarder)
+   ============================================================ */
+
+const SMS_RAW_MAX = 2000;
+const SMS_LIST_MAX = 200;
+const SMS_KEY_MAX = 200;
+
+const normalizeDigits = (s) =>
+  String(s == null ? '' : s)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\u066B/g, '.')
+    .replace(/\u066C/g, ',');
+
+const WALLET_RE = /0(?:10|11|12|15)[0-9]{8}/g;
+
+/**
+ * فك رسالة فودافون كاش (عربي أو إنجليزي).
+ * بيرجع { amount, amountCents, wallets, ref }.
+ * المبلغ من كلمة «مبلغ/amount» أو من رقم قبل «جنيه/ج.م/EGP/LE».
+ * المحافظ: كل رقم مصري 11 رقم موجود في الرسالة.
+ * المرجع: بعد «رقم/كود العملية» أو «Transaction ID/Ref»، وإلا أطول
+ * رقم مش محفظة ومش المبلغ.
+ */
+function parseVodafoneCash(input) {
+  const text = normalizeDigits(String(input == null ? '' : input)).replace(/\s+/g, ' ');
+  const wallets = [];
+  let m;
+  WALLET_RE.lastIndex = 0;
+  while ((m = WALLET_RE.exec(text))) {
+    if (wallets.indexOf(m[0]) === -1) wallets.push(m[0]);
+  }
+
+  let amount = null;
+  const amountPatterns = [
+    /(?:مبلغ|بمبلغ|بقيمة|قيمة|amount|value|sum)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
+    /([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:جنيه|ج\.?\s*م|egp|le\b|l\.e)/i,
+    /(?:egp|le\b|l\.e|جنيه|ج\.?\s*م)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
+  ];
+  for (const re of amountPatterns) {
+    const mm = text.match(re);
+    if (!mm) continue;
+    const v = Number(String(mm[1]).replace(/,/g, ''));
+    if (isFinite(v) && v > 0) { amount = v; break; }
+  }
+
+  let ref = null;
+  const refRe =
+    /(?:رقم\s*العملية|كود\s*العملية|رقم\s*المرجع|المرجع|transaction\s*(?:id|no\.?|number)?|trx\s*(?:id|no\.?)?|ref(?:erence)?(?:\s*(?:no\.?|number))?)\s*[:\-]?\s*([A-Za-z0-9][A-Za-z0-9\-]{3,31})/i;
+  const rm = text.match(refRe);
+  if (rm) ref = rm[1];
+  if (!ref) {
+    const nums = text.match(/[0-9]{6,32}/g) || [];
+    for (const n of nums) {
+      if (wallets.indexOf(n) !== -1) continue;
+      if (amount != null && Number(n) === Math.round(amount)) continue;
+      ref = n;
+      break;
+    }
+  }
+
+  return { amount, amountCents: amount == null ? null : Math.round(amount * 100), wallets, ref };
+}
+
+async function sha256Hex(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s)));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function keyOk(given, want) {
+  if (!given || !want || given.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= given.charCodeAt(i) ^ want.charCodeAt(i);
+  return diff === 0;
+}
+
+function toMs(v) {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number' && isFinite(v)) return v < 1e12 ? Math.round(v * 1000) : Math.round(v);
+  const n = Number(v);
+  if (isFinite(n) && n > 0) return n < 1e12 ? Math.round(n * 1000) : Math.round(n);
+  const d = Date.parse(String(v));
+  return isFinite(d) ? d : 0;
+}
+
+async function getPayTo(env) {
+  const v = await env.ORDERS.get('config:payTo');
+  const d = digits(v || '');
+  return phoneOk(d) ? d : '';
+}
+
+/** كل الطلبات الخام (مش الـ views) — للمطابقة */
+async function scanRawOrders(env, max = MAX_SCAN) {
+  const out = [];
+  let cursor = null;
+  let scanned = 0;
+  do {
+    const page = await env.ORDERS.list({ prefix: 'order:', limit: SCAN_PAGE, cursor });
+    for (const k of page.keys) {
+      if (scanned >= max) break;
+      scanned += 1;
+      const raw = await env.ORDERS.get(k.name);
+      if (!raw) continue;
+      try { out.push(JSON.parse(raw)); } catch (e) {}
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor && scanned < max);
+  return out;
+}
+
+/**
+ * المطابقة: طلب «pending» لسه ما انتهاش، بنفس رقم محفظة العميل ونفس
+ * المبلغ بالقرش. المطابقة برقم المحفظة أولًا، والمبلغ شرط إضافي —
+ * مش بالمبلغ لوحده عشان مايحصلش خلط بين طلبين بنفس السعر.
+ * لو فيه أكتر من طلب مطابق: الأقدم الأول.
+ */
+async function findPendingMatch(env, parsed, payTo) {
+  if (!parsed.amountCents) return null;
+  const candidates = parsed.wallets.filter((w) => !payTo || w !== payTo);
+  const wallets = candidates.length ? candidates : parsed.wallets;
+  if (!wallets.length) return null;
+
+  const now = Date.now();
+  const orders = await scanRawOrders(env);
+  const hits = orders.filter(
+    (o) =>
+      o &&
+      o.status === 'pending' &&
+      !(now > o.expiresAt) &&
+      wallets.indexOf(digits(o.phone)) !== -1 &&
+      Number(o.amountCents) === parsed.amountCents
+  );
+  if (!hits.length) return null;
+  hits.sort((a, b) => a.createdAt - b.createdAt);
+  return hits[0];
+}
+
+function markPaid(order, now, ref, smsId) {
+  order.status = 'paid';
+  if (!order.paidAt) order.paidAt = now;
+  if (ref) order.paymentRef = String(ref);
+  order.paidBySms = smsId;
+  order.paidAt = order.paidAt || now;
+  return order;
+}
+
+async function handleSmsIngest(env, request, url) {
+  const h = cors(env, request);
+  const want = String(env.SMS_KEY || '');
+  if (!want) return jsonOut({ ok: false, error: 'sms_disabled' }, 503, h);
+  const given = String(request.headers.get('x-sms-key') || url.searchParams.get('key') || '');
+  if (!keyOk(given, want)) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+
+  const raw = await request.text();
+  if (raw.length > 8192) return jsonOut({ ok: false, error: 'too_large' }, 413, h);
+
+  let body = {};
+  const ctype = String(request.headers.get('content-type') || '');
+  if (ctype.indexOf('application/json') !== -1) {
+    try { body = JSON.parse(raw || '{}') || {}; } catch (e) { return jsonOut({ ok: false, error: 'bad_json' }, 400, h); }
+  } else if (ctype.indexOf('application/x-www-form-urlencoded') !== -1) {
+    const sp = new URLSearchParams(raw);
+    body = { text: sp.get('text') || sp.get('message') || sp.get('body') || '', from: sp.get('from') || sp.get('sender') || '', receivedAt: sp.get('receivedAt') || sp.get('ts') || '' };
+  } else {
+    body = { text: raw };
+  }
+
+  const text = String(body.text || body.message || body.body || body.msg || '').trim().slice(0, SMS_RAW_MAX);
+  if (!text) return jsonOut({ ok: false, error: 'empty' }, 400, h);
+
+  const from = digits(body.from || body.sender || url.searchParams.get('from') || '').slice(0, 20);
+  const now = Date.now();
+  const receivedAt = toMs(body.receivedAt || body.ts || body.time) || now;
+  const parsed = parseVodafoneCash(text);
+  const hash = await sha256Hex(from + '|' + text);
+
+  const smsId = `sms-${String(receivedAt).padStart(15, '0')}-${(await sha256Hex(text + from)).slice(0, 6)}`;
+
+  /* تكرار: نفس النص، أو نفس رقم العملية */
+  let dupOf = await env.ORDERS.get('smshash:' + hash);
+  if (!dupOf && parsed.ref) dupOf = await env.ORDERS.get('smsref:' + parsed.ref);
+
+  const record = {
+    id: smsId,
+    raw: text,
+    from,
+    receivedAt,
+    gotAt: now,
+    parsed,
+    status: 'unmatched',
+    orderId: null,
+    matchMode: null,
+    matchedAt: null,
+    dupOf: dupOf || null,
+  };
+
+  if (dupOf) {
+    record.status = 'duplicate';
+    await env.ORDERS.put('sms:' + smsId, JSON.stringify(record));
+    return jsonOut({ ok: true, id: smsId, status: 'duplicate', duplicate: true, dupOf }, 200, h);
+  }
+
+  const payTo = await getPayTo(env);
+  const order = await findPendingMatch(env, parsed, payTo);
+  if (order) {
+    markPaid(order, now, parsed.ref, smsId);
+    await env.ORDERS.put('order:' + order.id, JSON.stringify(order));
+    record.status = 'matched';
+    record.orderId = order.id;
+    record.matchMode = 'auto';
+    record.matchedAt = now;
+  }
+
+  await env.ORDERS.put('sms:' + smsId, JSON.stringify(record));
+  await env.ORDERS.put('smshash:' + hash, smsId);
+  if (parsed.ref) await env.ORDERS.put('smsref:' + parsed.ref, smsId);
+
+  return jsonOut(
+    {
+      ok: true,
+      id: smsId,
+      status: record.status,
+      orderId: record.orderId,
+      amount: parsed.amount,
+      wallet: parsed.wallets.filter((w) => !payTo || w !== payTo)[0] || parsed.wallets[0] || null,
+      ref: parsed.ref,
+    },
+    200,
+    h
+  );
+}
+
+async function listSms(env, limit) {
+  const keys = [];
+  let cursor = null;
+  do {
+    const page = await env.ORDERS.list({ prefix: 'sms:', limit: SCAN_PAGE, cursor });
+    for (const k of page.keys) keys.push(k.name);
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor && keys.length < 5000);
+  keys.sort().reverse();
+  const slice = keys.slice(0, limit);
+  const out = [];
+  for (const name of slice) {
+    const raw = await env.ORDERS.get(name);
+    if (!raw) continue;
+    try { out.push(JSON.parse(raw)); } catch (e) {}
+  }
+  out.sort((a, b) => b.receivedAt - a.receivedAt);
+  return out;
+}
+
+async function handleAdminSms(env, request) {
+  const h = cors(env, request);
+  if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+  const messages = await listSms(env, SMS_LIST_MAX);
+  const counts = { matched: 0, unmatched: 0, duplicate: 0 };
+  messages.forEach((m) => { counts[m.status] = (counts[m.status] || 0) + 1; });
+  const payTo = await getPayTo(env);
+  return jsonOut({ ok: true, count: messages.length, counts, payTo: payTo || null, messages }, 200, h);
+}
+
+async function handleAdminSmsLink(env, request) {
+  const h = cors(env, request);
+  if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+
+  let body;
+  try { body = await request.json(); } catch (e) { return jsonOut({ ok: false, error: 'bad_request' }, 400, h); }
+
+  const smsId = String(body.smsId || '').trim();
+  const orderId = String(body.orderId || '').trim();
+  if (!/^[a-z0-9\-]{6,80}$/.test(smsId)) return jsonOut({ ok: false, error: 'bad_sms_id' }, 400, h);
+  if (!/^[a-z0-9]{8,40}$/.test(orderId)) return jsonOut({ ok: false, error: 'bad_id' }, 400, h);
+
+  const smsRaw = await env.ORDERS.get('sms:' + smsId);
+  if (!smsRaw) return jsonOut({ ok: false, error: 'sms_not_found' }, 404, h);
+  const orderRaw = await env.ORDERS.get('order:' + orderId);
+  if (!orderRaw) return jsonOut({ ok: false, error: 'not_found' }, 404, h);
+
+  let sms;
+  let order;
+  try { sms = JSON.parse(smsRaw); order = JSON.parse(orderRaw); } catch (e) { return jsonOut({ ok: false, error: 'not_found' }, 404, h); }
+
+  const now = Date.now();
+  markPaid(order, now, sms.parsed && sms.parsed.ref, smsId);
+  await env.ORDERS.put('order:' + order.id, JSON.stringify(order));
+
+  sms.status = 'matched';
+  sms.orderId = order.id;
+  sms.matchMode = 'manual';
+  sms.matchedAt = now;
+  await env.ORDERS.put('sms:' + smsId, JSON.stringify(sms));
+
+  return jsonOut({ ok: true, message: sms, order: adminView(order, now) }, 200, h);
+}
+
+async function handlePublicConfig(env, request) {
+  const h = cors(env, request);
+  const payTo = await getPayTo(env);
+  return jsonOut({ ok: true, payTo: payTo || null }, 200, h);
+}
+
+async function handleAdminConfig(env, request) {
+  const h = cors(env, request);
+  if (!(await adminOk(env, request))) return jsonOut({ ok: false, error: 'unauthorized' }, 401, h);
+
+  if (request.method.toUpperCase() === 'GET') {
+    return jsonOut({ ok: true, payTo: (await getPayTo(env)) || null }, 200, h);
+  }
+
+  let body;
+  try { body = await request.json(); } catch (e) { return jsonOut({ ok: false, error: 'bad_request' }, 400, h); }
+
+  const value = digits(body.payTo || '');
+  if (!value) {
+    await env.ORDERS.delete('config:payTo');
+    return jsonOut({ ok: true, payTo: null }, 200, h);
+  }
+  if (!phoneOk(value)) return jsonOut({ ok: false, error: 'bad_phone' }, 400, h);
+
+  await env.ORDERS.put('config:payTo', value);
+  return jsonOut({ ok: true, payTo: value }, 200, h);
+}
+
+/* ============================================================
    6) الراوتر
    ============================================================ */
 
@@ -588,6 +919,7 @@ export default {
             adminKeySet: Boolean(env.ADMIN_KEY),
             adminVerify: Boolean(env.ADMIN_VERIFY_URL),
             push: Boolean(env.VAPID_PRIVATE_JWK && env.VAPID_PUBLIC_KEY),
+            sms: Boolean(env.SMS_KEY),
           },
           200,
           cors(env, request)
@@ -601,6 +933,26 @@ export default {
       if (path === '/api/admin/order') {
         if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
         return handleAdminSet(env, request);
+      }
+      if (path === '/api/sms/ingest') {
+        if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handleSmsIngest(env, request, url);
+      }
+      if (path === '/api/config') {
+        if (method !== 'GET') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handlePublicConfig(env, request);
+      }
+      if (path === '/api/admin/config') {
+        if (method !== 'GET' && method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handleAdminConfig(env, request);
+      }
+      if (path === '/api/admin/sms') {
+        if (method !== 'GET') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handleAdminSms(env, request);
+      }
+      if (path === '/api/admin/sms/link') {
+        if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
+        return handleAdminSmsLink(env, request);
       }
       if (path === '/api/admin/delete') {
         if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
@@ -634,4 +986,4 @@ export default {
   },
 };
 
-export { phoneOk, publicView, adminView, statusOf, targetOf };
+export { phoneOk, publicView, adminView, statusOf, targetOf, parseVodafoneCash };

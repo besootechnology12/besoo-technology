@@ -8,15 +8,15 @@
 <meta name="google-site-verification" content="cfDn-jSl52Gy1XNVvPmjWf_B5k9ypcgGXtn_jP_B4cM">
 <meta name="theme-color" content="#07070A">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/img/favicon.ico?v=20261212h" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png?v=20261212h">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261212h">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=20261212h">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261212h">
+<link rel="icon" href="assets/img/favicon.ico?v=20261212i" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png?v=20261212i">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261212i">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=20261212i">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261212i">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261212h">
-<link rel="stylesheet" href="assets/css/pay.css?v=20261212h">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261212h">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261212i">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261212i">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261212i">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -95,6 +95,18 @@
         </div>
       </div>
 
+      <div class="adm-settings">
+        <div class="adm-settings__text">
+          <b>رقم المحفظة اللي بيحوّل عليه العملاء</b>
+          <span>الرقم ده اللي يظهر في صفحة الدفع وتحت الطلب. لو سيبته فاضي، بيستخدم الرقم المضبوط على سيرفر الدفع.</span>
+        </div>
+        <div class="adm-settings__row">
+          <input class="field pay-input" id="adm-payto" type="tel" inputmode="numeric" autocomplete="off" placeholder="01xxxxxxxxx" aria-label="رقم المحفظة">
+          <button class="btn btn--primary btn--sm" id="adm-payto-save" type="button">حفظ</button>
+        </div>
+        <p class="pay-hint" id="adm-payto-note" hidden></p>
+      </div>
+
       <div class="adm-filters">
         <input class="field pay-input" id="adm-q" type="search" placeholder="ابحث برقم المحفظة أو رقم الطلب" autocomplete="off" aria-label="بحث">
         <select class="field pay-input" id="adm-status" aria-label="فلتر الحالة">
@@ -114,6 +126,16 @@
 
       <div class="adm-list" id="adm-list"></div>
       <div class="empty-state" id="orders-empty" hidden>لا توجد طلبات مطابقة.</div>
+
+      <section class="adm-sms">
+        <div class="adm-sms__head">
+          <b>رسايل فودافون كاش</b>
+          <span class="adm-sms__stats" id="sms-stats"></span>
+        </div>
+        <p class="pay-hint" style="margin:0 0 10px">كل رسالة تحويل وصلت من التطبيق، حالتها، والطلب اللي اتربطت بيه. اللي مش متطابق تربطه يدوي.</p>
+        <div class="adm-sms__list" id="sms-list"></div>
+        <div class="empty-state" id="sms-empty" hidden>مفيش رسايل واصلة لحد الآن.</div>
+      </section>
 
     </div>
   </section>
@@ -139,8 +161,8 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261212h"></script>
-<script src="assets/js/orders.js?v=20261212h"></script>
+<script src="assets/js/config.js?v=20261212i"></script>
+<script src="assets/js/orders.js?v=20261212i"></script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
@@ -150,6 +172,6 @@
   <a href="orders.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
 </nav>
 
-<script src="assets/js/v2.js?v=20261212h" defer></script>
+<script src="assets/js/v2.js?v=20261212i" defer></script>
 </body>
 </html>

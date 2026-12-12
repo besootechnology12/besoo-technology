@@ -673,6 +673,24 @@
 
     applyStatus(order, true);
     if (order.status === 'pending' || order.status === 'review') startPolling(order.id);
+    refreshPayTo();
+  }
+
+  /* رقم المحفظة اللي الأدمن ضبطه في لوحة الطلبات بياخد الأولوية على
+     الرقم الثابت على سيرفر الدفع، عشان يتغير من غير نشر */
+  function refreshPayTo() {
+    if (!OAPI) return;
+    fetch(OAPI + '/api/config')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !d.payTo) return;
+        state.payTo = d.payTo;
+        var slot = $('pay-to');
+        if (slot && slot.textContent && slot.textContent !== '—') slot.textContent = d.payTo;
+        var tslot = $('track-payto');
+        if (tslot && tslot.textContent) tslot.textContent = d.payTo;
+      })
+      .catch(function () {});
   }
 
   function loadTrack(id) {
@@ -793,6 +811,7 @@
         return true;
       });
       state.payTo = d.payTo;
+      refreshPayTo();
       var priced = state.packs.filter(function (p) { return p.price > 0; });
       if (!priced.length) { showOffline('الأسعار قيد التحديد.'); return; }
 

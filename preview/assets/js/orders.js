@@ -83,6 +83,8 @@
         paint();
         var info = $('server-info');
         if (info) info.textContent = 'السيرفر v' + (d.version || '?') + ' · ' + orders.length + ' طلب';
+        loadSms();
+        loadConfig();
       })
       .catch(function () {
         var info = $('server-info');
@@ -184,6 +186,140 @@
       .catch(function () { alert('تعذّر الوصول إلى السيرفر.'); load(); });
   }
 
+  /* ---------- رسايل فودافون كاش ---------- */
+  var smsMessages = [];
+
+  var SMS_LABEL = {
+    matched: 'متطابقة',
+    unmatched: 'مش متطابقة',
+    duplicate: 'مكررة'
+  };
+
+  function pendingOrders() {
+    return orders.filter(function (o) { return o.status === 'pending' && !o.hidden; });
+  }
+
+  function smsRowHTML(m) {
+    var label = SMS_LABEL[m.status] || m.status;
+    var p = m.parsed || {};
+    var when = fmtDate(m.receivedAt);
+    var linked = m.orderId ? esc(m.orderId) : '—';
+    var linkUI = '';
+    if (m.status !== 'matched') {
+      var opts = pendingOrders().map(function (o) {
+        return '<option value="' + esc(o.id) + '">' + esc(o.phone || '') + ' · ' + fmtMoney(o.amount) + ' ج.م · ' + esc(String(o.id).slice(-6)) + '</option>';
+      }).join('');
+      if (opts) {
+        linkUI = '<div class="sms-link">' +
+          '<select class="adm-status sms-link__select" data-sms-select="' + esc(m.id) + '" aria-label="اختار الطلب">' + opts + '</select>' +
+          '<button type="button" class="mini-btn" data-sms-link="' + esc(m.id) + '">اربط بالطلب</button>' +
+        '</div>';
+      } else {
+        linkUI = '<div class="sms-link"><span class="sms-note">مفيش طلبات قيد المراجعة دلوقتي.</span></div>';
+      }
+    }
+    return '<article class="sms-row sms-row--' + esc(m.status) + '">' +
+      '<div class="sms-row__top">' +
+        '<span class="pill pill--sms-' + esc(m.status) + '">' + esc(label) + '</span>' +
+        '<span class="sms-row__date">' + esc(when) + '</span>' +
+      '</div>' +
+      '<div class="sms-row__grid">' +
+        '<span>المبلغ</span><b>' + (p.amount == null ? '—' : fmtMoney(p.amount) + ' ج.م') + '</b>' +
+        '<span>المحفظة</span><b class="mono">' + esc((p.wallets || []).join(' / ') || '—') + '</b>' +
+        '<span>المرجع</span><b class="mono">' + esc(p.ref || '—') + '</b>' +
+        '<span>الطلب</span><b class="mono">' + linked + '</b>' +
+      '</div>' +
+      '<p class="sms-row__raw">' + esc(m.raw || '') + '</p>' +
+      linkUI +
+    '</article>';
+  }
+
+  function paintSms(payload) {
+    var host = $('sms-list');
+    if (!host) return;
+    smsMessages = (payload && payload.messages) || [];
+    var counts = (payload && payload.counts) || {};
+    host.innerHTML = smsMessages.map(smsRowHTML).join('');
+    var empty = $('sms-empty');
+    if (empty) empty.hidden = smsMessages.length > 0;
+    var stats = $('sms-stats');
+    if (stats) {
+      stats.textContent = smsMessages.length
+        ? ('متطابقة ' + (counts.matched || 0) + ' · مش متطابقة ' + (counts.unmatched || 0) + ' · مكررة ' + (counts.duplicate || 0))
+        : '';
+    }
+  }
+
+  function loadSms() {
+    if (!API) return;
+    fetch(API + '/api/admin/sms', { headers: { 'x-admin-key': key } })
+      .then(function (r) { return r.status === 401 ? null : r.json(); })
+      .then(function (d) { if (d && d.ok) paintSms(d); })
+      .catch(function () {});
+  }
+
+  function linkSms(smsId, btn) {
+    var sel = document.querySelector('[data-sms-select="' + smsId + '"]');
+    if (!sel || !sel.value) { alert('اختار الطلب الأول.'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    fetch(API + '/api/admin/sms/link', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-admin-key': key },
+      body: JSON.stringify({ smsId: smsId, orderId: sel.value })
+    })
+      .then(function (r) {
+        if (r.status === 401) { leave('كلمة السر غير صحيحة.'); return null; }
+        return r.json().catch(function () { return { ok: false }; });
+      })
+      .then(function (d) {
+        if (!d || !d.ok) { if (btn) { btn.disabled = false; btn.textContent = 'اربط بالطلب'; } alert('تعذّر الربط. حاول مرة أخرى.'); return; }
+        load();
+      })
+      .catch(function () { if (btn) { btn.disabled = false; btn.textContent = 'اربط بالطلب'; } alert('تعذّر الوصول إلى السيرفر.'); });
+  }
+
+  /* ---------- رقم المحفظة اللي بيحوّل عليه ---------- */
+  function payToNote(msg) {
+    var el = $('adm-payto-note');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function loadConfig() {
+    if (!API) return;
+    fetch(API + '/api/admin/config', { headers: { 'x-admin-key': key } })
+      .then(function (r) { return r.status === 401 ? null : r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) return;
+        var inp = $('adm-payto');
+        if (inp && document.activeElement !== inp) inp.value = d.payTo || '';
+      })
+      .catch(function () {});
+  }
+
+  function savePayTo() {
+    var inp = $('adm-payto');
+    var btn = $('adm-payto-save');
+    if (!inp || !btn) return;
+    btn.disabled = true;
+    fetch(API + '/api/admin/config', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-admin-key': key },
+      body: JSON.stringify({ payTo: inp.value })
+    })
+      .then(function (r) {
+        if (r.status === 401) { leave('كلمة السر غير صحيحة.'); return null; }
+        return r.json().catch(function () { return { ok: false }; });
+      })
+      .then(function (d) {
+        btn.disabled = false;
+        if (!d || !d.ok) { payToNote(d && d.error === 'bad_phone' ? 'الرقم لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.' : 'تعذّر الحفظ. حاول تاني.'); return; }
+        payToNote(d.payTo ? ('اتحفظ: ' + d.payTo + ' هو اللي هيظهر للعملاء.') : 'اتمسح. هيظهر الرقم المضبوط على سيرفر الدفع.');
+      })
+      .catch(function () { btn.disabled = false; payToNote('تعذّر الوصول إلى السيرفر.'); });
+  }
+
   /* ---------- الحذف من اللوحة فقط ---------- */
   function versionAtLeast(v, min) {
     var a = String(v || '').split('.');
@@ -247,6 +383,8 @@
 
   /* ---------- الأحداث ---------- */
   document.addEventListener('click', function (ev) {
+    var sl = ev.target.closest ? ev.target.closest('[data-sms-link]') : null;
+    if (sl) { linkSms(sl.getAttribute('data-sms-link'), sl); return; }
     var del = ev.target.closest ? ev.target.closest('[data-del]') : null;
     if (del) { adminDelete(del.getAttribute('data-del'), false, del); return; }
     var res = ev.target.closest ? ev.target.closest('[data-restore]') : null;
@@ -281,6 +419,8 @@
   if (st) st.addEventListener('change', paint);
   var showH = $('adm-show-hidden');
   if (showH) showH.addEventListener('change', paint);
+  var payToBtn = $('adm-payto-save');
+  if (payToBtn) payToBtn.addEventListener('click', savePayTo);
 
   var gate = $('gate-btn');
   if (gate) {

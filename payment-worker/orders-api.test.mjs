@@ -1,6 +1,6 @@
 /* اختبار محلي لسيرفر استرجاع الطلبات — من غير Cloudflare
    التشغيل: node orders-api.test.mjs   (Node 18+) */
-import worker from './orders-api.js';
+import worker, { parseVodafoneCash } from './orders-api.js';
 
 class MockKV {
   constructor() { this.map = new Map(); }
@@ -21,6 +21,7 @@ const env = {
   ORDERS: new MockKV(),
   ALLOWED_ORIGINS: 'https://besootechnology12.github.io',
   ADMIN_KEY,
+  SMS_KEY: 'test-sms-key-abc123',
 };
 
 function order(id, phone, playerId, uc, price, createdAt, status = 'paid') {
@@ -79,7 +80,7 @@ const ALLOWED = ['id', 'name', 'amount', 'status', 'createdAt'];
 let r = await call('/api/health');
 let d = await r.json();
 check('health ok + kv bound', r.status === 200 && d.ok === true && d.kv === true, JSON.stringify(d));
-check('version is 1.5.0', d.version === '1.5.0', String(d.version));
+check('version is 1.6.0', d.version === '1.6.0', String(d.version));
 check('admin key is configured', d.adminKeySet === true);
 
 /* 2) رقم لوحده بيرجّع كل طلبات الرقم */
@@ -228,6 +229,106 @@ r = await post('/api/admin/delete', { id: 'zzzz9999zzzz9999zzzz' }, { 'x-admin-k
 check('delete unknown id -> 404', r.status === 404);
 r = await call('/api/admin/delete', '4.4.4.11', { 'x-admin-key': ADMIN_KEY });
 check('GET admin/delete -> 405', r.status === 405);
+
+/* ===== رسايل فودافون كاش ===== */
+
+/* 26) فك الرسالة: عربي وإنجليزي وأرقام عربية */
+let pv = parseVodafoneCash('تم تحويل مبلغ 549.00 جنيه من محفظة 01277778888 إلى محفظة 01099999999. رقم العملية 111222333');
+check('parse ar: amount 549', pv.amount === 549 && pv.amountCents === 54900, JSON.stringify(pv));
+check('parse ar: wallet + ref', pv.wallets.indexOf('01277778888') !== -1 && pv.ref === '111222333');
+
+pv = parseVodafoneCash('You have received EGP 55.00 from 01012345678. Transaction ID: 987654321.');
+check('parse en: amount 55 + wallet + ref', pv.amount === 55 && pv.wallets[0] === '01012345678' && pv.ref === '987654321', JSON.stringify(pv));
+
+pv = parseVodafoneCash('تم تحويل مبلغ ٥٤٩ جنيه من ٠١٢٧٧٧٧٨٨٨٨');
+check('parse arabic-indic digits', pv.amount === 549 && pv.wallets[0] === '01277778888', JSON.stringify(pv));
+
+/* 27) الإرسال من غير مفتاح أو بمفتاح غلط → 401 */
+let rsms = await worker.fetch(new Request('https://x.workers.dev/api/sms/ingest', {
+  method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'x' }),
+}), env);
+check('sms ingest without key -> 401', rsms.status === 401);
+rsms = await worker.fetch(new Request('https://x.workers.dev/api/sms/ingest?key=wrong', {
+  method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'x' }),
+}), env);
+check('sms ingest wrong key -> 401', rsms.status === 401);
+rsms = await worker.fetch(new Request('https://x.workers.dev/api/sms/ingest', { method: 'GET' }), env);
+check('GET sms ingest -> 405', rsms.status === 405);
+
+const smsPost = (body, key = env.SMS_KEY) =>
+  worker.fetch(new Request('https://x.workers.dev/api/sms/ingest', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-sms-key': key },
+    body: JSON.stringify(body),
+  }), env);
+
+/* 28) رسالة مطابقة → الطلب يتعلّم مدفوع */
+const smsOrder = order('ssss1111tttt2222uuuu', '01277778888', '511122233', 660, 549, now - 60000, 'pending');
+await env.ORDERS.put(`order:${smsOrder.id}`, JSON.stringify(smsOrder));
+const arMsg = 'تم تحويل مبلغ 549.00 جنيه من محفظة 01277778888 إلى محفظة 01099999999. رقم العملية 111222333';
+rsms = await smsPost({ text: arMsg, from: 'VF-CASH', receivedAt: now });
+let dsms = await rsms.json();
+check('matching sms -> matched', rsms.status === 200 && dsms.ok && dsms.status === 'matched', JSON.stringify(dsms));
+check('matching sms -> linked order', dsms.orderId === smsOrder.id, String(dsms.orderId));
+let stored = JSON.parse(await env.ORDERS.get(`order:${smsOrder.id}`));
+check('order marked paid by sms', stored.status === 'paid' && stored.paidBySms === dsms.id && stored.paymentRef === '111222333', JSON.stringify(stored).slice(0, 200));
+const firstPaidAt = stored.paidAt;
+
+/* 29) نفس الرسالة تاني → duplicate ومش بيعلّم تاني */
+rsms = await smsPost({ text: arMsg, from: 'VF-CASH', receivedAt: now + 1000 });
+dsms = await rsms.json();
+check('same text again -> duplicate', rsms.status === 200 && dsms.status === 'duplicate', JSON.stringify(dsms));
+stored = JSON.parse(await env.ORDERS.get(`order:${smsOrder.id}`));
+check('duplicate did not touch the order', stored.paidAt === firstPaidAt);
+
+/* 30) نفس رقم العملية بنص مختلف → duplicate كمان */
+rsms = await smsPost({ text: 'Vodafone Cash: received EGP 549.00 from 01277778888, transaction id 111222333', from: 'VF-CASH' });
+dsms = await rsms.json();
+check('same ref different text -> duplicate', dsms.status === 'duplicate', JSON.stringify(dsms));
+
+/* 31) رسالة مش متطابقة → unmatched ومفيش أي طلب اتغير */
+rsms = await smsPost({ text: 'تم تحويل مبلغ 999.00 جنيه من محفظة 01277778888. رقم العملية 555666777', from: 'VF-CASH' });
+dsms = await rsms.json();
+check('unmatched sms -> unmatched', dsms.status === 'unmatched' && dsms.orderId === null, JSON.stringify(dsms));
+const unmatchedId = dsms.id;
+
+/* 32) لوحة الأدمن: كل الرسايل بحالتها */
+rsms = await call('/api/admin/sms', '4.5.5.1', { 'x-admin-key': ADMIN_KEY });
+dsms = await rsms.json();
+check('admin sms list ok', rsms.status === 200 && dsms.ok && dsms.count >= 4, String(dsms.count));
+check('admin sms counts', dsms.counts.matched >= 1 && dsms.counts.unmatched >= 1 && dsms.counts.duplicate >= 2, JSON.stringify(dsms.counts));
+check('admin sms keeps raw text', dsms.messages.some((m) => String(m.raw).indexOf('549') !== -1));
+rsms = await call('/api/admin/sms', '4.5.5.2');
+check('admin sms without key -> 401', rsms.status === 401);
+
+/* 33) ربط يدوي لرسالة unmatched بطلب */
+const manualOrder = order('mmmm1111nnnn2222oooo', '01288889999', '514455667', 60, 55, now - 30000, 'pending');
+await env.ORDERS.put(`order:${manualOrder.id}`, JSON.stringify(manualOrder));
+rsms = await post('/api/admin/sms/link', { smsId: unmatchedId, orderId: manualOrder.id }, { 'x-admin-key': ADMIN_KEY });
+dsms = await rsms.json();
+check('manual link ok', rsms.status === 200 && dsms.ok && dsms.message.status === 'matched' && dsms.message.matchMode === 'manual', JSON.stringify(dsms).slice(0, 200));
+stored = JSON.parse(await env.ORDERS.get(`order:${manualOrder.id}`));
+check('manual link marks order paid', stored.status === 'paid' && stored.paidBySms === unmatchedId);
+rsms = await post('/api/admin/sms/link', { smsId: 'sms-000000000000000-nope', orderId: manualOrder.id }, { 'x-admin-key': ADMIN_KEY });
+check('manual link unknown sms -> 404', rsms.status === 404);
+
+/* 34) رقم المحفظة بتاع صاحب المتجر: إعداد من الأدمن وظهوره للعميل */
+rsms = await post('/api/admin/config', { payTo: '012 7777 8888' }, { 'x-admin-key': ADMIN_KEY });
+dsms = await rsms.json();
+check('admin sets payTo', rsms.status === 200 && dsms.ok && dsms.payTo === '01277778888', JSON.stringify(dsms));
+rsms = await call('/api/config', '4.5.5.3');
+dsms = await rsms.json();
+check('public config exposes payTo', dsms.ok && dsms.payTo === '01277778888', JSON.stringify(dsms));
+rsms = await post('/api/admin/config', { payTo: '12345' }, { 'x-admin-key': ADMIN_KEY });
+check('admin bad payTo -> 400', rsms.status === 400);
+rsms = await post('/api/admin/config', { payTo: '01277778888' });
+check('admin config without key -> 401', rsms.status === 401);
+
+/* 35) رسالة بمبلغ 55 من نفس الرقم بتطابق الطلب المعلق التاني */
+await env.ORDERS.delete('config:payTo');
+rsms = await smsPost({ text: 'تم استلام مبلغ 55 جنيه من 01012345678 رقم العملية 999888777', from: 'VF-CASH' });
+dsms = await rsms.json();
+check('sms matches the pending 55 order', dsms.status === 'matched' && dsms.orderId === 'dddd3333eeee4444ffff', JSON.stringify(dsms));
 
 /* 20) تتبع بكود الطلب اتشال خالص */
 r = await call('/api/my-order?id=aaaa1111bbbb2222cccc', '5.5.5.5');
