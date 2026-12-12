@@ -30,10 +30,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261212b">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261212b">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261212c">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261212c">
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro__inner">
+    <img class="intro__logo" src="assets/img/logo-192.png" alt="" width="136" height="136" decoding="async">
+    <span class="intro__name">بيسو تكنولوجي</span>
+    <span class="intro__line"></span>
+  </div>
+</div>
+<script>try{if((sessionStorage.getItem('besoo_intro')==='1'&&!/[?&]intro=1(?:&|$)/.test(location.search))||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.getElementById('intro').classList.add('is-done');}}catch(e){}</script>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.6c.2-1-.6-1.6-1.5-1.2L2.7 9.9c-1 .4-1 1.8.1 2.1l4.5 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.5-2.9 4.6 3.4c.8.6 2 .2 2.2-.8l1.6-14.2zM8.6 12.8l9.9-6.2c.3-.2.6.2.3.4l-8.3 7.5-.3 3.1-1.6-4.8z"/></symbol>
   <symbol id="i-yt" viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15.5v-7l6 3.5-6 3.5z"/></symbol>
@@ -187,7 +195,7 @@
         <h2>ثلاث خطوات فقط</h2>
         <p>لا تسجيل ولا بيانات حساب: ترسل ما تطلبه الخدمة، ثم تستلم.</p>
       </div>
-      <div class="steps">
+      <div class="steps" data-scroll-anchor>
         <div class="step reveal">
           <div class="step__num">1</div>
           <h3>اختر الخدمة</h3>
@@ -335,8 +343,8 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261212b" defer></script>
-<script src="assets/js/site.js?v=20261212b" defer></script>
+<script src="assets/js/config.js?v=20261212c" defer></script>
+<script src="assets/js/site.js?v=20261212c" defer></script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
@@ -346,6 +354,6 @@
   <a href="orders.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
 </nav>
 
-<script src="assets/js/v2.js?v=20261212b" defer></script>
+<script src="assets/js/v2.js?v=20261212c" defer></script>
 </body>
 </html>

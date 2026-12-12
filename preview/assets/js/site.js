@@ -301,6 +301,8 @@
       var id = href.slice(1);
       var target = document.getElementById(id);
       if (!target) return;
+      var inner = target.querySelector ? target.querySelector('[data-scroll-anchor]') : null;
+      if (inner) target = inner;
       e.preventDefault();
       var hdr = document.querySelector('.site-header');
       var off = (hdr ? hdr.getBoundingClientRect().height : 0) + 16;
@@ -349,18 +351,21 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var seen = false;
     try { seen = sessionStorage.getItem('besoo_intro') === '1'; } catch (e) {}
-    if (reduce || seen) {
+    var force = /[?&]intro=1(?:&|$)/.test(location.search);
+    if (reduce || (seen && !force)) {
       el.classList.add('is-done');
-      if (el.parentNode) el.parentNode.removeChild(el);
       return;
     }
     document.documentElement.classList.add('intro-on');
+    try { sessionStorage.setItem('besoo_intro', '1'); } catch (e) {}
     setTimeout(function () {
       el.classList.add('is-done');
       document.documentElement.classList.remove('intro-on');
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
-    }, 1150);
-    try { sessionStorage.setItem('besoo_intro', '1'); } catch (e) {}
+      document.documentElement.classList.add('intro-revealed');
+      setTimeout(function () {
+        document.documentElement.classList.remove('intro-revealed');
+      }, 600);
+    }, 620);
   }
 
   function init() {

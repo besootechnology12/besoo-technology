@@ -603,15 +603,16 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   background:
     radial-gradient(70% 60% at 50% 36%,rgba(255,214,10,.10),transparent 70%),
     radial-gradient(90% 90% at 50% 100%,#0d0d12,#060608 70%);
-  transition:opacity .75s cubic-bezier(.4,0,.2,1),visibility .75s;
-  animation:introFallback .8s ease 2.4s forwards;
+  transition:opacity .38s cubic-bezier(.4,0,.2,1),visibility .38s;
+  animation:introFallback .5s ease 1.6s forwards;
+  pointer-events:none;
 }
 .intro.is-done{opacity:0;visibility:hidden;pointer-events:none}
 .intro__inner{display:grid;justify-items:center;gap:16px;text-align:center}
 .intro__logo{
   width:136px;height:136px;border-radius:50%;
   box-shadow:0 26px 80px rgba(0,0,0,.75),0 0 0 1px rgba(255,214,10,.45),0 0 90px rgba(255,214,10,.28);
-  animation:introPop .85s cubic-bezier(.2,.8,.25,1) both;
+  animation:introPop .42s cubic-bezier(.2,.8,.25,1) both;
   position:relative;z-index:1;
 }
 .intro__inner::before{
@@ -625,22 +626,23 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .intro__sub{
   font-size:.68rem;font-weight:800;letter-spacing:.42em;color:rgba(255,255,255,.5);
   margin-top:-8px;
-  animation:introPop .85s .18s cubic-bezier(.2,.8,.25,1) both;
+  animation:introPop .42s .06s cubic-bezier(.2,.8,.25,1) both;
 }
 .intro__name{
   font-size:1.55rem;font-weight:900;letter-spacing:.4px;
   background:linear-gradient(100deg,#fff 0%,var(--yellow) 45%,#FFF3B0 60%,var(--yellow) 100%);
   background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:introPop .85s .1s cubic-bezier(.2,.8,.25,1) both,sheen 3.5s .9s linear infinite;
+  animation:introPop .42s .04s cubic-bezier(.2,.8,.25,1) both,sheen 2.4s .5s linear infinite;
 }
 .intro__line{display:block;width:210px;height:2px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
 .intro__line::after{
   content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,transparent,var(--yellow),transparent);
-  transform:translateX(-100%);animation:introLine 1.05s .15s cubic-bezier(.4,0,.2,1) forwards;
+  transform:translateX(-100%);animation:introLine .6s .05s cubic-bezier(.4,0,.2,1) forwards;
 }
-html.intro-on{overflow:hidden}
 html.intro-on .hero__copy>*{animation-play-state:paused}
+html.intro-revealed .site-header{animation:introRise .38s cubic-bezier(.2,.7,.3,1) both}
+@keyframes introRise{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes introPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes introLine{to{transform:translateX(100%)}}
 @keyframes introFallback{to{opacity:0;visibility:hidden;pointer-events:none}}

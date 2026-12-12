@@ -334,6 +334,13 @@ h3{font-size:1.05rem;font-weight:800}
 }
 .step h3{font-size:.96rem;margin:0 0 6px}
 .step p{font-size:.84rem;color:var(--muted);margin:0}
+@media (max-width:759px){
+  .steps{gap:8px}
+  .step{padding:13px 14px}
+  .step__num{width:26px;height:26px;border-radius:9px;font-size:.82rem;margin-bottom:6px}
+  .step h3{font-size:.9rem;margin:0 0 4px}
+  .step p{font-size:.79rem;line-height:1.5}
+}
 
 /* الثقة */
 .trust{display:grid;gap:10px;grid-template-columns:1fr}
