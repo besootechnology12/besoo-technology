@@ -649,6 +649,8 @@ h3{font-size:1.05rem;font-weight:800}
 
 /* كروت الألعاب بصور مربعة (أيقونة اللعبة) تبان كبيرة وواضحة على كل المقاسات */
 .v2-game__art--icon{aspect-ratio:1/1;max-width:150px;margin-inline:auto}
+/* أيقونة السوشيال تبقى أكبر شوية جوه المربع 150px عشان تبان متزنة */
+.v2-game__art--icon .v2-game__icon{width:52%;height:52%}
 .v2-game__art--icon img,
 .v2-game--live .v2-game__art--icon img{padding:0}
 
