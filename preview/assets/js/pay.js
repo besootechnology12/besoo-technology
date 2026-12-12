@@ -457,12 +457,12 @@
     var pack = null;
     state.packs.forEach(function (p) { if (String(p.uc) === String(state.selected)) pack = p; });
     var packText = pack ? (pack.uc + ' UC' + (pack.name ? ' — ' + pack.name : '') + ' — ' + fmtMoney(pack.price) + ' ' + CURRENCY) : (state.selected + ' UC');
-    $('cf-pack').textContent = packText;
+    var pk = $('cf-pack'); if (pk) pk.textContent = packText;
     var amt = $('cf-amount');
     if (amt) amt.textContent = pack ? (fmtMoney(pack.price) + ' ' + CURRENCY) : '—';
-    $('cf-player').textContent = f.pid;
-    $('cf-phone').textContent = f.phone;
-    $('cf-phone-inline').textContent = f.phone;
+    var pl = $('cf-player'); if (pl) pl.textContent = f.pid;
+    var ph = $('cf-phone'); if (ph) ph.textContent = f.phone;
+    var phi = $('cf-phone-inline'); if (phi) phi.textContent = f.phone;
     show($('pay-confirm'));
     hide($('submit-btn'));
     showError('');
