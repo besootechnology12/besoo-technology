@@ -382,7 +382,6 @@
     var list = readOrders();
     var link = $('my-orders-link');
     var card = $('my-orders');
-    var banner = $('open-order-banner');
     var localList = $('my-orders-list');
     var localTitle = $('myo-local-title');
 
@@ -390,7 +389,6 @@
 
     if (!list.length) {
       if (link) link.hidden = true;
-      if (banner) hide(banner);
       if (localList) hide(localList);
       if (localTitle) hide(localTitle);
       return;
@@ -405,16 +403,6 @@
       var first = open || list[0];
       if (first && first.id) link.setAttribute('href', 'order.html?id=' + encodeURIComponent(first.id));
     }
-    if (open && banner) {
-      var txt = $('open-order-text');
-      if (txt) txt.textContent = open.uc + ' UC' + (open.name ? ' — ' + open.name : '') + ' — ' + statusLabel(open.status) + '.';
-      var go = $('open-order-link');
-      if (go) go.href = 'order.html?id=' + encodeURIComponent(open.id);
-      show(banner);
-    } else if (banner) {
-      hide(banner);
-    }
-
     var host = $('my-orders-list');
     if (!host) return;
     host.innerHTML = list.map(function (o) {
