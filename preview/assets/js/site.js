@@ -274,6 +274,21 @@
     paintLinks();
   }
 
+  /* ---------- 2ب) تحديث الموقع: تسجيل الـservice worker على كل الصفحات ---------- */
+  function initServiceWorker() {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.register) return;
+    try {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        function check() { try { reg.update(); } catch (e) {} }
+        check();
+        window.addEventListener('load', check);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') check();
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   /* ---------- 3) التمرير الناعم للروابط الداخلية (#) ---------- */
   function initAnchorScroll() {
     document.addEventListener('click', function (e) {
@@ -360,6 +375,7 @@
     initIntro();
     revealOnScroll();
     initAnchorScroll();
+    initServiceWorker();
     document.documentElement.classList.add('js-ready');
   }
 
