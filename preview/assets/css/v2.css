@@ -839,3 +839,56 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 @media (max-width:519px){
   .page-hero h1.faq-title{font-size:clamp(.95rem,4.5vw,1.25rem);white-space:nowrap}
 }
+
+/* =========================================================
+   هيدر مميز (بصري فقط — مفيش أي كلام جديد)
+   ========================================================= */
+.site-header{
+  background:#08080C;
+  background-image:
+    radial-gradient(52% 150% at 50% -30%, rgba(255,214,10,.13), rgba(255,214,10,.04) 46%, transparent 72%),
+    linear-gradient(180deg, rgba(15,15,22,.96), rgba(7,7,10,.93));
+  border-bottom:0;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.05) inset,
+    0 22px 44px -34px rgba(0,0,0,.95),
+    0 10px 30px -24px rgba(255,214,10,.5);
+}
+/* خط ذهبي رفيع على حرف الهيدر */
+.site-header::after{
+  content:"";display:block;position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,214,10,.28) 18%,
+    rgba(255,226,120,.72) 50%,
+    rgba(255,214,10,.28) 82%,
+    transparent 100%);
+  pointer-events:none;
+}
+/* لمعة ناعمة ورا الشعار والاسم */
+.header-inner{position:relative;isolation:isolate}
+.header-inner::before{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(380px,74vw);height:132px;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%, rgba(255,214,10,.20), rgba(255,214,10,.06) 46%, transparent 74%);
+  filter:blur(10px);
+}
+.header-inner > *{position:relative;z-index:1}
+/* الشعار: إطار ذهبي رفيع + توهج ناعم */
+.header-inner .brand__mark{
+  border-radius:13px;
+  background:radial-gradient(circle at 50% 26%, rgba(255,214,10,.20), rgba(255,255,255,.02) 72%);
+  box-shadow:
+    0 0 0 1px rgba(255,214,10,.42),
+    0 0 0 4px rgba(255,214,10,.06),
+    0 10px 24px -12px rgba(255,214,10,.75);
+}
+/* خيط ذهبي رفيع تحت الاسم كلمسة فخمة */
+.header-inner .brand__text{position:relative}
+.header-inner .brand__text::after{
+  content:"";position:absolute;left:2px;right:2px;bottom:-5px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,214,10,.75),transparent);
+}
+@media (max-width:520px){
+  .header-inner::before{width:min(300px,88vw);height:110px}
+}
