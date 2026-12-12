@@ -168,6 +168,21 @@ async function scanOrders(env, match, now, opts = {}) {
   return found;
 }
 
+/** أسماء الخدمات بعد ما «باقة» بقت «خدمة» — بتطبّق على الطلبات القديمة كمان */
+const PACK_NAME_MAP = {
+  'باقة البداية': 'خدمة البداية',
+  'باقة صغيرة': 'خدمة صغيرة',
+  'باقة شائعة': 'خدمة شائعة',
+  'باقة متوسطة': 'خدمة متوسطة',
+  'باقة كبيرة': 'خدمة كبيرة',
+  'أكبر باقة': 'أكبر خدمة',
+};
+
+function packName(name) {
+  const n = String(name || '').trim();
+  return PACK_NAME_MAP[n] || n;
+}
+
 function statusOf(o, now) {
   if (o.status === 'pending' && now > o.expiresAt) return 'expired';
   return o.status;
@@ -177,7 +192,7 @@ function statusOf(o, now) {
 function publicView(o, now) {
   return {
     id: o.id,
-    name: o.name || '',
+    name: packName(o.name),
     amount: o.amountCents / 100,
     status: statusOf(o, now),
     createdAt: o.createdAt,
@@ -198,7 +213,7 @@ function targetOf(o) {
 function adminView(o, now) {
   return {
     id: o.id,
-    name: o.name || '',
+    name: packName(o.name),
     uc: o.uc || 0,
     amount: o.amountCents / 100,
     status: statusOf(o, now),
@@ -548,7 +563,7 @@ async function pushNewOrders(env, now) {
   const fresh = await scanOrders(env, (o) => o && Number(o.createdAt) > last, now, {
     maxScan: 2000,
     maxResults: 10,
-    map: (o) => ({ id: o.id, name: o.name || '', amount: o.amountCents / 100, createdAt: o.createdAt }),
+    map: (o) => ({ id: o.id, name: packName(o.name), amount: o.amountCents / 100, createdAt: o.createdAt }),
   });
   if (!fresh.length) return { sent: 0 };
   let newest = last;

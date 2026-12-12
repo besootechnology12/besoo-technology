@@ -125,6 +125,21 @@ function egpDate(ms) {
    2) الباقات (من إعدادات الـ Worker — مش من الموقع العام)
    ============================================================ */
 
+/* الأسماء المعروضة للعميل — «باقة» اتغيّرت لـ«خدمة» في الموقع، فبنوحّدها هنا كمان */
+const PACK_NAME_MAP = {
+  'باقة البداية': 'خدمة البداية',
+  'باقة صغيرة': 'خدمة صغيرة',
+  'باقة شائعة': 'خدمة شائعة',
+  'باقة متوسطة': 'خدمة متوسطة',
+  'باقة كبيرة': 'خدمة كبيرة',
+  'أكبر باقة': 'أكبر خدمة',
+};
+
+function packName(name) {
+  const n = String(name || '').trim();
+  return PACK_NAME_MAP[n] || n;
+}
+
 function loadPacks(env) {
   let raw = env.PACKS_JSON;
   if (!raw) return [];
@@ -134,7 +149,7 @@ function loadPacks(env) {
     return arr
       .map((p) => ({
         uc: Number(p.uc),
-        name: String(p.name || ''),
+        name: packName(p.name),
         priceCents: Math.round(Number(p.price) * 100),
       }))
       .filter((p) => Number.isFinite(p.uc) && Number.isFinite(p.priceCents) && p.priceCents > 0);
@@ -488,7 +503,7 @@ async function handleCreateOrder(env, request) {
 
   const pack = findPack(env, body.uc);
   if (!pack) {
-    return jsonOut({ ok: false, error: 'pack_unavailable', message: 'الباقة دي مش متاحة للدفع الأونلاين' }, 400, cors(env, request));
+    return jsonOut({ ok: false, error: 'pack_unavailable', message: 'الخدمة دي مش متاحة للدفع الأونلاين' }, 400, cors(env, request));
   }
   const payTo = String(env.VODAFONE_CASH_NUMBER || '').replace(/[^0-9]/g, '');
   if (!payTo) {
@@ -544,7 +559,7 @@ async function handleCreateOrder(env, request) {
     env,
     [
       '🆕 <b>طلب جديد</b>',
-      `الباقة: ${esc(order.uc)} UC (${esc(order.name)})`,
+      `الخدمة: ${esc(order.uc)} UC (${esc(order.name)})`,
       `المبلغ: <b>${money(order.amountCents)} ج.م</b>`,
       `آيدي اللاعب: <code>${esc(order.playerId)}</code>`,
       `رقم العميل: <code>${esc(order.phone)}</code>`,
@@ -623,7 +638,7 @@ async function markPaid(env, order, parsed, rawBody, extraNote) {
     env,
     [
       '✅ <b>تم تأكيد الدفع</b>',
-      `الباقة: ${esc(order.uc)} UC (${esc(order.name)})`,
+      `الخدمة: ${esc(order.uc)} UC (${esc(order.name)})`,
       `المبلغ: <b>${money(order.amountCents)} ج.م</b>`,
       `آيدي اللاعب: <code>${esc(order.playerId)}</code>`,
       `اللي حوّل: <code>${esc(parsed.senderPhone)}</code>${parsed.senderName ? ' — ' + esc(parsed.senderName) : ''}`,
@@ -861,7 +876,7 @@ async function handleAdminSet(env, request) {
       env,
       [
         '✅ <b>تأكيد دفع يدوي</b>',
-        `الباقة: ${esc(order.uc)} UC — ${money(order.amountCents)} ج.م`,
+        `الخدمة: ${esc(order.uc)} UC — ${money(order.amountCents)} ج.م`,
         `آيدي اللاعب: <code>${esc(order.playerId)}</code>`,
         `رقم الطلب: <code>${esc(order.id)}</code>`,
         '📦 اشحن على ميدسباي.',
