@@ -995,3 +995,11 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 .pay-details>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s;margin-inline-start:8px}
 .pay-details[open]>summary::after{transform:rotate(-135deg)}
 .pay-details .pay-rows{margin:0;padding:0 14px 4px}
+
+/* زراير خطوة الدفع تحت بعض على الموبايل عشان الكلام يبقى في سطر واحد */
+@media (max-width:520px){
+  .pay-actions--stack{flex-direction:column}
+  .pay-actions--stack .btn{flex:1 1 auto;width:100%}
+}
+/* سطر الملاحظة في خطوة الدفع: نص هادي من غير خط جانبي */
+.pay-panel-note{font-size:.82rem;color:var(--muted);margin:14px 0 0;line-height:1.7;border:0;padding:0}
