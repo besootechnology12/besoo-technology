@@ -883,11 +883,23 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
     0 0 0 4px rgba(255,214,10,.06),
     0 10px 24px -12px rgba(255,214,10,.75);
 }
-/* خيط ذهبي رفيع تحت الاسم كلمسة فخمة */
-.header-inner .brand__text{position:relative}
-.header-inner .brand__text::after{
-  content:"";position:absolute;left:2px;right:2px;bottom:-5px;height:2px;border-radius:2px;
-  background:linear-gradient(90deg,transparent,rgba(255,214,10,.75),transparent);
+/* علامة ذهبية مميزة أعلى الهيدر في المنتصف */
+.site-header::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:132px;height:3px;border-radius:0 0 5px 5px;
+  background:linear-gradient(90deg,transparent,rgba(255,214,10,.95) 30%,rgba(255,236,150,1) 50%,rgba(255,214,10,.95) 70%,transparent);
+  box-shadow:0 8px 22px -6px rgba(255,214,10,.8);
+  pointer-events:none;
+}
+@media (min-width:900px){ .site-header::before{width:184px;height:4px} }
+/* الاسم بلمعة ذهبية خفيفة من تحت */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .header-inner .brand__text b{
+    background:linear-gradient(180deg,#FFFFFF 42%,#FFE7A0 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    filter:drop-shadow(0 1px 6px rgba(255,214,10,.22));
+  }
 }
 @media (max-width:520px){
   .header-inner::before{width:min(300px,88vw);height:110px}
