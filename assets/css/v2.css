@@ -970,3 +970,20 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 @media (min-width:701px){
   .header-inner .hsearch__panel{left:0;right:auto}
 }
+
+/* شريط «إنت فين والخطوة الجاية» — بيتحط أول كل شاشة */
+.step-now{
+  display:flex;align-items:flex-start;gap:10px;
+  margin:0 0 16px;padding:11px 14px;
+  background:rgba(255,214,0,.07);
+  border:1px solid rgba(255,214,0,.28);
+  border-radius:14px;
+  font-size:.88rem;font-weight:700;color:#fff;line-height:1.65;
+}
+.step-now__n{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--yellow);color:#0A0A0C;font-size:.85rem;font-weight:900;
+  margin-top:1px;
+}
+.step-now b{color:var(--yellow)}
