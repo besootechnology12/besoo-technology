@@ -80,6 +80,10 @@
 .pay-order-item__pack{font-weight:800;font-size:.92rem}
 .pay-order-item__sub{font-size:.76rem;color:var(--muted);direction:ltr;text-align:left;letter-spacing:.4px}
 .pay-order-item__side{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pay-order-wrap{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.pay-order-wrap .pay-order-item{border-bottom:0;padding-bottom:6px}
+.myo-cancel{align-self:flex-start;color:#FF9B9B;border-color:rgba(255,90,90,.35)}
+.myo-cancel:hover{background:rgba(255,90,90,.14)}
 .pay-badge{font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--line-2);white-space:nowrap}
 .pay-badge--wait{color:#FFD60A;border-color:rgba(255,214,10,.4);background:rgba(255,214,10,.08)}
 .pay-badge--ok{color:#7BE495;border-color:rgba(123,228,149,.4);background:rgba(123,228,149,.08)}
