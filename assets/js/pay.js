@@ -458,6 +458,8 @@
     state.packs.forEach(function (p) { if (String(p.uc) === String(state.selected)) pack = p; });
     var packText = pack ? (pack.uc + ' UC' + (pack.name ? ' — ' + pack.name : '') + ' — ' + fmtMoney(pack.price) + ' ' + CURRENCY) : (state.selected + ' UC');
     $('cf-pack').textContent = packText;
+    var amt = $('cf-amount');
+    if (amt) amt.textContent = pack ? (fmtMoney(pack.price) + ' ' + CURRENCY) : '—';
     $('cf-player').textContent = f.pid;
     $('cf-phone').textContent = f.phone;
     $('cf-phone-inline').textContent = f.phone;

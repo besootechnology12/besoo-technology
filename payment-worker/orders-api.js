@@ -16,10 +16,6 @@
  *  - الحذف من اللوحة بيخفي الطلب من لوحة الأدمن بس (adminHidden)،
  *    والطلب بيفضل زي ما هو للعميل في «طلباتي». الاسترجاع بنفس
  *    المسار مع { restore: true }.
- *  - العميل يقدر يلغي طلبه بنفسه من «طلباتي»: /api/my-orders/cancel
- *    (POST) برقم المحفظة + رقم الطلب، وبس والطلب لسه «pending» ومش
- *    منتهي. الطلب بيتقفل «cancelled» في السيرفر، ومحدش يقدر يلغي
- *    طلب حد تاني لأن رقم المحفظة لازم يطابق صاحب الطلب.
  *  - رسايل فودافون كاش: /api/sms/ingest (POST، محمي بمفتاح SMS_KEY)
  *    بيستقبل نص الرسالة من تطبيق تحويل SMS، يفكها (مبلغ + محفظة +
  *    رقم مرجعي)، ويطابقها مع طلب «قيد المراجعة» بنفس رقم المحفظة
@@ -31,7 +27,7 @@
  * ============================================================
  */
 
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 
 const RL_WINDOW_MIN = 60;      // نافذة حد المحاولات (دقيقة)
 const RL_MAX_PER_IP = 30;      // أقصى محاولات من نفس الـ IP في النافذة
@@ -246,52 +242,6 @@ async function handleMyOrders(env, request, url) {
   const orders = await scanOrders(env, (o) => o && o.phone === phone, now);
 
   return jsonOut({ ok: true, count: orders.length, orders }, 200, h);
-}
-
-/**
- * إلغاء العميل لطلبه بنفسه.
- * لازم رقم المحفظة اللي على الطلب نفسه — فمفيش عميل يلغي طلب حد تاني.
- * مسموح بس والطلب «pending» ولسه ما انتهاش.
- */
-async function handleMyOrderCancel(env, request, url) {
-  const h = cors(env, request);
-
-  let body = {};
-  const raw = await request.text();
-  if (raw) {
-    try { body = JSON.parse(raw) || {}; } catch (e) { return jsonOut({ ok: false, error: 'bad_request' }, 400, h); }
-  }
-
-  const id = String(body.id || url.searchParams.get('id') || '').trim();
-  const phone = digits(body.phone || url.searchParams.get('phone') || '');
-  if (!/^[a-z0-9]{8,40}$/.test(id)) return jsonOut({ ok: false, error: 'bad_id' }, 400, h);
-  if (!PHONE_RE.test(phone)) return jsonOut({ ok: false, error: 'bad_phone' }, 400, h);
-
-  const now = Date.now();
-  const b = bucket(now);
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const okIp = await bump(env, `rl:cancel:ip:${ip}:${b}`, 30);
-  const okPhone = okIp ? await bump(env, `rl:cancel:ph:${phone}:${b}`, 15) : false;
-  if (!okIp || !okPhone) return jsonOut({ ok: false, error: 'too_many' }, 429, h);
-
-  const orderRaw = await env.ORDERS.get(`order:${id}`);
-  if (!orderRaw) return jsonOut({ ok: false, error: 'not_found' }, 404, h);
-
-  let order;
-  try { order = JSON.parse(orderRaw); } catch (e) { return jsonOut({ ok: false, error: 'not_found' }, 404, h); }
-
-  /* مش صاحب الطلب: نفس رد «مش موجود» عشان مايتسربش أي معلومة */
-  if (digits(order.phone) !== phone) return jsonOut({ ok: false, error: 'not_found' }, 404, h);
-
-  const st = statusOf(order, now);
-  if (st !== 'pending') return jsonOut({ ok: false, error: 'not_pending', status: st }, 409, h);
-
-  order.status = 'cancelled';
-  order.cancelledAt = now;
-  order.cancelledBy = 'customer';
-  await env.ORDERS.put(`order:${id}`, JSON.stringify(order));
-
-  return jsonOut({ ok: true, order: publicView(order, now) }, 200, h);
 }
 
 /* ============================================================
@@ -1056,10 +1006,6 @@ export default {
       if (path === '/api/admin/order') {
         if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
         return handleAdminSet(env, request);
-      }
-      if (path === '/api/my-orders/cancel') {
-        if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));
-        return handleMyOrderCancel(env, request, url);
       }
       if (path === '/api/sms/ingest') {
         if (method !== 'POST') return jsonOut({ ok: false, error: 'method' }, 405, cors(env, request));

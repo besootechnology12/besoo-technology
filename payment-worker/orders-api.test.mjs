@@ -80,7 +80,7 @@ const ALLOWED = ['id', 'name', 'amount', 'status', 'createdAt'];
 let r = await call('/api/health');
 let d = await r.json();
 check('health ok + kv bound', r.status === 200 && d.ok === true && d.kv === true, JSON.stringify(d));
-check('version is 1.7.0', d.version === '1.7.0', String(d.version));
+check('version is 1.8.0', d.version === '1.8.0', String(d.version));
 check('admin key is configured', d.adminKeySet === true);
 
 /* 2) رقم لوحده بيرجّع كل طلبات الرقم */
@@ -362,53 +362,6 @@ await env.ORDERS.put('ref:333444555', 'unmatched', { expirationTtl: 3600 });
 rsms = await smsPost({ text: 'تم تحويل مبلغ 55 جنيه من محفظة 01012345678 رقم العملية 333444555', from: 'VF-CASH' });
 dsms = await rsms.json();
 check('ref already seen on the payments worker -> duplicate', dsms.status === 'duplicate', JSON.stringify(dsms));
-
-/* ===== إلغاء العميل لطلبه ===== */
-
-/* 39) إلغاء طلب pending برقم المحفظة الصح */
-const cancelOrder = order('cccc1111dddd2222eeee', '01233334444', '518899001', 60, 55, now - 10000, 'pending');
-await env.ORDERS.put(`order:${cancelOrder.id}`, JSON.stringify(cancelOrder));
-let rc = await post('/api/my-orders/cancel', { id: cancelOrder.id, phone: '01233334444' });
-let dc = await rc.json();
-check('customer cancels own pending order', rc.status === 200 && dc.ok && dc.order.status === 'cancelled', JSON.stringify(dc));
-let cstored = JSON.parse(await env.ORDERS.get(`order:${cancelOrder.id}`));
-check('cancelled on the server with who/when', cstored.status === 'cancelled' && cstored.cancelledBy === 'customer' && cstored.cancelledAt > 0);
-
-/* 40) إلغاء تاني لنفس الطلب → مرفوض */
-rc = await post('/api/my-orders/cancel', { id: cancelOrder.id, phone: '01233334444' });
-dc = await rc.json();
-check('second cancel -> 409 not_pending', rc.status === 409 && dc.error === 'not_pending', JSON.stringify(dc));
-
-/* 41) عميل تاني بنفس رقم الطلب → 404 ومفيش تغيير */
-const otherOrder = order('ffff1111gggg2222hhhh', '01255556666', '519900112', 660, 549, now - 9000, 'pending');
-await env.ORDERS.put(`order:${otherOrder.id}`, JSON.stringify(otherOrder));
-rc = await post('/api/my-orders/cancel', { id: otherOrder.id, phone: '01299998888' });
-dc = await rc.json();
-check('someone else cannot cancel (404)', rc.status === 404 && dc.error === 'not_found', JSON.stringify(dc));
-let ostored = JSON.parse(await env.ORDERS.get(`order:${otherOrder.id}`));
-check('other order untouched', ostored.status === 'pending');
-
-/* 42) طلب مدفوع ميتلغيش */
-rc = await post('/api/my-orders/cancel', { id: otherOrder.id, phone: '01255556666' });
-check('own pending order cancel works', rc.status === 200);
-rc = await post('/api/my-orders/cancel', { id: 'gggg5555hhhh6666iiii', phone: '01198765432' });
-dc = await rc.json();
-check('paid order cannot be cancelled', rc.status === 409 && dc.status === 'paid', JSON.stringify(dc));
-
-/* 43) مدخلات غلط + طريقة غلط */
-rc = await post('/api/my-orders/cancel', { id: 'zzzz9999zzzz9999zzzz', phone: '01233334444' });
-check('cancel unknown order -> 404', rc.status === 404);
-rc = await post('/api/my-orders/cancel', { id: 'cccc1111dddd2222eeee', phone: '12345' });
-check('cancel bad phone -> 400', rc.status === 400);
-rc = await post('/api/my-orders/cancel', { id: 'bad id', phone: '01233334444' });
-check('cancel bad id -> 400', rc.status === 400);
-rc = await call('/api/my-orders/cancel?id=cccc1111dddd2222eeee&phone=01233334444', '6.6.6.1');
-check('GET cancel -> 405', rc.status === 405);
-
-/* 44) العميل بيشوف حالته الجديدة في «طلباتي» */
-rc = await call('/api/my-orders?phone=01233334444', '6.6.6.2');
-dc = await rc.json();
-check('customer sees the cancelled status', dc.ok && dc.orders[0].status === 'cancelled', JSON.stringify(dc).slice(0, 160));
 
 /* 20) تتبع بكود الطلب اتشال خالص */
 r = await call('/api/my-order?id=aaaa1111bbbb2222cccc', '5.5.5.5');

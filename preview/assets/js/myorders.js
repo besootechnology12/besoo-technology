@@ -76,40 +76,7 @@
         '<span class="btn btn--ghost btn--sm">التفاصيل</span>' +
       '</div>' +
     '</a>';
-    /* الإلغاء للطلب اللي لسه في انتظار التحويل بس */
-    if (o.status !== 'pending') return card;
-    return '<div class="pay-order-wrap">' + card +
-      '<button type="button" class="mini-btn myo-cancel" data-cancel="' + esc(o.id) + '">إلغاء الطلب</button>' +
-    '</div>';
-  }
-
-  /* ---------- إلغاء الطلب من عند العميل ---------- */
-  function cancelOrder(id, btn) {
-    if (!window.confirm('إلغاء الطلب؟ هيتقفل خلاص ومش هينفع تدفع عليه بعد كده.')) return;
-    if (!lastPhone) { myoError('اكتب رقم المحفظة الأول.'); return; }
-    if (btn) { btn.disabled = true; btn.textContent = '...'; }
-    fetch(OAPI + '/api/my-orders/cancel', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: id, phone: lastPhone })
-    })
-      .then(function (r) { return r.json().then(function (d) { return { code: r.status, data: d }; }); })
-      .then(function (res) {
-        var d = res.data || {};
-        if (!d.ok) {
-          if (d.error === 'not_pending') myoError('الطلب مش في انتظار التحويل دلوقتي، فمش هينفع يتلغي من هنا.');
-          else if (res.code === 429) myoError('محاولات كثيرة في وقت قصير. حاول بعد قليل.');
-          else myoError('تعذّر إلغاء الطلب. حدّث الصفحة وحاول تاني.');
-          lookup(true);
-          return;
-        }
-        myoError('');
-        lookup(true);
-      })
-      .catch(function () {
-        myoError('تعذّر الوصول للسيرفر. حاول مرة أخرى.');
-        if (btn) { btn.disabled = false; btn.textContent = 'إلغاء الطلب'; }
-      });
+    return card;
   }
 
   /* ---------- الحفظ على الجهاز ---------- */
@@ -211,13 +178,6 @@
         if (btn) { btn.disabled = false; btn.textContent = 'اعرض طلباتي'; }
       });
   }
-
-  document.addEventListener('click', function (ev) {
-    var cb = ev.target && ev.target.closest ? ev.target.closest('[data-cancel]') : null;
-    if (!cb) return;
-    ev.preventDefault();
-    cancelOrder(cb.getAttribute('data-cancel'), cb);
-  });
 
   var btn = $('myo-btn');
   if (btn) btn.addEventListener('click', function () { lookup(false); });
