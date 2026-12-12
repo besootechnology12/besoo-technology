@@ -301,13 +301,19 @@
       var id = href.slice(1);
       var target = document.getElementById(id);
       if (!target) return;
-      var inner = target.querySelector ? target.querySelector('[data-scroll-anchor]') : null;
-      if (inner) target = inner;
       e.preventDefault();
       var hdr = document.querySelector('.site-header');
       var off = (hdr ? hdr.getBoundingClientRect().height : 0) + 16;
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
       var top = Math.round(target.getBoundingClientRect().top + y - off);
+      /* لو آخر عنصر جوه السكشن مش داخل الشاشة، انزل لأول عنصر فيه بدل عنوان السكشن */
+      var inner = target.querySelector ? target.querySelector('[data-scroll-anchor]') : null;
+      if (inner && inner.lastElementChild) {
+        var lastBottom = Math.round(inner.lastElementChild.getBoundingClientRect().bottom + y - top);
+        if (lastBottom > (window.innerHeight || 0) - 8) {
+          top = Math.round(inner.getBoundingClientRect().top + y - off);
+        }
+      }
       if (top < 0) top = 0;
       if ('scrollBehavior' in document.documentElement.style) {
         window.scrollTo({ top: top, behavior: 'smooth' });
