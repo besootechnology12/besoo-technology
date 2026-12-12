@@ -916,3 +916,7 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
 /* هالة صغيرة حوالين الشعار نفسه */
 .header-inner .brand{position:relative;z-index:1}
 .header-inner .brand__mark{filter:drop-shadow(0 0 12px rgba(255,214,10,.35))}
+/* لوحة البحث على الديسكتوب تفتح لجوه (الشمال بقى آخر الهيدر) */
+@media (min-width:701px){
+  .header-inner .hsearch__panel{left:0;right:auto}
+}
