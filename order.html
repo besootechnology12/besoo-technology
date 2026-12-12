@@ -29,17 +29,17 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#07070A">
-<link rel="icon" href="favicon.ico?v=20261212zb" sizes="any">
-<link rel="icon" href="assets/img/favicon.ico?v=20261212zb" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png?v=20261212zb">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261212zb">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=20261212zb">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261212zb">
+<link rel="icon" href="favicon.ico?v=20261212zc" sizes="any">
+<link rel="icon" href="assets/img/favicon.ico?v=20261212zc" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png?v=20261212zc">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261212zc">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=20261212zc">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261212zc">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261212zb">
-<link rel="stylesheet" href="assets/css/pay.css?v=20261212zb">
-<link rel="stylesheet" href="assets/css/v2.css?v=20261212zb">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261212zc">
+<link rel="stylesheet" href="assets/css/pay.css?v=20261212zc">
+<link rel="stylesheet" href="assets/css/v2.css?v=20261212zc">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -85,7 +85,7 @@
         العودة إلى الصفحة الرئيسية
       </a>
       <h1>اطلب الخدمة</h1>
-      <p>اختر الخدمة، واكتب آيدي اللاعب ورقم المحفظة الذي ستحوّل منه، ثم حوّل المبلغ. وفور وصول التحويل إلى محفظتنا يتم تعليم الطلب مدفوعًا تلقائيًا.</p>
+      <p>الدفع بعد التأكيد، والطلب يُعلَّم مدفوعًا تلقائيًا بعد التحويل.</p>
     </div>
   </section>
 
@@ -153,48 +153,43 @@
             <svg class="btn__ic" aria-hidden="true"><use href="#i-bolt"/></svg>
             تأكيد الطلب
           </button>
-          <p class="pay-hint">لا يوجد دفع الآن. بعد تأكيد الطلب ستجد المبلغ ورقم المحفظة الذي ستحوّل إليه.</p>
+          <p class="pay-hint">لا يوجد دفع الآن — بعد التأكيد يظهر المبلغ والرقم.</p>
         </form>
       </div>
 
       <!-- تعليمات الدفع -->
       <div class="pay-card" id="pay-panel" hidden>
         <div class="pay-amount">
-          <p class="pay-amount__label">حوّل هذا المبلغ <b>بالضبط</b></p>
+          <p class="pay-amount__label">المبلغ المطلوب <b>بالضبط</b></p>
           <p class="pay-amount__value" id="pay-amount">0.00 <small>ج.م</small></p>
 
           <div class="pay-to-box">
-            <span class="pay-to-box__cap">حوّل على هذا الرقم</span>
+            <span class="pay-to-box__cap">إلى هذا الرقم</span>
             <span class="pay-to-box__num" id="pay-to" dir="ltr">—</span>
             <button class="pay-copy" id="copy-payto" type="button">
               <svg aria-hidden="true"><use href="#i-copy"/></svg> <span id="copy-payto-label">نسخ الرقم</span>
             </button>
           </div>
-
-          <ol class="pay-how">
-            <li>حوّل المبلغ بالضبط إلى الرقم التالي.</li>
-            <li>من نفس رقم المحفظة الذي أدخلته في الطلب.</li>
-            <li>يُعلَّم الطلب مدفوعًا تلقائيًا، وتابع حالته هنا.</li>
-          </ol>
         </div>
 
-        <div class="pay-rows">
-          <div class="pay-row"><span>الخدمة</span><span class="rtl" id="row-pack">—</span></div>
-          <div class="pay-row"><span>آيدي اللاعب</span><span class="ltr" id="row-player">—</span></div>
-          <div class="pay-row"><span>ستحوّل من</span><span class="ltr" id="row-phone">—</span></div>
-          <div class="pay-row"><span>رقم الطلب</span><span class="ltr" id="row-id">—</span></div>
-        </div>
+        <p class="pay-note">حوّل من نفس رقم المحفظة المُدخل في الطلب.</p>
 
         <div class="pay-steps" id="pay-steps" hidden></div>
 
         <div class="pay-status pay-status--wait" id="pay-status">
           <span class="pay-dot"></span>
-          <span id="pay-status-text">في انتظار التحويل… اترك الصفحة مفتوحة، يتم تحديث الحالة تلقائيًا.</span>
+          <span id="pay-status-text">في انتظار التحويل… الحالة تتحدّث تلقائيًا.</span>
         </div>
 
-        <p class="pay-note">
-          حوّل <b class="hl">المبلغ بالضبط</b>، و<b class="hl">من نفس الرقم</b> الذي كتبته في الطلب. وإذا حوّلت مبلغًا مختلفًا أو من رقم آخر، فقد يحتاج الطلب إلى مراجعة يدوية، ونتواصل معك على تليجرام.
-        </p>
+        <details class="pay-details">
+          <summary>تفاصيل الطلب</summary>
+          <div class="pay-rows">
+            <div class="pay-row"><span>الخدمة</span><span class="rtl" id="row-pack">—</span></div>
+            <div class="pay-row"><span>آيدي اللاعب</span><span class="ltr" id="row-player">—</span></div>
+            <div class="pay-row"><span>ستحوّل من</span><span class="ltr" id="row-phone">—</span></div>
+            <div class="pay-row"><span>رقم الطلب</span><span class="ltr" id="row-id">—</span></div>
+          </div>
+        </details>
 
         <div class="pay-actions">
           <a class="btn btn--ghost" id="panel-tg" href="#" target="_blank" rel="noopener">
@@ -255,8 +250,8 @@
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261212zb"></script>
-<script src="assets/js/pay.js?v=20261212zb"></script>
+<script src="assets/js/config.js?v=20261212zc"></script>
+<script src="assets/js/pay.js?v=20261212zc"></script>
 
 <nav class="v2-bottomnav" aria-label="تنقل سريع">
   <a href="index.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>الرئيسية</a>
@@ -266,7 +261,7 @@
   <a href="orders.html" data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h10v3H4z"/></svg>طلباتي</a>
 </nav>
 
-<script src="assets/js/v2.js?v=20261212zb" defer></script>
-<script src="assets/js/sw-boot.js?v=20261212zb"></script>
+<script src="assets/js/v2.js?v=20261212zc" defer></script>
+<script src="assets/js/sw-boot.js?v=20261212zc"></script>
 </body>
 </html>

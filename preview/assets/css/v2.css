@@ -987,3 +987,11 @@ a.v2-game__cta--soon{border-color:rgba(255,255,255,.12);background:rgba(255,255,
   margin-top:1px;
 }
 .step-now b{color:var(--yellow)}
+
+/* تفاصيل الطلب مطوية عشان خطوة الدفع تفضل بسيطة */
+.pay-details{margin:16px 0 0;border:1px solid rgba(255,255,255,.10);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.02)}
+.pay-details>summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:.86rem;font-weight:800;color:#cfcfd6;display:flex;align-items:center;justify-content:space-between}
+.pay-details>summary::-webkit-details-marker{display:none}
+.pay-details>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s;margin-inline-start:8px}
+.pay-details[open]>summary::after{transform:rotate(-135deg)}
+.pay-details .pay-rows{margin:0;padding:0 14px 4px}

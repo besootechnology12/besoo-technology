@@ -236,7 +236,7 @@
     var st = $('pay-status');
     if (st) { st.className = 'pay-status pay-status--wait'; st.hidden = false; }
     var stt = $('pay-status-text');
-    if (stt) stt.textContent = 'في انتظار التحويل… اترك الصفحة مفتوحة، يتم تحديث الحالة تلقائيًا.';
+    if (stt) stt.textContent = 'في انتظار التحويل… الحالة تتحدّث تلقائيًا.';
     var steps = $('pay-steps');
     if (steps) steps.innerHTML = '';
     var rows = $('pay-rows');
@@ -539,7 +539,7 @@
     var statusBox = $('pay-status');
     var statusText = $('pay-status-text');
     statusBox.className = 'pay-status pay-status--wait';
-    statusText.textContent = 'في انتظار التحويل… اترك الصفحة مفتوحة، يتم تحديث الحالة تلقائيًا.';
+    statusText.textContent = 'في انتظار التحويل… الحالة تتحدّث تلقائيًا.';
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     startPolling(order.id);
@@ -656,14 +656,14 @@
     if (st === 'expired') {
       if (state.timer) clearInterval(state.timer);
       statusBox.className = 'pay-status pay-status--bad';
-      statusText.textContent = 'انتهت مدة الطلب. أنشئ طلبًا جديدًا أو تواصل معنا على تليجرام إذا كنت قد حوّلت بالفعل.';
+      statusText.textContent = 'انتهت مدة الطلب. أنشئ طلبًا جديدًا، أو تواصل معنا على تليجرام إن كنت قد حوّلت.';
     } else if (st === 'cancelled') {
       if (state.timer) clearInterval(state.timer);
       statusBox.className = 'pay-status pay-status--bad';
       statusText.textContent = 'تم إلغاء الطلب. تواصل معنا على تليجرام إذا كنت تحتاج توضيحًا.';
     } else if (st === 'review') {
       statusBox.className = 'pay-status pay-status--wait';
-      statusText.textContent = 'وصل التحويل ويحتاج مراجعة يدوية. الصفحة تتابع الحالة تلقائيًا وستتحدث هنا فور تأكيد الطلب. تواصل معنا على تليجرام إذا كان الأمر عاجلًا.';
+      statusText.textContent = 'وصل التحويل ويحتاج مراجعة يدوية. الحالة تتحدّث تلقائيًا.';
     } else {
       statusBox.className = 'pay-status pay-status--wait';
       statusText.textContent = 'في انتظار التحويل… الحالة تُحدَّث تلقائيًا.';
