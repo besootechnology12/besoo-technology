@@ -198,6 +198,12 @@
           }
           return;
         }
+        /* نتايج السيرفر هي الصح: بنخفي قائمة «طلبات هذا الجهاز» عشان مايبانش
+           نفس الطلب مرتين بحالة قديمة */
+        var local = $('my-orders-list');
+        var localTitle = $('myo-local-title');
+        if (local) { hide(local); local.innerHTML = ''; }
+        if (localTitle) hide(localTitle);
         if (host) { host.innerHTML = list.map(itemRow).join(''); show(host); }
       })
       .catch(function () { myoError('تعذّر الوصول للسيرفر. حاول مرة أخرى.'); })
