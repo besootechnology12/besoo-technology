@@ -580,7 +580,7 @@
   function deliveryWords(order) {
     var uc = Number((order && order.uc) || 0);
     var n = String((order && order.name) || '').toLowerCase();
-    if (uc > 0 || /باقة|شدات/.test(n)) return { doing: 'جاري إرسال الشدات على الآيدي الذي كتبته', done: 'تم إرسال الشدات' };
+    if (uc > 0 || /باقة|خدمة|شدات/.test(n)) return { doing: 'جاري إرسال الشدات على الآيدي الذي كتبته', done: 'تم إرسال الشدات' };
     if (/لايك|like/.test(n)) return { doing: 'جاري إرسال اللايكات', done: 'تم إرسال اللايكات' };
     if (/متابع|follower/.test(n)) return { doing: 'جاري إرسال المتابعين', done: 'تم إرسال المتابعين' };
     if (/مشاهد|view/.test(n)) return { doing: 'جاري إرسال المشاهدات', done: 'تم إرسال المشاهدات' };

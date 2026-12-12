@@ -17,12 +17,12 @@ window.BESOO = {
   hiddenPacks: [],
 
   packs: [
-    { uc: 60,   price: 55, name: 'باقة البداية',  hot: false },
-    { uc: 325,  price: 279, name: 'باقة صغيرة',   hot: false },
-    { uc: 660,  price: 549, name: 'باقة شائعة',   hot: true  },
-    { uc: 1800, price: 1399, name: 'باقة متوسطة',  hot: false },
-    { uc: 3850, price: 2750, name: 'باقة كبيرة',   hot: false },
-    { uc: 8100, price: 5499, name: 'أكبر باقة',    hot: false }
+    { uc: 60,   price: 55, name: 'خدمة البداية',  hot: false },
+    { uc: 325,  price: 279, name: 'خدمة صغيرة',   hot: false },
+    { uc: 660,  price: 549, name: 'خدمة شائعة',   hot: true  },
+    { uc: 1800, price: 1399, name: 'خدمة متوسطة',  hot: false },
+    { uc: 3850, price: 2750, name: 'خدمة كبيرة',   hot: false },
+    { uc: 8100, price: 5499, name: 'أكبر خدمة',    hot: false }
   ],
 
   /* ---------------------------------------------------------------
@@ -49,12 +49,12 @@ window.BESOO = {
       logo: 'assets/img/pubg-icon.webp',
       unit: 'UC',
       packs: [
-    { uc: 60,   price: 55, name: 'باقة البداية',  hot: false },
-    { uc: 325,  price: 279, name: 'باقة صغيرة',   hot: false },
-    { uc: 660,  price: 549, name: 'باقة شائعة',   hot: true  },
-    { uc: 1800, price: 1399, name: 'باقة متوسطة',  hot: false },
-    { uc: 3850, price: 2750, name: 'باقة كبيرة',   hot: false },
-    { uc: 8100, price: 5499, name: 'أكبر باقة',    hot: false }
+    { uc: 60,   price: 55, name: 'خدمة البداية',  hot: false },
+    { uc: 325,  price: 279, name: 'خدمة صغيرة',   hot: false },
+    { uc: 660,  price: 549, name: 'خدمة شائعة',   hot: true  },
+    { uc: 1800, price: 1399, name: 'خدمة متوسطة',  hot: false },
+    { uc: 3850, price: 2750, name: 'خدمة كبيرة',   hot: false },
+    { uc: 8100, price: 5499, name: 'أكبر خدمة',    hot: false }
       ]
     },
     {

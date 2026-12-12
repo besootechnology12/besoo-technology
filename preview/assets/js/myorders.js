@@ -31,7 +31,7 @@
   function deliveryWords(o) {
     var uc = Number((o && o.uc) || 0);
     var n = String((o && o.name) || '').toLowerCase();
-    if (uc > 0 || /باقة|شدات/.test(n)) return { doing: 'جاري إرسال الشدات', done: 'تم إرسال الشدات' };
+    if (uc > 0 || /باقة|خدمة|شدات/.test(n)) return { doing: 'جاري إرسال الشدات', done: 'تم إرسال الشدات' };
     if (/لايك|like/.test(n)) return { doing: 'جاري إرسال اللايكات', done: 'تم إرسال اللايكات' };
     if (/متابع|follower/.test(n)) return { doing: 'جاري إرسال المتابعين', done: 'تم إرسال المتابعين' };
     if (/مشاهد|view/.test(n)) return { doing: 'جاري إرسال المشاهدات', done: 'تم إرسال المشاهدات' };
